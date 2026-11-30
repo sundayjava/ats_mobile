@@ -10,6 +10,7 @@ import { NotificationPrimer } from '@/components/notification-primer';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, Spacing } from '@/constants/theme';
+import { POPULAR_CLUBS } from '@/features/club/popular';
 import { type Club, useClub } from '@/features/club/store';
 import { enableNotifications } from '@/features/notifications/enable';
 import { getPermissionState, openPhoneSettings } from '@/features/notifications/setup';
@@ -51,6 +52,13 @@ export default function Onboarding() {
   });
 
   // The card closes at once and the matches open behind it: nothing waits for the network.
+  const searching = term.length >= 2;
+
+  const pick = (club: Club) => {
+    choose(club);
+    void afterClubStep(club);
+  };
+
   const finish = () => {
     setStep('club');
     // The club may have just changed: tell the server, behind the screen.
@@ -109,39 +117,22 @@ export default function Onboarding() {
           style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
         />
 
-        {term.length >= 2 && search.isPending && <ThemedText themeColor="textSecondary">{t('onboarding.searching')}</ThemedText>}
+        {searching && search.isPending && <ThemedText themeColor="textSecondary">{t('onboarding.searching')}</ThemedText>}
         {search.isError && <ThemedText themeColor="textSecondary">{t('onboarding.searchError')}</ThemedText>}
         {search.isSuccess && search.data.length === 0 && (
           <ThemedText themeColor="textSecondary">{t('onboarding.noResults')}</ThemedText>
         )}
 
         <FlatList
-          data={search.data ?? []}
+          data={searching ? (search.data ?? []) : POPULAR_CLUBS}
+          ListHeaderComponent={
+            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.listTitle}>
+              {searching ? t('onboarding.results') : t('onboarding.popular')}
+            </ThemedText>
+          }
           keyExtractor={(hit) => String(hit.id)}
           keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('onboarding.followLabel', { name: item.name })}
-              onPress={() => {
-                const club = { id: item.id, name: item.name, league: item.league };
-                choose(club);
-                void afterClubStep(club);
-              }}
-              style={styles.hit}>
-              <Crest id={item.id} size={32} />
-              <View style={{ flex: 1 }}>
-                <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                  {item.league.name} · {item.league.country}
-                </ThemedText>
-              </View>
-              {/* On the right of every result: what tapping does. */}
-              <View style={styles.follow}>
-                <ThemedText style={styles.followText}>★ {t('onboarding.follow')}</ThemedText>
-              </View>
-            </Pressable>
-          )}
+          renderItem={({ item }) => <TeamRow club={item} onPick={pick} followLabel={t('onboarding.follow')} labelFor={(name) => t('onboarding.followLabel', { name })} />}
         />
 
         <NotificationPrimer
@@ -182,6 +173,40 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   followText: { color: ACCENT, fontWeight: '600', fontSize: 14 },
+  listTitle: { paddingTop: Spacing.one, paddingBottom: Spacing.one },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** One club in a list: badge, name and league, and what tapping does on the right. */
+function TeamRow({
+  club,
+  onPick,
+  followLabel,
+  labelFor,
+}: {
+  club: Club;
+  onPick: (club: Club) => void;
+  followLabel: string;
+  labelFor: (name: string) => string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={labelFor(club.name)}
+      onPress={() => onPick({ id: club.id, name: club.name, league: club.league })}
+      style={styles.hit}>
+      <Crest id={club.id} size={32} />
+      <View style={{ flex: 1 }}>
+        <ThemedText numberOfLines={1}>{club.name}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          {club.league.name} · {club.league.country}
+        </ThemedText>
+      </View>
+      {/* On the right of every club: what tapping does. */}
+      <View style={styles.follow}>
+        <ThemedText style={styles.followText}>★ {followLabel}</ThemedText>
+      </View>
+    </Pressable>
+  );
+}
