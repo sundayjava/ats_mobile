@@ -44,6 +44,7 @@ export const en = {
   notifications: {
     channels: {
       goals: { name: 'Goals', description: 'A goal in a match you follow' },
+      goalUpdates: { name: 'Goal details', description: 'The scorer, added to a goal alert you already got' },
       matchStatus: { name: 'Kick-off, half-time and full-time', description: 'When a match you follow changes stage' },
       cards: { name: 'Red cards', description: 'A player sent off in a match you follow' },
       lineups: { name: 'Line-ups', description: 'When the teams are announced' },

@@ -14,7 +14,7 @@ import { AndroidImportance } from 'expo-notifications';
  * either is a new channel under a new id. So the ids end in `_v1`, and a change
  * to a channel's behaviour means `_v2` here AND in the backend's payloads.
  */
-export type ChannelKey = 'goals' | 'matchStatus' | 'cards' | 'lineups' | 'news' | 'general';
+export type ChannelKey = 'goals' | 'goalUpdates' | 'matchStatus' | 'cards' | 'lineups' | 'news' | 'general';
 
 export interface ChannelSpec {
   id: string;
@@ -27,6 +27,8 @@ export interface ChannelSpec {
 
 export const CHANNELS: Record<ChannelKey, ChannelSpec> = {
   goals: { id: 'goals_v1', key: 'goals', importance: AndroidImportance.HIGH, vibrate: true, lockscreenVisible: true },
+  // The scorer's name, replacing a goal alert already shown. Quiet, so replacing it doesn't ring a second time.
+  goalUpdates: { id: 'goal_updates_v1', key: 'goalUpdates', importance: AndroidImportance.LOW, vibrate: false, lockscreenVisible: true },
   matchStatus: { id: 'match_status_v1', key: 'matchStatus', importance: AndroidImportance.HIGH, vibrate: true, lockscreenVisible: true },
   cards: { id: 'cards_v1', key: 'cards', importance: AndroidImportance.DEFAULT, vibrate: true, lockscreenVisible: true },
   lineups: { id: 'lineups_v1', key: 'lineups', importance: AndroidImportance.DEFAULT, vibrate: false, lockscreenVisible: true },
