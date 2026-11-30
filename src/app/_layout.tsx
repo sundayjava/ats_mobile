@@ -9,6 +9,9 @@ import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
 import { queryClient } from '@/lib/query';
 
+/** The tabs are always underneath: a screen shown over them (the club picker) is a true modal, and closing it lands on the tabs. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 void SplashScreen.preventAutoHideAsync();
 configureForeground();
 

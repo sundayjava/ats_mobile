@@ -40,8 +40,9 @@ export async function ensureChannels(): Promise<void> {
         lockscreenVisibility: channel.lockscreenVisible
           ? AndroidNotificationVisibility.PUBLIC
           : AndroidNotificationVisibility.PRIVATE,
-        // The phone's own notification sound.
-        sound: 'default',
+        // No `sound` given: the channel plays the phone's own notification sound.
+        // (That option names a custom sound FILE bundled with the app; passing
+        // 'default' there looks for a file called "default" and fails.)
       }),
     ),
   );
