@@ -66,14 +66,16 @@ export async function diagnoseNotifications(): Promise<Step[]> {
   if (!token.ok) return steps;
 
   await add('Registered with the server', async () => {
-    await registerDevice('GRANTED');
-    return 'accepted';
+    const { synced } = await registerDevice('GRANTED');
+    return synced ? 'accepted · club alerts connected' : 'accepted · club alerts NOT connected yet (will retry)';
   });
 
   await add('Clubs sent to the server', async () => {
     const ids = useClub.getState().clubs.map((c) => c.id);
-    await syncSubscriptions(ids);
-    return ids.length ? `following ${ids.join(', ')}` : 'following none';
+    const { synced } = await syncSubscriptions(ids);
+    const list = ids.length ? `following ${ids.join(', ')}` : 'following none';
+    if (!synced) throw new Error(`${list} · saved, but Firebase has not joined this phone to the club topics yet`);
+    return `${list} · phone joined their alert topics`;
   });
 
   return steps;

@@ -20,7 +20,7 @@ const appVersion = () => {
  * notifications, and the address to send them to. Safe to repeat on every
  * launch (the backend treats it as "this is who I am now").
  */
-export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'DENIED'): Promise<void> {
+export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'DENIED'): Promise<{ synced: boolean }> {
   const { installId, secret } = await getIdentity();
 
   let pushToken: string | null = null;
@@ -29,7 +29,7 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
     pushToken = (await Notifications.getDevicePushTokenAsync()).data as string;
   }
 
-  await api('/mobile/devices', {
+  const result = await api<{ synced?: boolean }>('/mobile/devices', {
     method: 'POST',
     retries: 2,
     body: {
@@ -43,17 +43,18 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
       timezone: getCalendars()[0]?.timeZone ?? null,
     },
   });
+  return { synced: result.synced === true };
 }
 
 /** Makes the backend's list of what this phone follows exactly these clubs' alerts (or nothing). */
-export async function syncSubscriptions(clubIds: readonly number[]): Promise<void> {
+export async function syncSubscriptions(clubIds: readonly number[]): Promise<{ synced: boolean }> {
   const { installId, secret } = await getIdentity();
-  await api(`/mobile/devices/${installId}/subscriptions`, {
+  const result = await api<{ synced?: boolean }>(`/mobile/devices/${installId}/subscriptions`, {
     method: 'PUT',
     retries: 2,
     headers: { 'x-device-secret': secret },
     body: {
       subscriptions: clubIds.map((id) => ({ kind: 'TEAM', targetId: id, events: [...DEFAULT_EVENTS] })),
     },
-  });
+  });  return { synced: result.synced === true };
 }
