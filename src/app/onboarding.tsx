@@ -13,7 +13,7 @@ import { ACCENT, Spacing } from '@/constants/theme';
 import { type Club, useClub } from '@/features/club/store';
 import { enableNotifications } from '@/features/notifications/enable';
 import { getPermissionState, openPhoneSettings } from '@/features/notifications/setup';
-import { syncSubscriptions } from '@/features/device/register';
+import { syncDeviceInBackground } from '@/features/device/background';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
@@ -50,7 +50,13 @@ export default function Onboarding() {
     staleTime: 10 * 60_000,
   });
 
-  const finish = () => router.replace('/matches');
+  // The card closes at once and the matches open behind it: nothing waits for the network.
+  const finish = () => {
+    setStep('club');
+    // The club may have just changed: tell the server, behind the screen.
+    syncDeviceInBackground();
+    router.replace('/matches');
+  };
 
   /**
    * After the club step, whichever way it ended. Someone who already has
@@ -67,7 +73,8 @@ export default function Onboarding() {
       // Unknown: offer it, which is harmless.
     }
     if (granted) {
-      if (club) await syncSubscriptions(club.id).catch(() => undefined);
+      // Already allowed: the new club is told to the server behind the screen.
+      syncDeviceInBackground();
       finish();
       return;
     }
@@ -76,7 +83,7 @@ export default function Onboarding() {
 
   const turnOn = async () => {
     setBusy(true);
-    const result = await enableNotifications(picked?.id ?? null);
+    const result = await enableNotifications();
     setBusy(false);
     if (result === 'enabled' || result === 'declined') finish();
     else setOutcome(result);

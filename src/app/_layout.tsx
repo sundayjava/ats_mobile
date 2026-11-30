@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -7,7 +7,10 @@ import { useColorScheme } from 'react-native';
 import { useClub } from '@/features/club/store';
 import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
-import { queryClient } from '@/lib/query';
+import { syncDeviceInBackground } from '@/features/device/background';
+import { dayKey } from '@/features/matches/days';
+import { fixturesQuery } from '@/features/matches/useFixtures';
+import { persistOptions, queryClient } from '@/lib/query';
 
 /** The tabs are always underneath: a screen shown over them (the club picker) is a true modal, and closing it lands on the tabs. */
 export const unstable_settings = { anchor: '(tabs)' };
@@ -27,16 +30,21 @@ export default function RootLayout() {
     });
     // Channels exist from the first launch, so the system prompt can appear later.
     void ensureChannels().catch(() => undefined);
+    // Today's matches are asked for now, before the screen that shows them is
+    // even opened, so by the time it is there the answer usually is too.
+    void queryClient.prefetchQuery(fixturesQuery(dayKey(new Date())));
+    // Keep the server's picture of this phone true, behind everything else.
+    syncDeviceInBackground();
   }, [load, loadClub]);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

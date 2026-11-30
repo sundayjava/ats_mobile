@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 export default function NewsScreen() {
   const { t } = useTranslation();
   return (
-    <Screen title={t('tabs.news')} ads>
+    <Screen title={t('tabs.news')}>
       <ThemedText themeColor="textSecondary">Coming in the next phase.</ThemedText>
     </Screen>
   );

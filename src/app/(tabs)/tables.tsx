@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 export default function TablesScreen() {
   const { t } = useTranslation();
   return (
-    <Screen title={t('tabs.tables')} ads>
+    <Screen title={t('tabs.tables')}>
       <ThemedText themeColor="textSecondary">Coming in the next phase.</ThemedText>
     </Screen>
   );

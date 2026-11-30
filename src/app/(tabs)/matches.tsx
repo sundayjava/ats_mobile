@@ -1,35 +1,82 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Screen } from '@/components/screen';
 import { DayStrip } from '@/components/matches/day-strip';
 import { MatchRow } from '@/components/matches/match-row';
+import { MatchSkeleton } from '@/components/matches/match-skeleton';
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT_SOFT, Spacing } from '@/constants/theme';
+import { ThemedView } from '@/components/themed-view';
+import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
 import { useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
-import { groupFixtures } from '@/features/matches/group';
-import { useFixtures } from '@/features/matches/useFixtures';
+import { buildMatchRows, type MatchListRow } from '@/features/matches/rows';
+import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches/useFixtures';
 
 export default function MatchesScreen() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const club = useClub((s) => s.club);
   const days = useMemo(() => dayStrip(new Date()), []);
   const [day, setDay] = useState(dayKey(new Date()));
-  const { data, isPending, isError, isFetching, refetch } = useFixtures(day);
+  const { data, isPending, isError, refetch } = useFixtures(day);
 
-  const grouped = useMemo(() => groupFixtures(data ?? [], club?.id ?? null), [data, club?.id]);
-  const empty = data !== undefined && data.length === 0;
+  // The pull-to-refresh spinner shows only for a pull. The quiet refreshes that
+  // keep live scores moving never show one: nothing on screen should say "loading".
+  const [pulling, setPulling] = useState(false);
+  const pull = useCallback(async () => {
+    setPulling(true);
+    try {
+      await refetch();
+    } finally {
+      setPulling(false);
+    }
+  }, [refetch]);
 
-  return (
-    <Screen
-      title={t('tabs.matches')}
-      ads
-      refreshControl={<RefreshControl refreshing={isFetching && !isPending} onRefresh={() => void refetch()} />}>
+  // Once a day is on screen, its neighbours are fetched quietly behind it, so
+  // moving to tomorrow or yesterday is instant rather than a wait.
+  useEffect(() => {
+    if (data === undefined) return;
+    for (const next of neighbouringDays(day)) void queryClient.prefetchQuery(fixturesQuery(next));
+  }, [data, day, queryClient]);
+
+  const rows = useMemo(
+    () => buildMatchRows(data ?? [], club?.id ?? null, { yourClub: t('matches.yourClub'), liveNow: t('matches.liveNow') }),
+    [data, club?.id, t],
+  );
+
+  const renderItem = useCallback(({ item }: { item: MatchListRow }) => {
+    switch (item.type) {
+      case 'header':
+        return (
+          <View style={styles.sectionHead}>
+            <ThemedText type="smallBold" accessibilityRole="header">
+              {item.title}
+            </ThemedText>
+            {item.subtitle ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {item.subtitle}
+              </ThemedText>
+            ) : null}
+          </View>
+        );
+      case 'match':
+        return <MatchRow fixture={item.fixture} highlight={item.highlight} />;
+      case 'ad':
+        return <ListAd />;
+    }
+  }, []);
+
+  const header = (
+    <View style={styles.header}>
+      <ThemedText type="title" accessibilityRole="header">
+        {t('tabs.matches')}
+      </ThemedText>
       <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />
-
       {!club && (
         <Link href="/onboarding" asChild>
           <Pressable accessibilityRole="button" style={styles.cta}>
@@ -38,68 +85,52 @@ export default function MatchesScreen() {
           </Pressable>
         </Link>
       )}
-
-      {isPending && <ActivityIndicator style={styles.center} />}
-
-      {isError && data === undefined && (
-        <View style={styles.center}>
-          <ThemedText themeColor="textSecondary">{t('matches.error')}</ThemedText>
-          <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
-            <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
-          </Pressable>
-        </View>
-      )}
-
-      {empty && <ThemedText themeColor="textSecondary">{t('matches.nothing')}</ThemedText>}
-
-      {grouped.mine.length > 0 && (
-        <Section title={t('matches.yourClub')}>
-          {grouped.mine.map((f) => (
-            <MatchRow key={f.id} fixture={f} highlight />
-          ))}
-        </Section>
-      )}
-
-      {grouped.live.length > 0 && (
-        <Section title={t('matches.liveNow')}>
-          {grouped.live.map((f) => (
-            <MatchRow key={f.id} fixture={f} />
-          ))}
-        </Section>
-      )}
-
-      {grouped.leagues.map(({ league, fixtures }) => (
-        <Section key={league.id} title={league.name} subtitle={league.country}>
-          {fixtures.map((f) => (
-            <MatchRow key={f.id} fixture={f} />
-          ))}
-        </Section>
-      ))}
-    </Screen>
-  );
-}
-
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  return (
-    <View>
-      <View style={styles.sectionHead}>
-        <ThemedText type="smallBold" accessibilityRole="header">
-          {title}
-        </ThemedText>
-        {subtitle ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {subtitle}
-          </ThemedText>
-        ) : null}
-      </View>
-      {children}
     </View>
+  );
+
+  return (
+    <ThemedView style={styles.root}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <FlatList
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={renderItem}
+          ListHeaderComponent={header}
+          ListEmptyComponent={
+            isPending ? (
+              <MatchSkeleton />
+            ) : isError ? (
+              <View style={styles.center}>
+                <ThemedText themeColor="textSecondary">{t('matches.error')}</ThemedText>
+                <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
+                  <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
+                </Pressable>
+              </View>
+            ) : (
+              <ThemedText themeColor="textSecondary">{t('matches.nothing')}</ThemedText>
+            )
+          }
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}
+          contentContainerStyle={styles.content}
+          // Only what is near the screen is drawn; an ad row loads its ad when it is.
+          initialNumToRender={12}
+          windowSize={7}
+          maxToRenderPerBatch={10}
+          removeClippedSubviews
+          showsVerticalScrollIndicator={false}
+        />
+      </SafeAreaView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
+  header: { gap: Spacing.three, paddingTop: Spacing.three, paddingBottom: Spacing.two },
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
-  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two, paddingTop: Spacing.two },
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two, paddingTop: Spacing.three },
 });

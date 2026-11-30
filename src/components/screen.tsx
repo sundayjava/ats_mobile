@@ -5,18 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { AdBanner } from '@/features/ads/AdBanner';
 
 /** The frame every tab screen sits in: safe areas, a title, the right bottom space, and (on list screens) a banner. */
 export function Screen({
   title,
   children,
-  ads = false,
   refreshControl,
 }: {
   title: string;
   children: ReactNode;
-  ads?: boolean;
   refreshControl?: ScrollViewProps['refreshControl'];
 }) {
   return (
@@ -31,7 +28,6 @@ export function Screen({
           </ThemedText>
           {children}
         </ScrollView>
-        {ads && <AdBanner />}
       </SafeAreaView>
     </ThemedView>
   );

@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 export default function XIScreen() {
   const { t } = useTranslation();
   return (
-    <Screen title={t('tabs.xi')} ads>
+    <Screen title={t('tabs.xi')}>
       <ThemedText themeColor="textSecondary">Coming in the next phase.</ThemedText>
     </Screen>
   );
