@@ -44,14 +44,14 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
   });
 }
 
-/** Makes the backend's list of what this phone follows exactly `clubId`'s alerts (or nothing). */
-export async function syncSubscriptions(clubId: number | null): Promise<void> {
+/** Makes the backend's list of what this phone follows exactly these clubs' alerts (or nothing). */
+export async function syncSubscriptions(clubIds: readonly number[]): Promise<void> {
   const { installId, secret } = await getIdentity();
   await api(`/mobile/devices/${installId}/subscriptions`, {
     method: 'PUT',
     headers: { 'x-device-secret': secret },
     body: {
-      subscriptions: clubId === null ? [] : [{ kind: 'TEAM', targetId: clubId, events: [...DEFAULT_EVENTS] }],
+      subscriptions: clubIds.map((id) => ({ kind: 'TEAM', targetId: id, events: [...DEFAULT_EVENTS] })),
     },
   });
 }

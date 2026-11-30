@@ -15,6 +15,7 @@ const fx = (id: number, short: string, over: Partial<Fixture> = {}): Fixture => 
 });
 
 const time = () => '20:00';
+const NONE = { primary: null, others: [] as number[] };
 
 describe('what the status column says', () => {
   it('shows the minute while a match is played, with stoppage', () => {
@@ -49,7 +50,7 @@ describe('how the day is listed', () => {
   const cl = fx(5, 'NS', { league: { id: 2, name: 'Champions League', country: 'Europe' } });
 
   it('puts the followed club first, then live matches, then leagues in a sensible order', () => {
-    const { mine: m, live: l, leagues } = groupFixtures([obscure, pl, live, mine, cl], 42);
+    const { mine: m, live: l, leagues } = groupFixtures([obscure, pl, live, mine, cl], { primary: 42, others: [] });
     expect(m.map((f) => f.id)).toEqual([1]);
     expect(l.map((f) => f.id)).toEqual([2]);
     expect(leagues.map((g) => g.league.id)).toEqual([2, 39, 999]);
@@ -60,12 +61,21 @@ describe('how the day is listed', () => {
   it('orders a competition\'s matches by kick-off', () => {
     const early = fx(10, 'NS', { date: '2026-11-30T12:00:00+00:00' });
     const late = fx(11, 'NS', { date: '2026-11-30T21:00:00+00:00' });
-    const { leagues } = groupFixtures([late, early], null);
+    const { leagues } = groupFixtures([late, early], NONE);
     expect(leagues[0]!.fixtures.map((f) => f.id)).toEqual([10, 11]);
   });
 
+  it('lists the other followed clubs\' matches after your club\'s, and each match once', () => {
+    const second = fx(20, 'NS', { home: { id: 77, name: 'Second' }, away: { id: 78, name: 'Other' } });
+    const both = fx(21, 'NS', { home: { id: 42, name: 'Arsenal' }, away: { id: 77, name: 'Second' } });
+    const g = groupFixtures([second, both, pl], { primary: 42, others: [77] });
+    expect(g.mine.map((f) => f.id)).toEqual([21]);
+    expect(g.following.map((f) => f.id)).toEqual([20]);
+    expect(g.leagues.flatMap((l) => l.fixtures).map((f) => f.id)).toEqual([3]);
+  });
+
   it('has nothing pinned when no club is followed', () => {
-    expect(groupFixtures([mine], null).mine).toEqual([]);
+    expect(groupFixtures([mine], NONE).mine).toEqual([]);
   });
 });
 

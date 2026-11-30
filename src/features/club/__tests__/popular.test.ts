@@ -10,7 +10,7 @@ describe('the clubs shown before anyone searches', () => {
 
   it('gives every club what the app needs to save it, so choosing one can never produce a broken club', () => {
     for (const club of POPULAR_CLUBS) {
-      expect(parseSaved(JSON.stringify({ club })).club).toEqual(club);
+      expect(parseSaved(JSON.stringify({ clubs: [club] })).clubs).toEqual([club]);
     }
   });
 

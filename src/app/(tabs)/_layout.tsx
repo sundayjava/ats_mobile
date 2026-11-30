@@ -15,10 +15,10 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-  const { club, skipped, ready } = useClub();
+  const { clubs, skipped, ready } = useClub();
 
   // First launch: choose a club (or skip) before anything else.
-  if (ready && !club && !skipped) return <Redirect href="/onboarding" />;
+  if (ready && clubs.length === 0 && !skipped) return <Redirect href="/onboarding" />;
 
   return (
     <NativeTabs

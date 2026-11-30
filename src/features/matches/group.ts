@@ -15,19 +15,29 @@ const rank = (leagueId: number) => {
 
 const byKickoff = (a: Fixture, b: Fixture) => a.date.localeCompare(b.date) || a.id - b.id;
 
+/** The clubs followed: the first is "your club". */
+export interface Followed {
+  primary: number | null;
+  others: readonly number[];
+}
+
 /**
- * The day as the screen lists it: the followed club's match on its own at the
- * top, then live matches, then the rest grouped by competition.
+ * The day as the screen lists it: your club's match at the top, then matches of
+ * the other clubs followed, then live matches, then the rest grouped by
+ * competition. A match belongs to one group only (your club's, if it involves
+ * it), so two followed clubs meeting are not listed twice.
  */
 export function groupFixtures(
   fixtures: readonly Fixture[],
-  favoriteClubId: number | null,
-): { mine: Fixture[]; live: Fixture[]; leagues: LeagueGroup[] } {
-  const isMine = (f: Fixture) =>
-    favoriteClubId !== null && (f.home.id === favoriteClubId || f.away.id === favoriteClubId);
+  followed: Followed,
+): { mine: Fixture[]; following: Fixture[]; live: Fixture[]; leagues: LeagueGroup[] } {
+  const plays = (f: Fixture, id: number | null) => id !== null && (f.home.id === id || f.away.id === id);
+  const isMine = (f: Fixture) => plays(f, followed.primary);
+  const isFollowing = (f: Fixture) => followed.others.some((id) => plays(f, id));
 
   const mine = fixtures.filter(isMine).sort(byKickoff);
-  const rest = fixtures.filter((f) => !isMine(f));
+  const following = fixtures.filter((f) => !isMine(f) && isFollowing(f)).sort(byKickoff);
+  const rest = fixtures.filter((f) => !isMine(f) && !isFollowing(f));
   const live = rest.filter(isLive).sort(byKickoff);
 
   const groups = new Map<number, LeagueGroup>();
@@ -44,5 +54,5 @@ export function groupFixtures(
       a.league.name.localeCompare(b.league.name),
   );
 
-  return { mine, live, leagues };
+  return { mine, following, live, leagues };
 }

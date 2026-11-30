@@ -11,13 +11,13 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { POPULAR_CLUBS } from '@/features/club/popular';
-import { type Club, useClub } from '@/features/club/store';
+import { type Club, MAX_FOLLOWED, useClub } from '@/features/club/store';
+import { syncDeviceInBackground } from '@/features/device/background';
 import { enableNotifications } from '@/features/notifications/enable';
 import { getPermissionState, openPhoneSettings } from '@/features/notifications/setup';
-import { syncDeviceInBackground } from '@/features/device/background';
-import { api } from '@/lib/api';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
+import { api } from '@/lib/api';
 
 interface TeamHit {
   id: number;
@@ -26,54 +26,66 @@ interface TeamHit {
 }
 
 /**
- * First launch, and "change club" later: pick a club, then (once, in our own
- * words) offer goal notifications. Skipping either is fine and not asked
- * again on every launch.
+ * First launch, and "clubs you follow" later: choose as many clubs as you like
+ * (up to the limit), tapping each to follow or unfollow it, then press Done.
+ * Only THEN is the notification explanation shown, once, so it comes after
+ * the choosing is finished and can talk about what was chosen. Skipping either
+ * step is fine and isn't asked again on every launch.
  */
 export default function Onboarding() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const choose = useClub((s) => s.choose);
+  const setClubs = useClub((s) => s.setClubs);
   const skip = useClub((s) => s.skip);
 
   const [text, setText] = useState('');
   const term = useDebounced(text.trim(), 300);
-  // Which step: choosing a club, or being offered notifications (with the club chosen, or none).
-  const [step, setStep] = useState<'club' | 'notify'>('club');
-  const [picked, setPicked] = useState<Club | null>(null);
+  const searching = term.length >= 2;
+
+  // What is followed so far in this visit; starts from what was already followed, so it can be edited.
+  const [selected, setSelected] = useState<Club[]>(() => useClub.getState().clubs);
+  const [atLimit, setAtLimit] = useState(false);
+
+  // Which step: choosing clubs, or being offered notifications.
+  const [step, setStep] = useState<'clubs' | 'notify'>('clubs');
   const [outcome, setOutcome] = useState<'blocked' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
 
   const search = useQuery({
     queryKey: ['team-search', term.toLowerCase()],
     queryFn: ({ signal }) => api<TeamHit[]>(`/mobile/teams/search?q=${encodeURIComponent(term)}`, { signal }),
-    enabled: term.length >= 2,
+    enabled: searching,
     staleTime: 10 * 60_000,
   });
 
-  // The card closes at once and the matches open behind it: nothing waits for the network.
-  const searching = term.length >= 2;
+  const isFollowed = (id: number) => selected.some((c) => c.id === id);
 
-  const pick = (club: Club) => {
-    choose(club);
-    void afterClubStep(club);
+  const toggle = (club: Club) => {
+    if (isFollowed(club.id)) {
+      setSelected((list) => list.filter((c) => c.id !== club.id));
+      setAtLimit(false);
+    } else if (selected.length >= MAX_FOLLOWED) {
+      setAtLimit(true);
+    } else {
+      setSelected((list) => [...list, { id: club.id, name: club.name, league: club.league }]);
+    }
   };
 
+  // The card closes at once and the matches open behind it: nothing waits for the network.
   const finish = () => {
-    setStep('club');
-    // The club may have just changed: tell the server, behind the screen.
+    setStep('clubs');
+    // The clubs may have just changed: tell the server, behind the screen.
     syncDeviceInBackground();
     router.replace('/matches');
   };
 
   /**
-   * After the club step, whichever way it ended. Someone who already has
-   * notifications on (changing club from the Me tab) is not asked again: their
-   * new club is just saved. Everyone else, including a person who skipped
-   * choosing a club, is offered notifications once.
+   * After the clubs step, whichever way it ended. Someone who already has
+   * notifications on (changing their clubs from the Me tab) is not asked again:
+   * the new clubs are just saved. Everyone else, including a person who skipped
+   * choosing, is offered notifications once.
    */
-  const afterClubStep = async (club: Club | null) => {
-    setPicked(club);
+  const afterClubsStep = async () => {
     let granted = false;
     try {
       granted = (await getPermissionState()) === 'granted';
@@ -81,12 +93,15 @@ export default function Onboarding() {
       // Unknown: offer it, which is harmless.
     }
     if (granted) {
-      // Already allowed: the new club is told to the server behind the screen.
-      syncDeviceInBackground();
       finish();
       return;
     }
     setStep('notify');
+  };
+
+  const done = () => {
+    setClubs(selected);
+    void afterClubsStep();
   };
 
   const turnOn = async () => {
@@ -122,79 +137,86 @@ export default function Onboarding() {
         {search.isSuccess && search.data.length === 0 && (
           <ThemedText themeColor="textSecondary">{t('onboarding.noResults')}</ThemedText>
         )}
+        {atLimit && <ThemedText style={{ color: ACCENT }}>{t('onboarding.limit', { max: MAX_FOLLOWED })}</ThemedText>}
 
         <FlatList
           data={searching ? (search.data ?? []) : POPULAR_CLUBS}
+          extraData={selected}
+          keyExtractor={(hit) => String(hit.id)}
+          keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <ThemedText type="smallBold" themeColor="textSecondary" style={styles.listTitle}>
               {searching ? t('onboarding.results') : t('onboarding.popular')}
             </ThemedText>
           }
-          keyExtractor={(hit) => String(hit.id)}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => <TeamRow club={item} onPick={pick} followLabel={t('onboarding.follow')} labelFor={(name) => t('onboarding.followLabel', { name })} />}
+          renderItem={({ item }) => (
+            <TeamRow
+              club={item}
+              followed={isFollowed(item.id)}
+              onToggle={toggle}
+              followText={t('onboarding.follow')}
+              followingText={t('onboarding.following')}
+              label={t(isFollowed(item.id) ? 'onboarding.followingLabel' : 'onboarding.followLabel', { name: item.name })}
+            />
+          )}
         />
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={
+            selected.length > 0
+              ? done
+              : () => {
+                  skip();
+                  void afterClubsStep();
+                }
+          }
+          style={selected.length > 0 ? styles.doneButton : styles.secondary}>
+          <ThemedText style={selected.length > 0 ? styles.doneText : { color: theme.textSecondary }}>
+            {selected.length > 0 ? t('onboarding.doneCount', { count: selected.length }) : t('onboarding.skip')}
+          </ThemedText>
+        </Pressable>
 
         <NotificationPrimer
           visible={step === 'notify'}
-          forClub={picked !== null}
+          forClub={selected.length > 0}
           busy={busy}
           outcome={outcome}
           onAllow={() => void turnOn()}
           onLater={finish}
           onOpenSettings={() => void openPhoneSettings()}
         />
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            skip();
-            void afterClubStep(null);
-          }}
-          style={styles.secondary}>
-          <ThemedText themeColor="textSecondary">{t('onboarding.skip')}</ThemedText>
-        </Pressable>
       </SafeAreaView>
     </ThemedView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
-  input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
-  follow: {
-    minHeight: 36,
-    paddingHorizontal: Spacing.three,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  followText: { color: ACCENT, fontWeight: '600', fontSize: 14 },
-  listTitle: { paddingTop: Spacing.one, paddingBottom: Spacing.one },
-  hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-});
-
-/** One club in a list: badge, name and league, and what tapping does on the right. */
+/**
+ * One club in a list. Not followed: an outlined "★ Follow". Followed: the same
+ * button filled with the accent and reading "✓ Following", so what is chosen
+ * can be seen at a glance, and tapping it again unfollows.
+ */
 function TeamRow({
   club,
-  onPick,
-  followLabel,
-  labelFor,
+  followed,
+  onToggle,
+  followText,
+  followingText,
+  label,
 }: {
   club: Club;
-  onPick: (club: Club) => void;
-  followLabel: string;
-  labelFor: (name: string) => string;
+  followed: boolean;
+  onToggle: (club: Club) => void;
+  followText: string;
+  followingText: string;
+  label: string;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={labelFor(club.name)}
-      onPress={() => onPick({ id: club.id, name: club.name, league: club.league })}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: followed }}
+      accessibilityLabel={label}
+      onPress={() => onToggle(club)}
       style={styles.hit}>
       <Crest id={club.id} size={32} />
       <View style={{ flex: 1 }}>
@@ -203,10 +225,41 @@ function TeamRow({
           {club.league.name} · {club.league.country}
         </ThemedText>
       </View>
-      {/* On the right of every club: what tapping does. */}
-      <View style={styles.follow}>
-        <ThemedText style={styles.followText}>★ {followLabel}</ThemedText>
+      <View style={[styles.follow, followed && styles.followed]}>
+        <ThemedText style={[styles.followText, followed && styles.followedText]}>
+          {followed ? `✓ ${followingText}` : `★ ${followText}`}
+        </ThemedText>
       </View>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
+  input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  listTitle: { paddingTop: Spacing.one, paddingBottom: Spacing.one },
+  hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  follow: {
+    minHeight: 36,
+    minWidth: 104,
+    paddingHorizontal: Spacing.three,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: ACCENT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  followed: { backgroundColor: ACCENT },
+  followText: { color: ACCENT, fontWeight: '600', fontSize: 14 },
+  followedText: { color: '#fff' },
+  doneButton: {
+    minHeight: 52,
+    borderRadius: 12,
+    backgroundColor: ACCENT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneText: { color: '#fff', fontWeight: '600' },
+  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+});

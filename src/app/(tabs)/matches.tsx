@@ -12,7 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
-import { useClub } from '@/features/club/store';
+import { selectPrimary, useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
 import { buildMatchRows, type MatchListRow } from '@/features/matches/rows';
 import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches/useFixtures';
@@ -20,7 +20,8 @@ import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches
 export default function MatchesScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const club = useClub((s) => s.club);
+  const clubs = useClub((s) => s.clubs);
+  const club = useClub(selectPrimary);
   const days = useMemo(() => dayStrip(new Date()), []);
   const [day, setDay] = useState(dayKey(new Date()));
   const { data, isPending, isError, refetch } = useFixtures(day);
@@ -45,8 +46,13 @@ export default function MatchesScreen() {
   }, [data, day, queryClient]);
 
   const rows = useMemo(
-    () => buildMatchRows(data ?? [], club?.id ?? null, { yourClub: t('matches.yourClub'), liveNow: t('matches.liveNow') }),
-    [data, club?.id, t],
+    () =>
+      buildMatchRows(
+        data ?? [],
+        { primary: clubs[0]?.id ?? null, others: clubs.slice(1).map((c) => c.id) },
+        { yourClub: t('matches.yourClub'), following: t('matches.following'), liveNow: t('matches.liveNow') },
+      ),
+    [data, clubs, t],
   );
 
   const renderItem = useCallback(({ item }: { item: MatchListRow }) => {

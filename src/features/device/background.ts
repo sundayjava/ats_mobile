@@ -24,7 +24,7 @@ export function syncDeviceInBackground(): void {
       // The token exists only once allowed; registering first lets the server
       // hold it before the subscriptions are attached to it.
       await registerDevice('GRANTED');
-      await syncSubscriptions(useClub.getState().club?.id ?? null);
+      await syncSubscriptions(useClub.getState().clubs.map((c) => c.id));
     } catch {
       // Offline or the server is busy: the next launch repeats it.
     }

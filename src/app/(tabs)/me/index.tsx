@@ -12,7 +12,8 @@ import { LANGUAGES } from '@/features/language/languages';
 export default function MeScreen() {
   const { t } = useTranslation();
   const choice = useLanguage((s) => s.choice);
-  const club = useClub((s) => s.club);
+  const clubs = useClub((s) => s.clubs);
+  const followingText = clubs.length === 0 ? t('me.noClub') : clubs.length === 1 ? clubs[0]!.name : `${clubs[0]!.name} +${clubs.length - 1}`;
   const current =
     choice === 'system' ? t('me.languageSystem') : (LANGUAGES.find((l) => l.code === choice)?.name ?? '');
 
@@ -20,8 +21,8 @@ export default function MeScreen() {
     <Screen title={t('tabs.me')}>
       <Link href="/onboarding" asChild>
         <Pressable accessibilityRole="button" style={styles.row}>
-          <ThemedText>{t('me.yourClub')}</ThemedText>
-          <ThemedText themeColor="textSecondary">{club?.name ?? t('me.noClub')}</ThemedText>
+          <ThemedText>{t('me.following')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{followingText}</ThemedText>
         </Pressable>
       </Link>
       <Link href="/me/language" asChild>
