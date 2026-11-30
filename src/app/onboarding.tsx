@@ -11,7 +11,8 @@ import { ThemedView } from '@/components/themed-view';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { type Club, useClub } from '@/features/club/store';
 import { enableNotifications } from '@/features/notifications/enable';
-import { openPhoneSettings } from '@/features/notifications/setup';
+import { getPermissionState, openPhoneSettings } from '@/features/notifications/setup';
+import { syncSubscriptions } from '@/features/device/register';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
@@ -35,6 +36,8 @@ export default function Onboarding() {
 
   const [text, setText] = useState('');
   const term = useDebounced(text.trim(), 300);
+  // Which step: choosing a club, or being offered notifications (with the club chosen, or none).
+  const [step, setStep] = useState<'club' | 'notify'>('club');
   const [picked, setPicked] = useState<Club | null>(null);
   const [outcome, setOutcome] = useState<'blocked' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,10 +51,32 @@ export default function Onboarding() {
 
   const finish = () => router.replace('/matches');
 
-  if (picked) {
+  /**
+   * After the club step, whichever way it ended. Someone who already has
+   * notifications on (changing club from the Me tab) is not asked again: their
+   * new club is just saved. Everyone else, including a person who skipped
+   * choosing a club, is offered notifications once.
+   */
+  const afterClubStep = async (club: Club | null) => {
+    setPicked(club);
+    let granted = false;
+    try {
+      granted = (await getPermissionState()) === 'granted';
+    } catch {
+      // Unknown: offer it, which is harmless.
+    }
+    if (granted) {
+      if (club) await syncSubscriptions(club.id).catch(() => undefined);
+      finish();
+      return;
+    }
+    setStep('notify');
+  };
+
+  if (step === 'notify') {
     const turnOn = async () => {
       setBusy(true);
-      const result = await enableNotifications(picked.id);
+      const result = await enableNotifications(picked?.id ?? null);
       setBusy(false);
       if (result === 'enabled' || result === 'declined') finish();
       else setOutcome(result);
@@ -62,9 +87,11 @@ export default function Onboarding() {
         <SafeAreaView style={styles.safe}>
           <View style={styles.primer}>
             <ThemedText type="subtitle" accessibilityRole="header">
-              {t('notifications.primer.title')}
+              {t(picked ? 'notifications.primer.title' : 'notifications.primer.titleNoClub')}
             </ThemedText>
-            <ThemedText themeColor="textSecondary">{t('notifications.primer.body')}</ThemedText>
+            <ThemedText themeColor="textSecondary">
+              {t(picked ? 'notifications.primer.body' : 'notifications.primer.bodyNoClub')}
+            </ThemedText>
             {outcome === 'blocked' && <ThemedText>{t('notifications.primer.blocked')}</ThemedText>}
             {outcome === 'failed' && <ThemedText>{t('matches.error')}</ThemedText>}
           </View>
@@ -126,7 +153,7 @@ export default function Onboarding() {
               onPress={() => {
                 const club = { id: item.id, name: item.name, league: item.league };
                 choose(club);
-                setPicked(club);
+                void afterClubStep(club);
               }}
               style={styles.hit}>
               <Crest id={item.id} size={32} />
@@ -148,7 +175,7 @@ export default function Onboarding() {
           accessibilityRole="button"
           onPress={() => {
             skip();
-            finish();
+            void afterClubStep(null);
           }}
           style={styles.secondary}>
           <ThemedText themeColor="textSecondary">{t('onboarding.skip')}</ThemedText>

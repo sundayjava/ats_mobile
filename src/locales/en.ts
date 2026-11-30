@@ -43,6 +43,8 @@ export const en = {
     primer: {
       title: 'Never miss a goal',
       body: 'Get a notification the moment your club scores, and at kick-off and full-time. You choose what you get, and can change it any time.',
+      titleNoClub: 'Stay in the game',
+      bodyNoClub: 'Get goal and match alerts once you follow a club, and breaking football news. You can pick a club any time from the Me tab.',
       allow: 'Turn on notifications',
       later: 'Not now',
       openSettings: 'Open Settings',
