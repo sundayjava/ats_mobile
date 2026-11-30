@@ -31,6 +31,7 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
 
   await api('/mobile/devices', {
     method: 'POST',
+    retries: 2,
     body: {
       installId,
       secret,
@@ -49,6 +50,7 @@ export async function syncSubscriptions(clubIds: readonly number[]): Promise<voi
   const { installId, secret } = await getIdentity();
   await api(`/mobile/devices/${installId}/subscriptions`, {
     method: 'PUT',
+    retries: 2,
     headers: { 'x-device-secret': secret },
     body: {
       subscriptions: clubIds.map((id) => ({ kind: 'TEAM', targetId: id, events: [...DEFAULT_EVENTS] })),

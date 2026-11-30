@@ -40,3 +40,44 @@ describe('talking to the backend', () => {
     expect((init?.headers as Record<string, string>)['x-device-secret']).toBe('s');
   });
 });
+
+describe('when the connection drops', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('says what really happened, for a developer', async () => {
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    const error = (await api('/x').catch((e: ApiError) => e)) as ApiError;
+    expect(error.message).toBe('Could not reach the server');
+    expect(error.detail).toMatch(/TypeError: Network request failed after \d+ ms/);
+    expect(error.detail).toContain('/x');
+  });
+
+  it('tries again after a connection failure when asked, and then succeeds', async () => {
+    const spy = jest
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Network request failed'))
+      .mockImplementation(() => respond(200, { success: true, data: 'ok' }));
+    jest.useFakeTimers();
+    const pending = api('/x', { retries: 2 });
+    await jest.advanceTimersByTimeAsync(1_500);
+    await expect(pending).resolves.toBe('ok');
+    expect(spy).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+
+  it('does not retry when the server answered with an error: that answer will not change', async () => {
+    const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(() => respond(403, { success: false, message: 'no' }));
+    await expect(api('/x', { retries: 3 })).rejects.toMatchObject({ status: 403 });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives up after the retries are used', async () => {
+    const spy = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    jest.useFakeTimers();
+    const pending = api('/x', { retries: 1 }).catch((e: ApiError) => e);
+    await jest.advanceTimersByTimeAsync(2_000);
+    expect(((await pending) as ApiError).isNetwork).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+});

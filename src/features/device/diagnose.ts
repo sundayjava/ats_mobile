@@ -1,9 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { API_URL } from '@/config/env';
 import { useClub } from '@/features/club/store';
 import { getPermissionState } from '@/features/notifications/setup';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 
 import { getIdentity } from './identity';
 import { registerDevice, syncSubscriptions } from './register';
@@ -14,7 +15,8 @@ export interface Step {
   detail: string;
 }
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const message = (error: unknown) =>
+  error instanceof ApiError && error.detail ? `${error.message}\n${error.detail}` : error instanceof Error ? error.message : String(error);
 
 async function step(name: string, run: () => Promise<string>): Promise<Step> {
   try {
@@ -40,6 +42,13 @@ export async function diagnoseNotifications(): Promise<Step[]> {
   };
 
   await add('Platform', async () => Platform.OS);
+
+  // First, whether this phone can reach the server at all, and how quickly.
+  await add('Server reachable', async () => {
+    const started = Date.now();
+    await api('/mobile/bootstrap?platform=ANDROID&version=1.0.0');
+    return `answered in ${Date.now() - started} ms · ${API_URL}`;
+  });
 
   const permission = await add('Permission', async () => await getPermissionState());
   if (!permission.ok || permission.detail !== 'granted') {
