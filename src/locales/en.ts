@@ -1,0 +1,50 @@
+/** English: the source language. Keys are stable; a new language copies this file and translates the values. */
+export const en = {
+  tabs: { matches: 'Matches', news: 'News', tables: 'Tables', xi: 'XI', me: 'Me' },
+  matches: {
+    yourClub: 'Your club',
+    liveNow: 'Live now',
+    nothing: 'No matches on this day.',
+    error: 'Couldn’t load the matches.',
+    retry: 'Try again',
+    today: 'Today',
+    pickClub: 'Pick your club to see its matches first and get goal alerts.',
+    pickClubButton: 'Pick your club',
+  },
+  onboarding: {
+    title: 'Pick your club',
+    subtitle: 'We’ll show its matches first and can alert you when it scores.',
+    search: 'Search for a club',
+    searching: 'Searching…',
+    noResults: 'No club found.',
+    skip: 'Skip for now',
+    searchError: 'Couldn’t search. Check your connection.',
+  },
+  me: {
+    yourClub: 'Your club',
+    noClub: 'None yet',
+    language: 'Language',
+    languageSystem: 'Phone language',
+    comingSoon: 'Coming soon',
+    notifications: 'Notifications',
+    privacy: 'Privacy and ads',
+  },
+  notifications: {
+    channels: {
+      goals: { name: 'Goals', description: 'A goal in a match you follow' },
+      matchStatus: { name: 'Kick-off, half-time and full-time', description: 'When a match you follow changes stage' },
+      cards: { name: 'Red cards', description: 'A player sent off in a match you follow' },
+      lineups: { name: 'Line-ups', description: 'When the teams are announced' },
+      news: { name: 'News', description: 'Breaking football news' },
+      general: { name: 'General', description: 'Everything else' },
+    },
+    primer: {
+      title: 'Never miss a goal',
+      body: 'Get a notification the moment your club scores, and at kick-off and full-time. You choose what you get, and can change it any time.',
+      allow: 'Turn on notifications',
+      later: 'Not now',
+      openSettings: 'Open Settings',
+      blocked: 'Notifications are off for this app. You can turn them on in your phone’s Settings.',
+    },
+  },
+} as const;

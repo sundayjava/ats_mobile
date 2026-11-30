@@ -1,0 +1,45 @@
+import { Link } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet } from 'react-native';
+
+import { Screen } from '@/components/screen';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useClub } from '@/features/club/store';
+import { useLanguage } from '@/features/language/i18n';
+import { LANGUAGES } from '@/features/language/languages';
+
+export default function MeScreen() {
+  const { t } = useTranslation();
+  const choice = useLanguage((s) => s.choice);
+  const club = useClub((s) => s.club);
+  const current =
+    choice === 'system' ? t('me.languageSystem') : (LANGUAGES.find((l) => l.code === choice)?.name ?? '');
+
+  return (
+    <Screen title={t('tabs.me')}>
+      <Link href="/onboarding" asChild>
+        <Pressable accessibilityRole="button" style={styles.row}>
+          <ThemedText>{t('me.yourClub')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{club?.name ?? t('me.noClub')}</ThemedText>
+        </Pressable>
+      </Link>
+      <Link href="/me/language" asChild>
+        <Pressable accessibilityRole="button" style={styles.row}>
+          <ThemedText>{t('me.language')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{current}</ThemedText>
+        </Pressable>
+      </Link>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+});

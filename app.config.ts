@@ -1,0 +1,107 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/**
+ * One config for every build. `APP_VARIANT` picks the flavour, so a development
+ * build and the real app install side by side on one phone and can't mix their
+ * data or push tokens.
+ *
+ * Nothing secret lives here. The AdMob IDs below are Google's own TEST app IDs
+ * until the real ones are set in the build environment (`ADMOB_ANDROID_APP_ID`,
+ * `ADMOB_IOS_APP_ID`): ads shown with them are never billed, and testing with
+ * real ones risks the AdMob account.
+ */
+const variant = process.env.APP_VARIANT ?? 'development';
+const production = variant === 'production';
+
+const GOOGLE_TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
+const GOOGLE_TEST_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  owner: 'alltimescores',
+  name: production ? 'AllTimeScores' : 'AllTimeScores (Dev)',
+  slug: 'ats-mobile',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: 'alltimescores',
+  userInterfaceStyle: 'automatic',
+  ios: {
+    icon: './assets/expo.icon',
+    bundleIdentifier: production ? 'com.alltimescores.app' : 'com.alltimescores.app.dev',
+  },
+  android: {
+    adaptiveIcon: {
+      backgroundColor: '#E6F4FE',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+    package: production ? 'com.alltimescores.app' : 'com.alltimescores.app.dev',
+    // Firebase's file for this variant. Supplied by the build (EAS file variable)
+    // or placed in the project root while developing; absent, push is simply off.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
+  },
+  web: {
+    output: 'server',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#208AEF',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 76,
+      },
+    ],
+    'expo-secure-store',
+    'expo-localization',
+    [
+      'expo-notifications',
+      {
+        // The small white icon in the status bar, and the accent behind it.
+        icon: './assets/images/android-icon-monochrome.png',
+        color: '#208AEF',
+        defaultChannel: 'general_v1',
+        // No custom sound files: every notification uses the phone's own
+        // notification sound, which each person already chose.
+      },
+    ],
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: process.env.ADMOB_ANDROID_APP_ID ?? GOOGLE_TEST_ANDROID_APP_ID,
+        iosAppId: process.env.ADMOB_IOS_APP_ID ?? GOOGLE_TEST_IOS_APP_ID,
+        // Ads are not requested until the person has answered the consent form
+        // (see src/features/ads/consent.ts); this stops the SDK measuring before then.
+        delayAppMeasurementInit: true,
+        userTrackingUsageDescription:
+          'Your data is used to show you ads that are more relevant to you, and to keep the app free.',
+      },
+    ],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          // Development builds talk to a backend on the developer's own network
+          // over plain HTTP. Real builds never do: HTTPS only.
+          usesCleartextTraffic: !production,
+        },
+      },
+    ],
+    'expo-dev-client',
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    variant,
+    // The mobile endpoints live under /api/v1 on the AllTimeScores backend.
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:4000/api/v1',
+    eas: { projectId: '4f0803cc-a3ef-4153-8d12-05a71eac9ce2' },
+  },
+});

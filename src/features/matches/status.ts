@@ -1,0 +1,36 @@
+import { type Fixture, isFinished, isLive } from './types';
+
+export type StatusTone = 'live' | 'finished' | 'upcoming';
+
+export interface StatusLabel {
+  text: string;
+  tone: StatusTone;
+}
+
+/** Stopped clocks carry no minute: showing "null'" there is how it once reached the website. */
+const STOPPED: Record<string, string> = { HT: 'HT', BT: 'Break', P: 'Pens' };
+
+/**
+ * What to show where a match's time goes: the minute while it is played, a
+ * result once it is over, the kick-off time before. `formatTime` turns an ISO
+ * time into the person's local clock (injected so this stays pure and testable).
+ */
+export function statusLabel(fixture: Fixture, formatTime: (iso: string) => string): StatusLabel {
+  const { short, elapsed, extra } = fixture.status;
+
+  if (isLive(fixture)) {
+    const stopped = STOPPED[short];
+    if (stopped) return { text: stopped, tone: 'live' };
+    if (elapsed == null) return { text: 'Live', tone: 'live' };
+    return { text: extra ? `${elapsed}+${extra}'` : `${elapsed}'`, tone: 'live' };
+  }
+
+  if (isFinished(fixture)) return { text: short, tone: 'finished' };
+
+  if (short === 'NS' || short === 'TBD') {
+    return { text: short === 'TBD' ? 'TBD' : formatTime(fixture.date), tone: 'upcoming' };
+  }
+
+  // Postponed, cancelled, abandoned, suspended...: the code says it.
+  return { text: short, tone: 'upcoming' };
+}

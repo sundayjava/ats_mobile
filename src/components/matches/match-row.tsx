@@ -1,0 +1,73 @@
+import { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { statusLabel } from '@/features/matches/status';
+import { type Fixture, hasStarted } from '@/features/matches/types';
+
+import { Crest } from './crest';
+
+const time = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+const LIVE_COLOUR = '#e11d48';
+
+/** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
+function MatchRowBase({ fixture, highlight }: { fixture: Fixture; highlight?: boolean }) {
+  const status = statusLabel(fixture, time);
+  const started = hasStarted(fixture);
+  const score = (n: number | null) => (started ? String(n ?? 0) : '');
+
+  return (
+    <View
+      style={[styles.row, highlight && styles.highlight]}
+      accessible
+      accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
+        fixture.goals.away,
+      )}, ${status.text}`}>
+      <ThemedText
+        type="smallBold"
+        style={[styles.status, status.tone === 'live' && { color: LIVE_COLOUR }]}
+        numberOfLines={1}>
+        {status.text}
+      </ThemedText>
+      <View style={styles.teams}>
+        <View style={styles.team}>
+          <Crest id={fixture.home.id} />
+          <ThemedText numberOfLines={1} style={styles.name}>
+            {fixture.home.name}
+          </ThemedText>
+        </View>
+        <View style={styles.team}>
+          <Crest id={fixture.away.id} />
+          <ThemedText numberOfLines={1} style={styles.name}>
+            {fixture.away.name}
+          </ThemedText>
+        </View>
+      </View>
+      <View style={styles.score}>
+        <ThemedText type="smallBold">{score(fixture.goals.home)}</ThemedText>
+        <ThemedText type="smallBold">{score(fixture.goals.away)}</ThemedText>
+      </View>
+    </View>
+  );
+}
+
+export const MatchRow = memo(MatchRowBase);
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
+  highlight: { borderLeftWidth: 3, borderLeftColor: '#208AEF', paddingLeft: Spacing.two },
+  status: { width: 52, textAlign: 'center' },
+  teams: { flex: 1, gap: Spacing.two },
+  team: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  name: { flex: 1 },
+  score: { width: 24, gap: Spacing.two + 6, alignItems: 'center' },
+});
