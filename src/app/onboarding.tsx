@@ -6,6 +6,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Crest } from '@/components/matches/crest';
+import { NotificationPrimer } from '@/components/notification-primer';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, Spacing } from '@/constants/theme';
@@ -73,48 +74,13 @@ export default function Onboarding() {
     setStep('notify');
   };
 
-  if (step === 'notify') {
-    const turnOn = async () => {
-      setBusy(true);
-      const result = await enableNotifications(picked?.id ?? null);
-      setBusy(false);
-      if (result === 'enabled' || result === 'declined') finish();
-      else setOutcome(result);
-    };
-
-    return (
-      <ThemedView style={styles.root}>
-        <SafeAreaView style={styles.safe}>
-          <View style={styles.primer}>
-            <ThemedText type="subtitle" accessibilityRole="header">
-              {t(picked ? 'notifications.primer.title' : 'notifications.primer.titleNoClub')}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary">
-              {t(picked ? 'notifications.primer.body' : 'notifications.primer.bodyNoClub')}
-            </ThemedText>
-            {outcome === 'blocked' && <ThemedText>{t('notifications.primer.blocked')}</ThemedText>}
-            {outcome === 'failed' && <ThemedText>{t('matches.error')}</ThemedText>}
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={outcome === 'blocked' ? () => void openPhoneSettings() : turnOn}
-            style={[styles.primary, busy && { opacity: 0.6 }]}>
-            {busy ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <ThemedText style={styles.primaryText}>
-                {outcome === 'blocked' ? t('notifications.primer.openSettings') : t('notifications.primer.allow')}
-              </ThemedText>
-            )}
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={finish} style={styles.secondary}>
-            <ThemedText themeColor="textSecondary">{t('notifications.primer.later')}</ThemedText>
-          </Pressable>
-        </SafeAreaView>
-      </ThemedView>
-    );
-  }
+  const turnOn = async () => {
+    setBusy(true);
+    const result = await enableNotifications(picked?.id ?? null);
+    setBusy(false);
+    if (result === 'enabled' || result === 'declined') finish();
+    else setOutcome(result);
+  };
 
   return (
     <ThemedView style={styles.root}>
@@ -171,6 +137,16 @@ export default function Onboarding() {
           )}
         />
 
+        <NotificationPrimer
+          visible={step === 'notify'}
+          forClub={picked !== null}
+          busy={busy}
+          outcome={outcome}
+          onAllow={() => void turnOn()}
+          onLater={finish}
+          onOpenSettings={() => void openPhoneSettings()}
+        />
+
         <Pressable
           accessibilityRole="button"
           onPress={() => {
@@ -200,14 +176,5 @@ const styles = StyleSheet.create({
   },
   followText: { color: ACCENT, fontWeight: '600', fontSize: 14 },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  primer: { flex: 1, justifyContent: 'center', gap: Spacing.three },
-  primary: {
-    minHeight: 52,
-    borderRadius: 12,
-    backgroundColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: { color: '#fff', fontWeight: '600' },
   secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });
