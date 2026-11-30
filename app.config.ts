@@ -52,7 +52,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
+        backgroundColor: '#ff2d55',
         image: './assets/images/splash-icon.png',
         imageWidth: 76,
       },
@@ -64,7 +64,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         // The small white icon in the status bar, and the accent behind it.
         icon: './assets/images/android-icon-monochrome.png',
-        color: '#208AEF',
+        color: '#ff2d55',
         defaultChannel: 'general_v1',
         // No custom sound files: every notification uses the phone's own
         // notification sound, which each person already chose.

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayKey, parseDay } from '@/features/matches/days';
 
@@ -38,7 +38,7 @@ export function DayStrip({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(day)}
-            style={[styles.day, { backgroundColor: active ? '#208AEF' : theme.backgroundElement }]}>
+            style={[styles.day, { backgroundColor: active ? ACCENT : theme.backgroundElement }]}>
             <ThemedText type="small" style={{ color: active ? '#fff' : theme.textSecondary }}>
               {day === today ? todayLabel : date.toLocaleDateString([], { weekday: 'short' })}
             </ThemedText>

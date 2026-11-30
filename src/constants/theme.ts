@@ -24,6 +24,12 @@ export const Colors = {
   },
 } as const;
 
+/** The brand colour. Used for anything that says "this is the thing to press" or "this is yours". */
+export const ACCENT = '#ff2d55';
+
+/** The accent as a faint wash behind a card. */
+export const ACCENT_SOFT = 'rgba(255, 45, 85, 0.12)';
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

@@ -7,7 +7,7 @@ import { Screen } from '@/components/screen';
 import { DayStrip } from '@/components/matches/day-strip';
 import { MatchRow } from '@/components/matches/match-row';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ACCENT_SOFT, Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
 import { groupFixtures } from '@/features/matches/group';
@@ -98,7 +98,7 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 }
 
 const styles = StyleSheet.create({
-  cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: 'rgba(32,138,239,0.12)' },
+  cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two, paddingTop: Spacing.two },

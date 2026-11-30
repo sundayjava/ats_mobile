@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ACCENT, Spacing } from '@/constants/theme';
 import { statusLabel } from '@/features/matches/status';
 import { type Fixture, hasStarted } from '@/features/matches/types';
 
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingVertical: Spacing.two,
   },
-  highlight: { borderLeftWidth: 3, borderLeftColor: '#208AEF', paddingLeft: Spacing.two },
+  highlight: { borderLeftWidth: 3, borderLeftColor: ACCENT, paddingLeft: Spacing.two },
   status: { width: 52, textAlign: 'center' },
   teams: { flex: 1, gap: Spacing.two },
   team: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },

@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { ACCENT, Spacing } from '@/constants/theme';
 import { type Club, useClub } from '@/features/club/store';
 import { enableNotifications } from '@/features/notifications/enable';
 import { openPhoneSettings } from '@/features/notifications/setup';
@@ -167,17 +167,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: '#208AEF',
+    borderColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  followText: { color: '#208AEF', fontWeight: '600', fontSize: 14 },
+  followText: { color: ACCENT, fontWeight: '600', fontSize: 14 },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   primer: { flex: 1, justifyContent: 'center', gap: Spacing.three },
   primary: {
     minHeight: 52,
     borderRadius: 12,
-    backgroundColor: '#208AEF',
+    backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
   },
