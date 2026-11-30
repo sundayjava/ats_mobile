@@ -3,24 +3,28 @@
  *
  * Ads live INSIDE the list, between the things people came for, and scroll away
  * with them; nothing is fixed to the screen. Spacing is deliberate: far enough
- * apart that the list still reads as a list, never first, never last, and with
- * a ceiling per screen, because an app that feels like a billboard is deleted,
- * and one that's pleasant to read gets opened again (which is where the income is).
+ * apart that the list still reads as a list, and never first or last. They go
+ * on for as long as the list does; it is the spacing, not a cap, that keeps
+ * the app pleasant to read.
  */
 export interface AdRule {
   /** Content rows before the first ad. */
   first: number;
-  /** Content rows between one ad and the next. */
-  every: number;
-  /** The most ads on one screen. */
-  max: number;
+  /**
+   * Content rows between one ad and the next, as a pattern that repeats for as
+   * long as the list goes on: [8, 7, 9] means gaps of 8, 7, 9, 8, 7, 9... A
+   * pattern rather than one number, so the ads don't fall into a rhythm that
+   * people learn to scroll past.
+   */
+  gaps: readonly number[];
   /** An ad is not placed if fewer content rows than this would follow it. */
   minAfter: number;
 }
 
-/** Matches are short rows, so a few more of them fit between ads than of news cards. */
-export const MATCH_LIST_ADS: AdRule = { first: 6, every: 7, max: 4, minAfter: 2 };
-export const NEWS_LIST_ADS: AdRule = { first: 3, every: 4, max: 4, minAfter: 1 };
+/** Matches are short rows: the first ad after 7, then gaps of 8, 7, 9 repeating to the end of the list. */
+export const MATCH_LIST_ADS: AdRule = { first: 7, gaps: [8, 7, 9], minAfter: 1 };
+/** News cards are tall, so they come closer together. */
+export const NEWS_LIST_ADS: AdRule = { first: 3, gaps: [4, 3, 5], minAfter: 1 };
 
 export interface AdRow {
   type: 'ad';
@@ -44,10 +48,10 @@ export function insertAds<T>(rows: readonly T[], isContent: (row: T) => boolean,
     if (!isContent(row)) continue;
     seen += 1;
 
-    if (seen === nextAt && placed < rule.max && totalContent - seen >= rule.minAfter) {
+    if (seen === nextAt && totalContent - seen >= rule.minAfter) {
       out.push({ type: 'ad', key: `ad-${placed}` });
       placed += 1;
-      nextAt += rule.every;
+      nextAt += rule.gaps[(placed - 1) % rule.gaps.length]!;
     }
   }
   return out;

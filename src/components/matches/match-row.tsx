@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { statusLabel } from '@/features/matches/status';
 import { type Fixture, hasStarted } from '@/features/matches/types';
 
@@ -14,14 +15,19 @@ const time = (iso: string) =>
 const LIVE_COLOUR = '#e11d48';
 
 /** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
-function MatchRowBase({ fixture, highlight }: { fixture: Fixture; highlight?: boolean }) {
+function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highlight?: boolean; divider?: boolean }) {
+  const theme = useTheme();
   const status = statusLabel(fixture, time);
   const started = hasStarted(fixture);
   const score = (n: number | null) => (started ? String(n ?? 0) : '');
 
   return (
     <View
-      style={[styles.row, highlight && styles.highlight]}
+      style={[
+        styles.row,
+        highlight && styles.highlight,
+        divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.backgroundSelected },
+      ]}
       accessible
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
         fixture.goals.away,

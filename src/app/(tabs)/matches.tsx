@@ -65,7 +65,7 @@ export default function MatchesScreen() {
           </View>
         );
       case 'match':
-        return <MatchRow fixture={item.fixture} highlight={item.highlight} />;
+        return <MatchRow fixture={item.fixture} highlight={item.highlight} divider={item.divider} />;
       case 'ad':
         return <ListAd />;
     }

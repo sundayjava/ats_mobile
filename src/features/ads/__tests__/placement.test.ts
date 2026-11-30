@@ -1,58 +1,76 @@
 import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_LIST_ADS } from '../placement';
 
-type Row = { type: 'header' | 'item' | 'ad'; id: number };
+type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
 const isContent = (r: Row) => r.type === 'item';
-const shape = (rows: (Row | { type: 'ad'; key: string })[]) => rows.map((r) => (r.type === 'ad' ? 'A' : r.type === 'header' ? 'H' : 'x')).join('');
+const shape = (rows: (Row | { type: 'ad'; key: string })[]) =>
+  rows.map((r) => (r.type === 'ad' ? 'A' : r.type === 'header' ? 'H' : 'x')).join('');
+
+/** How many content rows sit between consecutive ads (and before the first). */
+const gapsOf = (rows: (Row | { type: 'ad'; key: string })[]) => {
+  const gaps: number[] = [];
+  let run = 0;
+  for (const r of rows) {
+    if (r.type === 'ad') {
+      gaps.push(run);
+      run = 0;
+    } else if (r.type === 'item') run += 1;
+  }
+  return gaps;
+};
 
 describe('where ads go in a list', () => {
-  const rule: AdRule = { first: 3, every: 4, max: 10, minAfter: 1 };
+  const rule: AdRule = { first: 3, gaps: [4], minAfter: 1 };
 
-  it('puts the first ad after `first` items and then one every `every`', () => {
+  it('puts the first ad after `first` items and then one every gap', () => {
     expect(shape(insertAds(items(12), isContent, rule))).toBe('xxxAxxxxAxxxxAx');
   });
 
-  it('is never first and never last', () => {
-    const out = insertAds(items(20), isContent, MATCH_LIST_ADS);
-    expect(out[0]!.type).toBe('item');
-    expect(out[out.length - 1]!.type).toBe('item');
+  it('the matches list: first after 7, then 8, 7, 9, and the pattern repeats to the end', () => {
+    expect(MATCH_LIST_ADS.first).toBe(7);
+    expect(MATCH_LIST_ADS.gaps).toEqual([8, 7, 9]);
+    const out = insertAds(items(100), isContent, MATCH_LIST_ADS);
+    expect(gapsOf(out).slice(0, 8)).toEqual([7, 8, 7, 9, 8, 7, 9, 8]);
   });
 
-  it('leaves a short list without any ad', () => {
-    expect(insertAds(items(5), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
+  it('never stops: there is no ceiling however long the list is', () => {
+    const out = insertAds(items(1000), isContent, MATCH_LIST_ADS);
+    // 7 + 8 + 7 + 9 = 31 rows per three-ad cycle after the first: well over a hundred ads.
+    expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(100);
+  });
+
+  it('is never first and never last', () => {
+    for (const n of [8, 9, 20, 31, 32, 33, 64]) {
+      const out = insertAds(items(n), isContent, MATCH_LIST_ADS);
+      expect(out[0]!.type).toBe('item');
+      expect(out[out.length - 1]!.type).toBe('item');
+    }
+  });
+
+  it('leaves a list shorter than the first gap without any ad', () => {
+    expect(insertAds(items(7), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(insertAds([], isContent, MATCH_LIST_ADS)).toEqual([]);
   });
 
   it('does not strand an ad at the very end', () => {
-    // Items 1-3, ad after 3 would leave nothing after it: not placed.
     expect(shape(insertAds(items(3), isContent, rule))).toBe('xxx');
     expect(shape(insertAds(items(4), isContent, rule))).toBe('xxxAx');
   });
 
-  it('caps the ads on one screen', () => {
-    const out = insertAds(items(500), isContent, MATCH_LIST_ADS);
-    expect(out.filter((r) => r.type === 'ad')).toHaveLength(MATCH_LIST_ADS.max);
-  });
-
   it('counts only content, so headings neither bring an ad nearer nor take one', () => {
-    const rows: Row[] = [
-      { type: 'header', id: -1 },
-      ...items(3),
-      { type: 'header', id: -2 },
-      ...items(3),
-    ];
+    const rows: Row[] = [{ type: 'header', id: -1 }, ...items(3), { type: 'header', id: -2 }, ...items(3)];
     expect(shape(insertAds(rows, isContent, rule))).toBe('HxxxAHxxx');
   });
 
   it('gives every ad its own key', () => {
-    const keys = insertAds(items(40), isContent, MATCH_LIST_ADS)
+    const keys = insertAds(items(200), isContent, MATCH_LIST_ADS)
       .filter((r) => r.type === 'ad')
       .map((r) => (r as { key: string }).key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
   it('puts ads closer together in news, where each item is a tall card', () => {
-    expect(NEWS_LIST_ADS.every).toBeLessThan(MATCH_LIST_ADS.every);
     expect(NEWS_LIST_ADS.first).toBeLessThan(MATCH_LIST_ADS.first);
+    expect(Math.max(...NEWS_LIST_ADS.gaps)).toBeLessThan(Math.min(...MATCH_LIST_ADS.gaps));
   });
 });

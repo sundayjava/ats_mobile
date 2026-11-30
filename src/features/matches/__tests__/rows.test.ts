@@ -31,7 +31,7 @@ describe('the day as one list of rows', () => {
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
-    expect(buildMatchRows(Array.from({ length: 4 }, (_, i) => fx(i + 1)), null, labels).some((r) => r.type === 'ad')).toBe(false);
+    expect(buildMatchRows(Array.from({ length: 7 }, (_, i) => fx(i + 1)), null, labels).some((r) => r.type === 'ad')).toBe(false);
 
     const rows = buildMatchRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), null, labels);
     expect(rows.some((r) => r.type === 'ad')).toBe(true);
@@ -46,6 +46,26 @@ describe('the day as one list of rows', () => {
   it('gives every row a unique key', () => {
     const rows = buildMatchRows(Array.from({ length: 40 }, (_, i) => fx(i + 1)), null, labels);
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+  });
+
+  it('draws a line under a match only when another match follows it', () => {
+    const rows = buildMatchRows(
+      [fx(1), fx(2), fx(3, { league: { id: 140, name: 'La Liga', country: 'Spain' } })],
+      null,
+      labels,
+      false,
+    );
+    const lines = rows.filter((r) => r.type === 'match').map((r) => (r as { divider: boolean }).divider);
+    // PL: match 1 (followed by match 2: line), match 2 (followed by a heading: none); La Liga: match 3 (last: none).
+    expect(lines).toEqual([true, false, false]);
+  });
+
+  it('takes the line away where an ad now sits between two matches', () => {
+    const rows = buildMatchRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), null, labels);
+    rows.forEach((row, i) => {
+      if (row.type === 'match') expect(row.divider).toBe(rows[i + 1]?.type === 'match');
+    });
+    expect(rows.some((r) => r.type === 'ad')).toBe(true);
   });
 
   it('is empty for no matches', () => {
