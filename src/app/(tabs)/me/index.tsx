@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { IS_PRODUCTION } from '@/config/env';
 import { Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { useLanguage } from '@/features/language/i18n';
@@ -31,6 +32,14 @@ export default function MeScreen() {
           <ThemedText themeColor="textSecondary">{current}</ThemedText>
         </Pressable>
       </Link>
+      {!IS_PRODUCTION && (
+        <Link href="/me/diagnostics" asChild>
+          <Pressable accessibilityRole="button" style={styles.row}>
+            <ThemedText>Notification check</ThemedText>
+            <ThemedText themeColor="textSecondary">Development only</ThemedText>
+          </Pressable>
+        </Link>
+      )}
     </Screen>
   );
 }
