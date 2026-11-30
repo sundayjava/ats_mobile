@@ -122,6 +122,7 @@ export default function Onboarding() {
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={t('onboarding.followLabel', { name: item.name })}
               onPress={() => {
                 const club = { id: item.id, name: item.name, league: item.league };
                 choose(club);
@@ -134,6 +135,10 @@ export default function Onboarding() {
                 <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
                   {item.league.name} · {item.league.country}
                 </ThemedText>
+              </View>
+              {/* On the right of every result: what tapping does. */}
+              <View style={styles.follow}>
+                <ThemedText style={styles.followText}>★ {t('onboarding.follow')}</ThemedText>
               </View>
             </Pressable>
           )}
@@ -157,6 +162,16 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  follow: {
+    minHeight: 36,
+    paddingHorizontal: Spacing.three,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#208AEF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  followText: { color: '#208AEF', fontWeight: '600', fontSize: 14 },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   primer: { flex: 1, justifyContent: 'center', gap: Spacing.three },
   primary: {

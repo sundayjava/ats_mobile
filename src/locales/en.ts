@@ -18,6 +18,8 @@ export const en = {
     searching: 'Searching…',
     noResults: 'No club found.',
     skip: 'Skip for now',
+    follow: 'Follow',
+    followLabel: 'Follow {{name}} as your club',
     searchError: 'Couldn’t search. Check your connection.',
   },
   me: {
