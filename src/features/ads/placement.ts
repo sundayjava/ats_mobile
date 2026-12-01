@@ -23,8 +23,12 @@ export interface AdRule {
 
 /** Matches are short rows: the first ad after 7, then gaps of 8, 7, 9 repeating to the end of the list. */
 export const MATCH_LIST_ADS: AdRule = { first: 7, gaps: [8, 7, 9], minAfter: 1 };
-/** News cards are tall, so they come closer together. */
-export const NEWS_LIST_ADS: AdRule = { first: 3, gaps: [4, 3, 5], minAfter: 1 };
+/**
+ * The news feed is made of BLOCKS (a lead story, a row of two, a headlines list), so
+ * ads sit between blocks, never inside one: after the second block, then every two or
+ * three, in a pattern that repeats.
+ */
+export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [2, 3], minAfter: 1 };
 
 export interface AdRow {
   type: 'ad';

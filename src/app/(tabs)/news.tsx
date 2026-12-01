@@ -5,11 +5,13 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ArticleCard } from '@/components/news/article-card';
+import { HeadlinesBlock } from '@/components/news/headlines-block';
+import { PairRow } from '@/components/news/pair-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
-import { buildNewsRows, type NewsRow } from '@/features/news/rows';
+import { buildNewsSections, type NewsSection } from '@/features/news/rows';
 import { useNews } from '@/features/news/useNews';
 
 export default function NewsScreen() {
@@ -18,9 +20,26 @@ export default function NewsScreen() {
   const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useNews();
   const [pulling, setPulling] = useState(false);
 
-  const rows = useMemo(() => buildNewsRows(data?.pages.flatMap((p) => p.items) ?? []), [data]);
+  const sections = useMemo(
+    () => buildNewsSections(data?.pages.flatMap((p) => p.items) ?? [], { complete: !hasNextPage }),
+    [data, hasNextPage],
+  );
 
-  const renderItem = useCallback(({ item }: { item: NewsRow }) => (item.type === 'ad' ? <ListAd /> : <ArticleCard article={item.article} />), []);
+  const renderItem = useCallback(
+    ({ item }: { item: NewsSection }) => {
+      switch (item.type) {
+        case 'ad':
+          return <ListAd />;
+        case 'hero':
+          return <ArticleCard article={item.article} />;
+        case 'pair':
+          return <PairRow articles={item.articles} />;
+        case 'headlines':
+          return <HeadlinesBlock articles={item.articles} title={t('news.trending')} />;
+      }
+    },
+    [t],
+  );
 
   const pull = useCallback(async () => {
     setPulling(true);
@@ -37,8 +56,8 @@ export default function NewsScreen() {
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <FlatList
-          data={rows}
-          keyExtractor={(row) => row.key}
+          data={sections}
+          keyExtractor={(section) => section.key}
           renderItem={renderItem}
           ListHeaderComponent={
             <ThemedText type="title" accessibilityRole="header" style={styles.title}>

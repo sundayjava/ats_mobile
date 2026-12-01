@@ -33,6 +33,7 @@ export const en = {
     searchError: 'Couldn’t search. Check your connection.',
   },
   news: {
+    trending: 'Trending',
     error: 'Couldn’t load the news.',
     none: 'No articles yet.',
     articleError: 'Couldn’t load this article.',

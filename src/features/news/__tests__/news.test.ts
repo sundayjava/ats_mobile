@@ -1,4 +1,4 @@
-import { buildNewsRows } from '../rows';
+import { buildNewsSections, type NewsSection } from '../rows';
 import { readTime, timeAgo } from '../time';
 import type { ArticleSummary } from '../types';
 
@@ -47,32 +47,64 @@ describe('how long ago', () => {
   });
 });
 
-describe('the news list', () => {
+describe('the news feed as blocks', () => {
   const many = (n: number) => Array.from({ length: n }, (_, i) => article(String(i + 1)));
+  const shape = (sections: NewsSection[]) =>
+    sections.map((s) => (s.type === 'ad' ? 'ad' : s.type === 'hero' ? 'hero' : `${s.type}:${s.articles.length}`));
 
-  it('puts the first ad after three articles, then 4, 3, 5 and on, and never first or last', () => {
-    const rows = buildNewsRows(many(30));
-    const gaps: number[] = [];
-    let run = 0;
-    for (const r of rows) {
-      if (r.type === 'ad') {
-        gaps.push(run);
-        run = 0;
-      } else run += 1;
-    }
-    expect(gaps.slice(0, 5)).toEqual([3, 4, 3, 5, 4]);
-    expect(rows[0]!.type).toBe('article');
-    expect(rows[rows.length - 1]!.type).toBe('article');
+  it('deals articles out as a lead story, two rows of two, and a list of five, then again', () => {
+    expect(shape(buildNewsSections(many(20), { complete: true, withAds: false }))).toEqual([
+      'hero', 'pair:2', 'pair:2', 'headlines:5', 'hero', 'pair:2', 'pair:2', 'headlines:5',
+    ]);
+  });
+
+  it('uses every article once, in order, whichever block holds it', () => {
+    const sections = buildNewsSections(many(23), { complete: true, withAds: false });
+    const ids = sections.flatMap((s) => (s.type === 'ad' ? [] : s.type === 'hero' ? [s.article.id] : s.articles.map((a) => a.id)));
+    expect(ids).toEqual(many(23).map((a) => a.id));
+  });
+
+  it('holds back a block the loaded articles cannot fill while more pages are coming, so it never changes shape', () => {
+    // 12 loaded: hero, pair, pair, headlines (10) fit; the next hero (1) would fit but then a pair of 1 wouldn't.
+    const partial = shape(buildNewsSections(many(12), { complete: false, withAds: false }));
+    expect(partial).toEqual(['hero', 'pair:2', 'pair:2', 'headlines:5', 'hero']);
+    // And what it showed is unchanged once more arrive.
+    const more = shape(buildNewsSections(many(20), { complete: false, withAds: false }));
+    expect(more.slice(0, partial.length)).toEqual(partial);
+    // A block that cannot be filled is not shown early.
+    expect(shape(buildNewsSections(many(4), { complete: false, withAds: false }))).toEqual(['hero', 'pair:2']);
+  });
+
+  it('shows what is left at the end of the list, even a short block', () => {
+    expect(shape(buildNewsSections(many(4), { complete: true, withAds: false }))).toEqual(['hero', 'pair:2', 'pair:1']);
+    expect(shape(buildNewsSections(many(8), { complete: true, withAds: false }))).toEqual(['hero', 'pair:2', 'pair:2', 'headlines:3']);
   });
 
   it('shows an article once even when two pages both carry it', () => {
-    const rows = buildNewsRows([article('1'), article('2'), article('1'), article('3')], false);
-    expect(rows.map((r) => (r.type === 'article' ? r.article.id : 'ad'))).toEqual(['1', '2', '3']);
+    const dup = [article('1'), article('2'), article('1'), article('3')];
+    const sections = buildNewsSections(dup, { complete: true, withAds: false });
+    const ids = sections.flatMap((s) => (s.type === 'ad' ? [] : s.type === 'hero' ? [s.article.id] : s.articles.map((a) => a.id)));
+    expect(ids).toEqual(['1', '2', '3']);
   });
 
-  it('has no ad in a short list, and every key is unique', () => {
-    expect(buildNewsRows(many(3)).some((r) => r.type === 'ad')).toBe(false);
-    const rows = buildNewsRows(many(40));
-    expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+  it('puts ads between blocks, after the second and then every two or three, never first, last or inside one', () => {
+    const sections = buildNewsSections(many(60), { complete: true });
+    const types = sections.map((s) => s.type);
+    expect(types.slice(0, 7)).toEqual(['hero', 'pair', 'ad', 'pair', 'headlines', 'ad', 'hero']);
+    expect(types[0]).not.toBe('ad');
+    expect(types[types.length - 1]).not.toBe('ad');
+    // No two ads together.
+    types.forEach((t, i) => t === 'ad' && expect(types[i - 1]).not.toBe('ad'));
+  });
+
+  it('has no ad in a very short feed, and every key is unique', () => {
+    expect(buildNewsSections(many(3), { complete: true }).some((s) => s.type === 'ad')).toBe(false);
+    const sections = buildNewsSections(many(60), { complete: true });
+    expect(new Set(sections.map((s) => s.key)).size).toBe(sections.length);
+  });
+
+  it('is empty for nothing', () => {
+    expect(buildNewsSections([], { complete: true })).toEqual([]);
+    expect(buildNewsSections([], { complete: false })).toEqual([]);
   });
 });

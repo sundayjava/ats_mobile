@@ -1,4 +1,4 @@
-import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_LIST_ADS } from '../placement';
+import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS } from '../placement';
 
 type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
@@ -69,8 +69,10 @@ describe('where ads go in a list', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('puts ads closer together in news, where each item is a tall card', () => {
-    expect(NEWS_LIST_ADS.first).toBeLessThan(MATCH_LIST_ADS.first);
-    expect(Math.max(...NEWS_LIST_ADS.gaps)).toBeLessThan(Math.min(...MATCH_LIST_ADS.gaps));
+  it('puts news ads between blocks, after the second and then every two or three', () => {
+    expect(NEWS_FEED_ADS.first).toBe(2);
+    expect(NEWS_FEED_ADS.gaps).toEqual([2, 3]);
+    const out = insertAds(items(20), isContent, NEWS_FEED_ADS);
+    expect(gapsOf(out).slice(0, 5)).toEqual([2, 2, 3, 2, 3]);
   });
 });
