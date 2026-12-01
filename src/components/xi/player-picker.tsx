@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CustomPlayerForm } from '@/components/xi/custom-player-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, Spacing } from '@/constants/theme';
@@ -54,6 +55,7 @@ export function PlayerPicker({
   const { t } = useTranslation();
   const theme = useTheme();
   const full = onBoard.size >= MAX_PLAYERS;
+  const [making, setMaking] = useState(false);
 
   const [text, setText] = useState('');
   const term = useDebounced(text.trim(), 300);
@@ -115,6 +117,10 @@ export function PlayerPicker({
             </View>
           ) : (
             <>
+              <Pressable accessibilityRole="button" onPress={() => setMaking(true)} style={styles.own}>
+                <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>📷  Add your own player from a photo</ThemedText>
+              </Pressable>
+
               {target && <ThemedText style={{ color: ACCENT }}>{t('xi.choosingFor', { role: ROLE_LABEL[target].toLowerCase() })}</ThemedText>}
 
               <TextInput
@@ -201,6 +207,17 @@ export function PlayerPicker({
           )}
         </SafeAreaView>
       </ThemedView>
+
+      <CustomPlayerForm
+        visible={making}
+        taken={onBoard}
+        suggestedRole={target}
+        onAdd={(player) => {
+          setMaking(false);
+          onAdd(player);
+        }}
+        onClose={() => setMaking(false)}
+      />
     </Modal>
   );
 }
@@ -211,6 +228,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   done: { minHeight: 44, paddingHorizontal: Spacing.four, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
   doneText: { color: '#fff', fontWeight: '700' },
+  own: { minHeight: 44, justifyContent: 'center' },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   chip: { minHeight: 36, borderRadius: 18, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
