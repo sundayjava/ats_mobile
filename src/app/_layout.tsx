@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { useClub } from '@/features/club/store';
+import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
 import { syncDeviceInBackground } from '@/features/device/background';
@@ -22,10 +23,11 @@ export default function RootLayout() {
   const scheme = useColorScheme();
   const load = useLanguage((s) => s.load);
   const loadClub = useClub((s) => s.load);
+  const loadPrefs = useNotifyPrefs((s) => s.load);
 
   useEffect(() => {
     // The saved language is applied before the first screen is shown.
-    void Promise.all([load(), loadClub()]).finally(() => {
+    void Promise.all([load(), loadClub(), loadPrefs()]).finally(() => {
       void SplashScreen.hideAsync();
     });
     // Channels exist from the first launch, so the system prompt can appear later.
@@ -35,7 +37,28 @@ export default function RootLayout() {
     void queryClient.prefetchQuery(fixturesQuery(dayKey(new Date())));
     // Keep the server's picture of this phone true, behind everything else.
     syncDeviceInBackground();
-  }, [load, loadClub]);
+  }, [load, loadClub, loadPrefs]);
+
+  // A change to what the person wants to be told about (or to who they follow) is
+  // sent to the server a moment later, once they stop flipping switches.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(syncDeviceInBackground, 800);
+    };
+    const stopPrefs = useNotifyPrefs.subscribe((state, previous) => {
+      if (state.kinds !== previous.kinds || state.mutedClubs !== previous.mutedClubs) later();
+    });
+    const stopClubs = useClub.subscribe((state, previous) => {
+      if (state.ready && previous.ready && state.clubs !== previous.clubs) later();
+    });
+    return () => {
+      clearTimeout(timer);
+      stopPrefs();
+      stopClubs();
+    };
+  }, []);
 
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>

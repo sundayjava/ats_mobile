@@ -1,4 +1,5 @@
 import { useClub } from '@/features/club/store';
+import { subscriptionsFor, useNotifyPrefs } from '@/features/notifications/prefs';
 import { getPermissionState } from '@/features/notifications/setup';
 
 import { registerDevice, syncSubscriptions } from './register';
@@ -24,7 +25,7 @@ export function syncDeviceInBackground(): void {
       // The token exists only once allowed; registering first lets the server
       // hold it before the subscriptions are attached to it.
       await registerDevice('GRANTED');
-      await syncSubscriptions(useClub.getState().clubs.map((c) => c.id));
+      await syncSubscriptions(subscriptionsFor(useClub.getState().clubs, useNotifyPrefs.getState()));
     } catch {
       // Offline or the server is busy: the next launch repeats it.
     }

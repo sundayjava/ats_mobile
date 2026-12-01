@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { API_URL } from '@/config/env';
 import { useClub } from '@/features/club/store';
+import { subscriptionsFor, useNotifyPrefs } from '@/features/notifications/prefs';
 import { getPermissionState } from '@/features/notifications/setup';
 import { api, ApiError } from '@/lib/api';
 
@@ -71,8 +72,9 @@ export async function diagnoseNotifications(): Promise<Step[]> {
   });
 
   await add('Clubs sent to the server', async () => {
-    const ids = useClub.getState().clubs.map((c) => c.id);
-    const { synced } = await syncSubscriptions(ids);
+    const wanted = subscriptionsFor(useClub.getState().clubs, useNotifyPrefs.getState());
+    const ids = wanted.map((s) => s.targetId);
+    const { synced } = await syncSubscriptions(wanted);
     const list = ids.length ? `following ${ids.join(', ')}` : 'following none';
     if (!synced) throw new Error(`${list} · saved, but Firebase has not joined this phone to the club topics yet`);
     return `${list} · phone joined their alert topics`;

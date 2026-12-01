@@ -26,6 +26,12 @@ export default function MeScreen() {
           <ThemedText themeColor="textSecondary">{followingText}</ThemedText>
         </Pressable>
       </Link>
+      <Link href="/me/notifications" asChild>
+        <Pressable accessibilityRole="button" style={styles.row}>
+          <ThemedText>{t('alerts.title')}</ThemedText>
+          <ThemedText themeColor="textSecondary">›</ThemedText>
+        </Pressable>
+      </Link>
       <Link href="/me/language" asChild>
         <Pressable accessibilityRole="button" style={styles.row}>
           <ThemedText>{t('me.language')}</ThemedText>

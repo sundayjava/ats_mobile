@@ -1,0 +1,106 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+
+import type { Club } from '@/features/club/store';
+
+/**
+ * What the person wants to be told about.
+ *
+ * The server holds no separate "preferences": a phone's alerts ARE its
+ * subscriptions (which clubs, and which kinds of event for each), so changing a
+ * setting here simply changes what the phone asks to be subscribed to. That is
+ * also why a muted club or a switched-off kind costs the server nothing: the
+ * phone leaves those topics and is never sent the message at all.
+ */
+export type AlertKind = 'goals' | 'status' | 'cards';
+
+/** In the order they are listed on screen. Line-ups are added when the server sends them. */
+export const ALERT_KINDS: readonly AlertKind[] = ['goals', 'status', 'cards'];
+
+export interface Prefs {
+  kinds: Record<AlertKind, boolean>;
+  /** Clubs followed but silenced: still listed on Matches, no alerts. */
+  mutedClubs: number[];
+}
+
+export const DEFAULT_PREFS: Prefs = {
+  kinds: { goals: true, status: true, cards: true },
+  mutedClubs: [],
+};
+
+const KEY = 'ats.notify-prefs.v1';
+
+/** Saved settings read back from disk: anything damaged falls back to the defaults, per field. */
+export function parsePrefs(raw: string | null): Prefs {
+  if (!raw) return DEFAULT_PREFS;
+  try {
+    const value = JSON.parse(raw) as { kinds?: Record<string, unknown>; mutedClubs?: unknown };
+    const kinds = { ...DEFAULT_PREFS.kinds };
+    for (const kind of ALERT_KINDS) {
+      if (typeof value.kinds?.[kind] === 'boolean') kinds[kind] = value.kinds[kind] as boolean;
+    }
+    const muted = Array.isArray(value.mutedClubs)
+      ? value.mutedClubs.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+      : [];
+    return { kinds, mutedClubs: [...new Set(muted)] };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+export interface WantedSubscription {
+  kind: 'TEAM';
+  targetId: number;
+  events: AlertKind[];
+}
+
+/**
+ * The subscriptions the phone should hold: each followed club that isn't muted,
+ * with the kinds of alert that are switched on. A club with nothing switched on,
+ * or one that is muted, is not subscribed at all.
+ */
+export function subscriptionsFor(clubs: readonly Pick<Club, 'id'>[], prefs: Prefs): WantedSubscription[] {
+  const events = ALERT_KINDS.filter((kind) => prefs.kinds[kind]);
+  if (events.length === 0) return [];
+  return clubs
+    .filter((club) => !prefs.mutedClubs.includes(club.id))
+    .map((club) => ({ kind: 'TEAM' as const, targetId: club.id, events: [...events] }));
+}
+
+interface PrefsState extends Prefs {
+  ready: boolean;
+  load: () => Promise<void>;
+  setKind: (kind: AlertKind, on: boolean) => void;
+  setMuted: (clubId: number, muted: boolean) => void;
+}
+
+const persist = (prefs: Prefs) => {
+  AsyncStorage.setItem(KEY, JSON.stringify(prefs)).catch(() => {
+    // Not remembering is fine: it holds for this session.
+  });
+};
+
+export const useNotifyPrefs = create<PrefsState>((set, get) => ({
+  ...DEFAULT_PREFS,
+  ready: false,
+  load: async () => {
+    let raw: string | null = null;
+    try {
+      raw = await AsyncStorage.getItem(KEY);
+    } catch {
+      // Nothing readable: the defaults.
+    }
+    set({ ...parsePrefs(raw), ready: true });
+  },
+  setKind: (kind, on) => {
+    const next = { kinds: { ...get().kinds, [kind]: on }, mutedClubs: get().mutedClubs };
+    set(next);
+    persist(next);
+  },
+  setMuted: (clubId, muted) => {
+    const rest = get().mutedClubs.filter((id) => id !== clubId);
+    const next = { kinds: get().kinds, mutedClubs: muted ? [...rest, clubId] : rest };
+    set(next);
+    persist(next);
+  },
+}));

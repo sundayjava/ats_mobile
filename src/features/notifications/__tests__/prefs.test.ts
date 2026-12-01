@@ -1,0 +1,78 @@
+import { DEFAULT_PREFS, parsePrefs, subscriptionsFor, useNotifyPrefs } from '../prefs';
+
+const clubs = [{ id: 42 }, { id: 33 }, { id: 49 }];
+
+describe('which alerts the phone asks for', () => {
+  it('asks for goals, match status and red cards for every followed club by default', () => {
+    expect(subscriptionsFor(clubs, DEFAULT_PREFS)).toEqual([
+      { kind: 'TEAM', targetId: 42, events: ['goals', 'status', 'cards'] },
+      { kind: 'TEAM', targetId: 33, events: ['goals', 'status', 'cards'] },
+      { kind: 'TEAM', targetId: 49, events: ['goals', 'status', 'cards'] },
+    ]);
+  });
+
+  it('leaves out a kind that is switched off, for every club', () => {
+    const prefs = { ...DEFAULT_PREFS, kinds: { goals: true, status: false, cards: false } };
+    expect(subscriptionsFor(clubs, prefs).map((s) => s.events)).toEqual([['goals'], ['goals'], ['goals']]);
+  });
+
+  it('does not subscribe a muted club at all, but keeps the others', () => {
+    const prefs = { ...DEFAULT_PREFS, mutedClubs: [33] };
+    expect(subscriptionsFor(clubs, prefs).map((s) => s.targetId)).toEqual([42, 49]);
+  });
+
+  it('subscribes to nothing when every kind is off, so the phone leaves every topic', () => {
+    const prefs = { ...DEFAULT_PREFS, kinds: { goals: false, status: false, cards: false } };
+    expect(subscriptionsFor(clubs, prefs)).toEqual([]);
+  });
+
+  it('is empty for no followed clubs', () => {
+    expect(subscriptionsFor([], DEFAULT_PREFS)).toEqual([]);
+  });
+
+  it('is what the server accepts: a team, a positive id, and events from its own list', () => {
+    for (const s of subscriptionsFor(clubs, DEFAULT_PREFS)) {
+      expect(s.kind).toBe('TEAM');
+      expect(s.targetId).toBeGreaterThan(0);
+      expect(s.events.every((e) => ['goals', 'status', 'cards', 'lineups'].includes(e))).toBe(true);
+      expect(s.events.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('reading saved settings back', () => {
+  it('reads good ones', () => {
+    const saved = { kinds: { goals: false, status: true, cards: true }, mutedClubs: [33, 49] };
+    expect(parsePrefs(JSON.stringify(saved))).toEqual(saved);
+  });
+
+  it('falls back to the defaults for nothing, rubbish or damage, field by field', () => {
+    expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs('not json')).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs('{"kinds":{"goals":"yes"},"mutedClubs":"x"}')).toEqual(DEFAULT_PREFS);
+    // One good field survives a bad neighbour.
+    expect(parsePrefs('{"kinds":{"goals":false,"status":7},"mutedClubs":[1,-2,"a",1]}')).toEqual({
+      kinds: { goals: false, status: true, cards: true },
+      mutedClubs: [1],
+    });
+  });
+});
+
+describe('changing settings', () => {
+  beforeEach(() => useNotifyPrefs.setState({ ...DEFAULT_PREFS, ready: true }));
+
+  it('switches a kind off and on', () => {
+    useNotifyPrefs.getState().setKind('cards', false);
+    expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false });
+    useNotifyPrefs.getState().setKind('cards', true);
+    expect(useNotifyPrefs.getState().kinds.cards).toBe(true);
+  });
+
+  it('mutes and unmutes a club, once each', () => {
+    useNotifyPrefs.getState().setMuted(42, true);
+    useNotifyPrefs.getState().setMuted(42, true);
+    expect(useNotifyPrefs.getState().mutedClubs).toEqual([42]);
+    useNotifyPrefs.getState().setMuted(42, false);
+    expect(useNotifyPrefs.getState().mutedClubs).toEqual([]);
+  });
+});

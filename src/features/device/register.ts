@@ -7,9 +7,6 @@ import { api } from '@/lib/api';
 
 import { getIdentity } from './identity';
 
-/** What a followed club sends by default. The person can change any of it. */
-export const DEFAULT_EVENTS = ['goals', 'status', 'cards'] as const;
-
 const appVersion = () => {
   const v = Constants.expoConfig?.version ?? '1.0.0';
   return /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v) ? v : '1.0.0';
@@ -46,15 +43,16 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
   return { synced: result.synced === true };
 }
 
-/** Makes the backend's list of what this phone follows exactly these clubs' alerts (or nothing). */
-export async function syncSubscriptions(clubIds: readonly number[]): Promise<{ synced: boolean }> {
+/** Makes the backend's list of what this phone is subscribed to exactly `subscriptions` (or nothing). */
+export async function syncSubscriptions(
+  subscriptions: readonly { kind: 'TEAM'; targetId: number; events: readonly string[] }[],
+): Promise<{ synced: boolean }> {
   const { installId, secret } = await getIdentity();
   const result = await api<{ synced?: boolean }>(`/mobile/devices/${installId}/subscriptions`, {
     method: 'PUT',
     retries: 2,
     headers: { 'x-device-secret': secret },
-    body: {
-      subscriptions: clubIds.map((id) => ({ kind: 'TEAM', targetId: id, events: [...DEFAULT_EVENTS] })),
-    },
-  });  return { synced: result.synced === true };
+    body: { subscriptions: subscriptions.map((s) => ({ ...s, events: [...s.events] })) },
+  });
+  return { synced: result.synced === true };
 }
