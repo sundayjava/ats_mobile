@@ -66,6 +66,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="match/[id]" />
+          <Stack.Screen name="news/[category]/[slug]" />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>

@@ -32,6 +32,12 @@ export const en = {
     hint: 'Follow as many clubs as you like, up to {{max}}. The first one you pick is your main club.',
     searchError: 'Couldn’t search. Check your connection.',
   },
+  news: {
+    error: 'Couldn’t load the news.',
+    none: 'No articles yet.',
+    articleError: 'Couldn’t load this article.',
+    share: 'Share this article',
+  },
   tables: {
     swipe: 'Swipe the numbers sideways for more.',
     error: 'Couldn’t load the table.',

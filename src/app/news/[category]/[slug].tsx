@@ -1,0 +1,107 @@
+import { Image } from 'expo-image';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ArticleBlocks } from '@/components/news/article-blocks';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
+import { readTime, timeAgo } from '@/features/news/time';
+import { useArticle } from '@/features/news/useNews';
+
+const SITE = 'https://www.alltimescores.com';
+
+/** One article: picture, headline, who and when, then the story. Shareable as a link to the website's own page. */
+export default function ArticleScreen() {
+  const { t } = useTranslation();
+  const { category, slug } = useLocalSearchParams<{ category: string; slug: string }>();
+  const { data, isPending, isError, refetch } = useArticle(category, slug);
+
+  const meta = data ? [data.author, timeAgo(data.publishedAt), readTime(data.readingTime)].filter(Boolean).join(' · ') : '';
+
+  return (
+    <ThemedView style={styles.root}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.bar}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
+            <ThemedText style={styles.barIcon}>‹</ThemedText>
+          </Pressable>
+          <View style={{ flex: 1 }} />
+          {data && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('news.share')}
+              onPress={() => void Share.share({ message: `${data.title}\n${SITE}/en/${data.contentType}/news/${data.category.slug}/${data.slug}` })}
+              style={styles.barButton}>
+              <ThemedText style={styles.barIcon}>⤴</ThemedText>
+            </Pressable>
+          )}
+        </View>
+
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {isPending && (
+            <View style={{ gap: Spacing.three }}>
+              <View style={[styles.block, { aspectRatio: 16 / 9, borderRadius: 12 }]} />
+              <View style={[styles.block, { height: 28, width: '90%' }]} />
+              <View style={[styles.block, { height: 18, width: '100%' }]} />
+              <View style={[styles.block, { height: 18, width: '80%' }]} />
+            </View>
+          )}
+
+          {isError && (
+            <View style={styles.center}>
+              <ThemedText themeColor="textSecondary">{t('news.articleError')}</ThemedText>
+              <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
+                <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
+              </Pressable>
+            </View>
+          )}
+
+          {data && (
+            <>
+              {data.cover && (
+                <View style={{ gap: 6 }}>
+                  <Image source={{ uri: data.cover.url }} style={styles.cover} contentFit="cover" cachePolicy="disk" accessibilityLabel={data.cover.alt} />
+                  {data.caption ? (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {data.caption}
+                    </ThemedText>
+                  ) : null}
+                </View>
+              )}
+              <ThemedText type="small" style={styles.category}>
+                {data.category.name}
+              </ThemedText>
+              <ThemedText accessibilityRole="header" style={styles.headline}>
+                {data.title}
+              </ThemedText>
+              {meta ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {meta}
+                </ThemedText>
+              ) : null}
+              <ArticleBlocks blocks={data.blocks} />
+            </>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  bar: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.two },
+  barButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  barIcon: { fontSize: 26, lineHeight: 30 },
+  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
+  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.15)' },
+  category: { color: ACCENT, fontWeight: '700', textTransform: 'uppercase', fontSize: 12 },
+  headline: { fontSize: 28, lineHeight: 34, fontWeight: '800' },
+  block: { backgroundColor: 'rgba(128,128,128,0.12)', borderRadius: 8 },
+  center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
+  retry: { minHeight: 44, justifyContent: 'center' },
+});

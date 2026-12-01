@@ -26,7 +26,7 @@ export const queryClient = new QueryClient({
 /**
  * What the last visit saw is kept on the phone and shown the moment the app
  * opens, so the Matches screen has something to draw before the network has
- * answered (and works with no connection at all). Only match lists are kept:
+ * answered (and works with no connection at all). Only match lists and the news feed are kept:
  * they are the screens opened first, and they are small.
  */
 export const persister = createAsyncStoragePersister({
@@ -42,7 +42,7 @@ export const persistOptions = {
   buster: '1',
   dehydrateOptions: {
     shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) =>
-      query.queryKey[0] === 'fixtures' && query.state.status === 'success',
+      (query.queryKey[0] === 'fixtures' || query.queryKey[0] === 'news') && query.state.status === 'success',
   },
 };
 
