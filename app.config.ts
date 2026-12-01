@@ -53,7 +53,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#ff2d55',
+        backgroundColor: '#000000',
         image: './assets/images/splash-icon.png',
         imageWidth: 180,
       },
@@ -90,9 +90,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           // Development builds talk to a backend on the developer's own network
           // over plain HTTP. Real builds never do: HTTPS only.
           usesCleartextTraffic: !production,
-          // Smaller app: release builds drop the code and resources nothing uses.
-          enableMinifyInReleaseBuilds: true,
-          enableShrinkResourcesInReleaseBuilds: true,
+          // NOT minified for now: the first minified release build crashed on launch. Turning R8 back
+          // on needs keep-rules for the ads, Firebase and notification libraries, tested on a phone.
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
           // An APK (shared directly, not from Google Play) holds one copy of the native code per phone
           // family; setting ANDROID_ARCHS=arm64-v8a keeps only the one nearly every phone since 2017 uses,
           // about a third of the size. Play's own bundle is split per phone by Google, so it is left alone.
