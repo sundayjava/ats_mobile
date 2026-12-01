@@ -89,10 +89,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           // Development builds talk to a backend on the developer's own network
           // over plain HTTP. Real builds never do: HTTPS only.
           usesCleartextTraffic: !production,
+          // Smaller app: release builds drop the code and resources nothing uses.
+          enableMinifyInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          // An APK (shared directly, not from Google Play) holds one copy of the native code per phone
+          // family; setting ANDROID_ARCHS=arm64-v8a keeps only the one nearly every phone since 2017 uses,
+          // about a third of the size. Play's own bundle is split per phone by Google, so it is left alone.
+          ...(process.env.ANDROID_ARCHS ? { buildArchs: process.env.ANDROID_ARCHS.split(',') } : {}),
         },
       },
     ],
-    'expo-dev-client',
+    // The developer menu and tools: not in the app people install.
+    ...(production ? [] : ['expo-dev-client']),
   ],
   experiments: {
     typedRoutes: true,
