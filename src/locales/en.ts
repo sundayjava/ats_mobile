@@ -139,6 +139,7 @@ export const en = {
     notificationsOn: 'On',
     notificationsOff: 'Off',
     about: 'About',
+    aboutUs: 'About us',
     website: 'Website',
     privacyPolicy: 'Privacy policy',
     terms: 'Terms of use',

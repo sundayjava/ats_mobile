@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Crest } from '@/components/matches/crest';
 import { Row, Section } from '@/components/settings';
@@ -15,8 +15,7 @@ import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
 import type { PermissionState } from '@/features/notifications/permission';
 import { getPermissionState } from '@/features/notifications/setup';
-
-const SITE = 'https://www.alltimescores.com/en';
+import { openSitePage } from '@/lib/open-page';
 
 /** Your settings, in groups: the clubs you follow, what you are told and in which language, and about the app. */
 export default function MeScreen() {
@@ -35,7 +34,7 @@ export default function MeScreen() {
   );
 
   const language = choice === 'system' ? t('me.languageSystem') : (LANGUAGES.find((l) => l.code === choice)?.name ?? '');
-  const open = (path: string) => void Linking.openURL(`${SITE}${path}`);
+  const open = (path: string) => void openSitePage(path);
 
   return (
     <Screen title={t('tabs.me')}>
@@ -65,7 +64,8 @@ export default function MeScreen() {
       </Section>
 
       <Section title={t('me.about')}>
-        <Row icon="globe" label={t('me.website')} value="alltimescores.com" divider={false} onPress={() => open('')} />
+        <Row icon="info" label={t('me.aboutUs')} divider={false} onPress={() => open('/about')} />
+        <Row icon="globe" label={t('me.website')} value="alltimescores.com" onPress={() => open('')} />
         <Row icon="info" label={t('me.privacyPolicy')} onPress={() => open('/privacy')} />
         <Row icon="info" label={t('me.terms')} onPress={() => open('/terms')} />
         <Row icon="info" label={t('me.contact')} onPress={() => open('/contact')} />

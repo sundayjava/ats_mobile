@@ -90,7 +90,8 @@ export function AppDrawer() {
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
   backdrop: { ...(StyleSheet.absoluteFill as object), backgroundColor: 'rgba(0,0,0,0.45)' },
-  panel: { height: '100%' },
+  // A fixed panel the height of the screen: its few items always fit, so it has nothing to scroll.
+  panel: { height: '100%', overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', padding: Spacing.three },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   group: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.one },
