@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeagueChips } from '@/components/tables/league-chips';
 import { StandingTable } from '@/components/tables/standing-table';
+import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -54,9 +55,7 @@ export default function TablesScreen() {
 
   const header = (
     <View style={styles.header}>
-      <ThemedText type="title" accessibilityRole="header">
-        {t('tabs.tables')}
-      </ThemedText>
+      <ScreenTitle>{t('tabs.tables')}</ScreenTitle>
       <LeagueChips selected={league} onSelect={choose} />
       {items.length > 0 && (
         <ThemedText type="small" themeColor="textSecondary">

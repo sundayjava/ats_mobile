@@ -10,6 +10,8 @@ import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { readTime, timeAgo } from '@/features/news/time';
 import { useArticle } from '@/features/news/useNews';
+import { Icon } from '@/components/icon';
+import { useTheme } from '@/hooks/use-theme';
 
 const SITE = 'https://www.alltimescores.com';
 
@@ -17,6 +19,7 @@ const SITE = 'https://www.alltimescores.com';
 export default function ArticleScreen() {
   const { t } = useTranslation();
   const { category, slug } = useLocalSearchParams<{ category: string; slug: string }>();
+  const theme = useTheme();
   const { data, isPending, isError, refetch } = useArticle(category, slug);
 
   const meta = data ? [data.author, timeAgo(data.publishedAt), readTime(data.readingTime)].filter(Boolean).join(' · ') : '';
@@ -26,7 +29,7 @@ export default function ArticleScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
-            <ThemedText style={styles.barIcon}>‹</ThemedText>
+            <Icon name="left" size={26} color={theme.text} />
           </Pressable>
           <View style={{ flex: 1 }} />
           {data && (
@@ -35,7 +38,7 @@ export default function ArticleScreen() {
               accessibilityLabel={t('news.share')}
               onPress={() => void Share.share({ message: `${data.title}\n${SITE}/en/${data.contentType}/news/${data.category.slug}/${data.slug}` })}
               style={styles.barButton}>
-              <ThemedText style={styles.barIcon}>⤴</ThemedText>
+              <Icon name="share" size={22} color={theme.text} />
             </Pressable>
           )}
         </View>

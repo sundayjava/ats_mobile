@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DayStrip } from '@/components/matches/day-strip';
 import { MatchRow } from '@/components/matches/match-row';
 import { MatchSkeleton } from '@/components/matches/match-skeleton';
+import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -79,9 +80,7 @@ export default function MatchesScreen() {
 
   const header = (
     <View style={styles.header}>
-      <ThemedText type="title" accessibilityRole="header">
-        {t('tabs.matches')}
-      </ThemedText>
+      <ScreenTitle>{t('tabs.matches')}</ScreenTitle>
       <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />
       {!club && (
         <Link href="/onboarding" asChild>

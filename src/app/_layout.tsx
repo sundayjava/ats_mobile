@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AppDrawer } from '@/components/drawer/app-drawer';
 import { useClub } from '@/features/club/store';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { useLanguage } from '@/features/language/i18n';
@@ -71,6 +72,7 @@ export default function RootLayout() {
           <Stack.Screen name="news/[category]/[slug]" />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
+        <AppDrawer />
       </ThemeProvider>
     </PersistQueryClientProvider>
     </GestureHandlerRootView>

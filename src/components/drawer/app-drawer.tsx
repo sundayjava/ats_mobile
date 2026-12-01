@@ -1,0 +1,102 @@
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Animated, Easing, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Icon } from '@/components/icon';
+import type { IconName } from '@/components/icons/data';
+import { ThemedText } from '@/components/themed-text';
+import { ACCENT, Spacing } from '@/constants/theme';
+import { useClub } from '@/features/club/store';
+import { useDrawer } from '@/features/drawer/store';
+import { useTheme } from '@/hooks/use-theme';
+
+interface Item {
+  icon: IconName;
+  label: string;
+  note?: string;
+  href: string;
+}
+
+/**
+ * The side drawer, from the right: everything that is not one of the five tabs.
+ * It slides in over the screen, closes on a tap outside it or the back button, and
+ * closes itself on choosing something. It is mounted once, at the app's root.
+ */
+export function AppDrawer() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const open = useDrawer((s) => s.open);
+  const hide = useDrawer((s) => s.hide);
+  const clubs = useClub((s) => s.clubs);
+  const panelWidth = Math.min(320, width * 0.82);
+  const [slide] = useState(() => new Animated.Value(panelWidth));
+
+  useEffect(() => {
+    if (!open) return;
+    slide.setValue(panelWidth);
+    Animated.timing(slide, { toValue: 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [open, panelWidth, slide]);
+
+  const items: Item[] = [
+    {
+      icon: 'star',
+      label: t('me.following'),
+      note: clubs.length === 0 ? t('me.noClub') : clubs.length === 1 ? clubs[0]!.name : `${clubs[0]!.name} +${clubs.length - 1}`,
+      href: '/onboarding',
+    },
+    { icon: 'bell', label: t('alerts.title'), href: '/me/notifications' },
+    { icon: 'language', label: t('me.language'), href: '/me/language' },
+  ];
+
+  const go = (href: string) => {
+    hide();
+    router.push(href as never);
+  };
+
+  return (
+    <Modal visible={open} transparent animationType="none" statusBarTranslucent onRequestClose={hide}>
+      <View style={styles.root}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={styles.backdrop} onPress={hide} />
+        <Animated.View style={[styles.panel, { width: panelWidth, backgroundColor: theme.background, transform: [{ translateX: slide }] }]}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <View style={styles.head}>
+              <ThemedText type="subtitle" style={{ flex: 1 }}>
+                All<ThemedText type="subtitle" style={{ color: ACCENT }}>Time</ThemedText>Scores
+              </ThemedText>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={hide} hitSlop={8} style={styles.close}>
+                <Icon name="close" size={22} color={theme.text} />
+              </Pressable>
+            </View>
+
+            {items.map((item) => (
+              <Pressable key={item.href} accessibilityRole="button" onPress={() => go(item.href)} style={styles.row}>
+                <Icon name={item.icon} size={22} color={theme.text} />
+                <View style={{ flex: 1 }}>
+                  <ThemedText>{item.label}</ThemedText>
+                  {item.note ? (
+                    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                      {item.note}
+                    </ThemedText>
+                  ) : null}
+                </View>
+                <Icon name="right" size={18} color={theme.textSecondary} />
+              </Pressable>
+            ))}
+          </SafeAreaView>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
+  backdrop: { ...(StyleSheet.absoluteFill as object), backgroundColor: 'rgba(0,0,0,0.45)' },
+  panel: { height: '100%' },
+  head: { flexDirection: 'row', alignItems: 'center', padding: Spacing.three },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.three },
+});

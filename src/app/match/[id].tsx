@@ -19,6 +19,7 @@ import { enableNotifications } from '@/features/notifications/enable';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { openPhoneSettings } from '@/features/notifications/setup';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/icon';
 
 type Tab = 'summary' | 'stats' | 'lineups';
 
@@ -91,7 +92,7 @@ export default function MatchScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
-            <ThemedText style={styles.barIcon}>‹</ThemedText>
+            <Icon name="left" size={26} color={theme.text} />
           </Pressable>
           <ThemedText type="smallBold" numberOfLines={1} style={styles.barTitle}>
             {league?.name ?? ''}
@@ -102,7 +103,7 @@ export default function MatchScreen() {
             accessibilityLabel={following ? t('match.unfollow') : t('match.follow')}
             onPress={() => void toggleBell()}
             style={styles.barButton}>
-            <ThemedText style={[styles.barIcon, { color: following ? ACCENT : theme.textSecondary }]}>{following ? '🔔' : '🔕'}</ThemedText>
+            {following ? <Icon name="bell" size={24} color={ACCENT} solid /> : <Icon name="bellOff" size={24} color={theme.textSecondary} />}
           </Pressable>
         </View>
 

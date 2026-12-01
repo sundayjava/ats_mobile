@@ -9,9 +9,12 @@ import { Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
+import { Icon } from '@/components/icon';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function MeScreen() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const choice = useLanguage((s) => s.choice);
   const clubs = useClub((s) => s.clubs);
   const followingText = clubs.length === 0 ? t('me.noClub') : clubs.length === 1 ? clubs[0]!.name : `${clubs[0]!.name} +${clubs.length - 1}`;
@@ -29,7 +32,7 @@ export default function MeScreen() {
       <Link href="/me/notifications" asChild>
         <Pressable accessibilityRole="button" style={styles.row}>
           <ThemedText>{t('alerts.title')}</ThemedText>
-          <ThemedText themeColor="textSecondary">›</ThemedText>
+          <Icon name="right" size={20} color={theme.textSecondary} />
         </Pressable>
       </Link>
       <Link href="/me/language" asChild>

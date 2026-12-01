@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlayerPicker } from '@/components/xi/player-picker';
 import { type HostView, XiBoard } from '@/components/xi/xi-board';
+import { Icon } from '@/components/icon';
+import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -126,14 +128,14 @@ export default function XiScreen() {
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.titleRow}>
-            <ThemedText type="title" accessibilityRole="header" style={{ flex: 1 }}>
-              {t('tabs.xi')}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary">
-              {board.players.length}/{MAX_PLAYERS}
-            </ThemedText>
-          </View>
+          <ScreenTitle
+            trailing={
+              <ThemedText themeColor="textSecondary">
+                {board.players.length}/{MAX_PLAYERS}
+              </ThemedText>
+            }>
+            {t('tabs.xi')}
+          </ScreenTitle>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {FORMATIONS.map((name) => (
@@ -172,9 +174,9 @@ export default function XiScreen() {
           <View style={styles.controls}>
             {(
               [
-                [t('xi.turn'), [['⟲', t('xi.turnLeft'), () => change({ yaw: view.yaw - TURN_STEP })], ['⟳', t('xi.turnRight'), () => change({ yaw: view.yaw + TURN_STEP })]]],
-                [t('xi.tilt'), [['⌄', t('xi.tiltDown'), () => change({ tilt: view.tilt - TILT_STEP })], ['⌃', t('xi.tiltUp'), () => change({ tilt: view.tilt + TILT_STEP })]]],
-                [t('xi.zoom'), [['－', t('xi.zoomOut'), () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })], ['＋', t('xi.zoomIn'), () => change({ zoom: view.zoom * 1.25 })]]],
+                [t('xi.turn'), [['rotateLeft', t('xi.turnLeft'), () => change({ yaw: view.yaw - TURN_STEP })], ['rotateRight', t('xi.turnRight'), () => change({ yaw: view.yaw + TURN_STEP })]]],
+                [t('xi.tilt'), [['down', t('xi.tiltDown'), () => change({ tilt: view.tilt - TILT_STEP })], ['up', t('xi.tiltUp'), () => change({ tilt: view.tilt + TILT_STEP })]]],
+                [t('xi.zoom'), [['minus', t('xi.zoomOut'), () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })], ['plus', t('xi.zoomIn'), () => change({ zoom: view.zoom * 1.25 })]]],
               ] as const
             ).map(([title, buttons]) => (
               <View key={title} style={styles.controlGroup}>
@@ -189,7 +191,7 @@ export default function XiScreen() {
                       accessibilityLabel={label}
                       onPress={onPress}
                       style={[styles.control, i === 0 && { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.textSecondary }]}>
-                      <ThemedText style={styles.controlGlyph}>{glyph}</ThemedText>
+                      <Icon name={glyph} size={22} color={theme.text} />
                     </Pressable>
                   ))}
                 </View>
@@ -197,7 +199,8 @@ export default function XiScreen() {
             ))}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={t('xi.resetView')} onPress={() => setView(DEFAULT_VIEW)} style={styles.reset}>
-            <ThemedText themeColor="textSecondary">⤢ {t('xi.resetView')}</ThemedText>
+            <Icon name="reset" size={16} color={theme.textSecondary} />
+            <ThemedText themeColor="textSecondary">{t('xi.resetView')}</ThemedText>
           </Pressable>
 
           <View style={styles.actions}>
@@ -289,8 +292,7 @@ const styles = StyleSheet.create({
   controlGroup: { alignItems: 'center', gap: 4 },
   controlPair: { flexDirection: 'row', borderRadius: 12, overflow: 'hidden' },
   control: { width: 52, height: 44, alignItems: 'center', justifyContent: 'center' },
-  reset: { minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  controlGlyph: { fontSize: 22, lineHeight: 26 },
+  reset: { minHeight: 36, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: Spacing.two },
   primary: { minHeight: 52, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#fff', fontWeight: '700' },

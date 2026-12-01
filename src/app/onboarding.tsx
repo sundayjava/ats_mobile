@@ -18,6 +18,7 @@ import { getPermissionState, openPhoneSettings } from '@/features/notifications/
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
 import { api } from '@/lib/api';
+import { Icon } from '@/components/icon';
 
 interface TeamHit {
   id: number;
@@ -192,8 +193,8 @@ export default function Onboarding() {
 }
 
 /**
- * One club in a list. Not followed: an outlined "★ Follow". Followed: the same
- * button filled with the accent and reading "✓ Following", so what is chosen
+ * One club in a list. Not followed: an outlined star and "Follow". Followed: the same
+ * button filled with the accent and reading "Following" with a tick, so what is chosen
  * can be seen at a glance, and tapping it again unfollows.
  */
 function TeamRow({
@@ -226,9 +227,8 @@ function TeamRow({
         </ThemedText>
       </View>
       <View style={[styles.follow, followed && styles.followed]}>
-        <ThemedText style={[styles.followText, followed && styles.followedText]}>
-          {followed ? `✓ ${followingText}` : `★ ${followText}`}
-        </ThemedText>
+        <Icon name={followed ? 'check' : 'star'} size={15} color={followed ? '#fff' : ACCENT} />
+        <ThemedText style={[styles.followText, followed && styles.followedText]}>{followed ? followingText : followText}</ThemedText>
       </View>
     </Pressable>
   );
@@ -241,6 +241,8 @@ const styles = StyleSheet.create({
   listTitle: { paddingTop: Spacing.one, paddingBottom: Spacing.one },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   follow: {
+    flexDirection: 'row',
+    gap: 6,
     minHeight: 36,
     minWidth: 104,
     paddingHorizontal: Spacing.three,

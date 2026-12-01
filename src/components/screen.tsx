@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, type ScrollViewProps, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
+import { ScreenTitle } from '@/components/screen-title';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
@@ -23,9 +23,7 @@ export function Screen({
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
           refreshControl={refreshControl}>
-          <ThemedText type="title" accessibilityRole="header">
-            {title}
-          </ThemedText>
+          <ScreenTitle>{title}</ScreenTitle>
           {children}
         </ScrollView>
       </SafeAreaView>

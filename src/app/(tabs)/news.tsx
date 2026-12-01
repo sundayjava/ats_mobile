@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/news/article-card';
 import { HeadlinesBlock } from '@/components/news/headlines-block';
 import { PairRow } from '@/components/news/pair-row';
+import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -60,9 +61,9 @@ export default function NewsScreen() {
           keyExtractor={(section) => section.key}
           renderItem={renderItem}
           ListHeaderComponent={
-            <ThemedText type="title" accessibilityRole="header" style={styles.title}>
-              {t('tabs.news')}
-            </ThemedText>
+            <View style={styles.title}>
+              <ScreenTitle>{t('tabs.news')}</ScreenTitle>
+            </View>
           }
           ListEmptyComponent={
             isPending ? (

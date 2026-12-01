@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { playerPhoto } from '@/features/xi/api';
 import { shortenName } from '@/features/xi/lib/names';
 import { textShadowFor } from '@/features/xi/lib/style';
+import { Icon } from '@/components/icon';
 
 /** The name under a player, in the board's names colour, small enough that a long name doesn't crowd its neighbour. */
 const nameSize = (diameter: number) => Math.max(8, Math.round(diameter * 0.2));
@@ -74,7 +75,7 @@ function PlayerTokenBase({
           onPress={onRemove}
           hitSlop={10}
           style={[styles.remove, { right: -2, top: -4 }]}>
-          <Text style={styles.removeText}>✕</Text>
+          <Icon name="close" size={13} color="#fff" strokeWidth={3} />
         </Pressable>
       )}
     </View>

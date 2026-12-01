@@ -12,6 +12,7 @@ import { makeCustomPlayer, MAX_CUSTOM_NAME } from '@/features/xi/lib/customPlaye
 import { type Role, ROLE_LABEL } from '@/features/xi/lib/formations';
 import { pickPlayerPhoto } from '@/features/xi/lib/pickPhoto';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/icon';
 
 const ROLES: Role[] = ['GK', 'DEF', 'MID', 'ATT'];
 
@@ -81,9 +82,7 @@ export function CustomPlayerForm({
                 {photo ? (
                   <Image source={{ uri: photo }} style={styles.photoImage} contentFit="cover" />
                 ) : (
-                  <ThemedText themeColor="textSecondary" style={{ fontSize: 34 }}>
-                    📷
-                  </ThemedText>
+                  <Icon name="camera" size={40} color={theme.textSecondary} />
                 )}
               </View>
               <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>{busy ? t('xi.openingPhotos') : photo ? t('xi.changePhoto') : t('xi.choosePhoto')}</ThemedText>

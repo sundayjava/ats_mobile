@@ -6,6 +6,7 @@ import { ACCENT, Spacing } from '@/constants/theme';
 import { timeAgo } from '@/features/news/time';
 import type { ArticleSummary } from '@/features/news/types';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/icon';
 
 /** A scan list of headlines: just each title and when it was published, for breadth between the bigger stories. */
 export function HeadlinesBlock({ articles, title }: { articles: readonly ArticleSummary[]; title: string }) {
@@ -33,7 +34,7 @@ export function HeadlinesBlock({ articles, title }: { articles: readonly Article
           </ThemedText>
           {article.publishedAt ? (
             <ThemedText type="small" themeColor="textSecondary" style={styles.time}>
-              🕒 {timeAgo(article.publishedAt)}
+              <Icon name="clock" size={12} color={theme.textSecondary} /> {timeAgo(article.publishedAt)}
             </ThemedText>
           ) : null}
         </Pressable>

@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ACCENT, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
 
@@ -29,9 +30,11 @@ export default function LanguageScreen() {
           onPress={() => setChoice(option.code)}
           style={[styles.row, !option.available && styles.dim]}>
           <ThemedText>{option.name}</ThemedText>
-          <ThemedText themeColor="textSecondary">
-            {!option.available ? t('me.comingSoon') : choice === option.code ? '✓' : ''}
-          </ThemedText>
+          {!option.available ? (
+            <ThemedText themeColor="textSecondary">{t('me.comingSoon')}</ThemedText>
+          ) : choice === option.code ? (
+            <Icon name="check" size={20} color={ACCENT} />
+          ) : null}
         </Pressable>
       ))}
     </Screen>

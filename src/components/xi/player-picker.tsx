@@ -15,6 +15,7 @@ import { MAX_PLAYERS } from '@/features/xi/lib/board';
 import { type Role, ROLE_LABEL, roleOf } from '@/features/xi/lib/formations';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/icon';
 
 interface Row {
   id: number;
@@ -110,7 +111,7 @@ export function PlayerPicker({
                     {p.name}
                   </ThemedText>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${p.name}`} onPress={() => onRemove(p.id)} style={styles.removeButton}>
-                    <ThemedText style={{ color: '#fff', fontWeight: '800' }}>✕</ThemedText>
+                    <Icon name="close" size={18} color="#fff" strokeWidth={3} />
                   </Pressable>
                 </View>
               ))}
@@ -118,7 +119,10 @@ export function PlayerPicker({
           ) : (
             <>
               <Pressable accessibilityRole="button" onPress={() => setMaking(true)} style={styles.own}>
-                <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>📷  {t('xi.addOwn')}</ThemedText>
+                <View style={styles.ownRow}>
+                  <Icon name="camera" size={20} color={ACCENT} />
+                  <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>{t('xi.addOwn')}</ThemedText>
+                </View>
               </Pressable>
 
               {target && <ThemedText style={{ color: ACCENT }}>{t('xi.choosingFor', { role: ROLE_LABEL[target].toLowerCase() })}</ThemedText>}
@@ -198,7 +202,9 @@ export function PlayerPicker({
                           #{item.number}
                         </ThemedText>
                       )}
-                      <ThemedText style={{ color: ACCENT, fontWeight: '800', fontSize: 18, width: 24, textAlign: 'center' }}>{added ? '✓' : '+'}</ThemedText>
+                      <View style={{ width: 24, alignItems: 'center' }}>
+                        <Icon name={added ? 'check' : 'plus'} size={20} color={ACCENT} strokeWidth={2.5} />
+                      </View>
                     </Pressable>
                   );
                 }}
@@ -229,6 +235,7 @@ const styles = StyleSheet.create({
   done: { minHeight: 44, paddingHorizontal: Spacing.four, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
   doneText: { color: '#fff', fontWeight: '700' },
   own: { minHeight: 44, justifyContent: 'center' },
+  ownRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   chip: { minHeight: 36, borderRadius: 18, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },

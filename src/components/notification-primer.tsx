@@ -4,6 +4,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/icon';
 
 /**
  * Our own explanation, shown as a card in the middle of the screen over the
@@ -41,7 +42,7 @@ export function NotificationPrimer({
           accessibilityViewIsModal
           style={[styles.card, { backgroundColor: theme.background }]}>
           <View style={styles.bell} accessibilityElementsHidden importantForAccessibility="no">
-            <ThemedText style={styles.bellText}>🔔</ThemedText>
+            <Icon name="bell" size={28} color="#fff" solid />
           </View>
           <ThemedText type="subtitle" style={styles.title} accessibilityRole="header">
             {t(forClub ? 'notifications.primer.title' : 'notifications.primer.titleNoClub')}
@@ -99,7 +100,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: Spacing.one,
   },
-  bellText: { fontSize: 26, lineHeight: 32 },
   title: { fontSize: 22, lineHeight: 28, textAlign: 'center' },
   body: { textAlign: 'center' },
   primary: {
