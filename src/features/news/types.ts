@@ -24,6 +24,8 @@ export interface ArticleSummary {
   category: { name: string; slug: string };
   /** Part of the article's address on the website. */
   contentType: string;
+  /** The editor's tags, by name. */
+  tags: string[];
   cover: { url: string; alt: string; width: number | null; height: number | null } | null;
 }
 

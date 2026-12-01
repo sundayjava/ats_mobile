@@ -35,7 +35,7 @@ export default function NewsScreen() {
         case 'pair':
           return <PairRow articles={item.articles} />;
         case 'headlines':
-          return <HeadlinesBlock articles={item.articles} title={t('news.trending')} />;
+          return <HeadlinesBlock articles={item.articles} title={item.topic?.label ?? t('news.trending')} />;
       }
     },
     [t],
