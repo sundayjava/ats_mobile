@@ -8,7 +8,6 @@ import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icons/data';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
-import { useClub } from '@/features/club/store';
 import { useDrawer } from '@/features/drawer/store';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -30,7 +29,6 @@ export function AppDrawer() {
   const { width } = useWindowDimensions();
   const open = useDrawer((s) => s.open);
   const hide = useDrawer((s) => s.hide);
-  const clubs = useClub((s) => s.clubs);
   const panelWidth = Math.min(320, width * 0.82);
   const [slide] = useState(() => new Animated.Value(panelWidth));
 
@@ -41,14 +39,8 @@ export function AppDrawer() {
   }, [open, panelWidth, slide]);
 
   const items: Item[] = [
-    {
-      icon: 'star',
-      label: t('me.following'),
-      note: clubs.length === 0 ? t('me.noClub') : clubs.length === 1 ? clubs[0]!.name : `${clubs[0]!.name} +${clubs.length - 1}`,
-      href: '/onboarding',
-    },
-    { icon: 'bell', label: t('alerts.title'), href: '/me/notifications' },
-    { icon: 'language', label: t('me.language'), href: '/me/language' },
+    { icon: 'trophy', label: t('explore.competitions'), note: t('explore.competitionsNote'), href: '/competitions' },
+    { icon: 'globe', label: t('explore.countries'), note: t('explore.countriesNote'), href: '/countries' },
   ];
 
   const go = (href: string) => {
@@ -71,6 +63,9 @@ export function AppDrawer() {
               </Pressable>
             </View>
 
+            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.group}>
+              {t('explore.title').toUpperCase()}
+            </ThemedText>
             {items.map((item) => (
               <Pressable key={item.href} accessibilityRole="button" onPress={() => go(item.href)} style={styles.row}>
                 <Icon name={item.icon} size={22} color={theme.text} />
@@ -98,5 +93,6 @@ const styles = StyleSheet.create({
   panel: { height: '100%' },
   head: { flexDirection: 'row', alignItems: 'center', padding: Spacing.three },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  group: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.one },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.three },
 });

@@ -14,6 +14,7 @@ import { useClub } from '@/features/club/store';
 import { DEFAULT_TABLE_LEAGUE, isTableLeague } from '@/features/tables/leagues';
 import type { StandingsGroup } from '@/features/tables/types';
 import { useStandings } from '@/features/tables/useStandings';
+import { useTableRequest } from '@/features/tables/selection';
 import { legend, ZONE_COLOUR } from '@/features/tables/zones';
 
 const KEY = 'ats.table-league';
@@ -43,6 +44,17 @@ export default function TablesScreen() {
     setLeague(id);
     AsyncStorage.setItem(KEY, String(id)).catch(() => undefined);
   };
+
+  // A competition chosen in the drawer's lists opens here: taken when it is asked for, not on a render.
+  useEffect(() => {
+    const take = (id: number | null) => {
+      if (id === null) return;
+      if (isTableLeague(id)) choose(id);
+      useTableRequest.getState().clear();
+    };
+    take(useTableRequest.getState().requested);
+    return useTableRequest.subscribe((state) => take(state.requested));
+  }, []);
 
   const { data, isPending, isError, refetch } = useStandings(league);
   const [pulling, setPulling] = useState(false);

@@ -1,7 +1,11 @@
-import { Link } from 'expo-router';
+import Constants from 'expo-constants';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
+import { Crest } from '@/components/matches/crest';
+import { Row, Section } from '@/components/settings';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { IS_PRODUCTION } from '@/config/env';
@@ -9,56 +13,80 @@ import { Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
-import { Icon } from '@/components/icon';
-import { useTheme } from '@/hooks/use-theme';
+import type { PermissionState } from '@/features/notifications/permission';
+import { getPermissionState } from '@/features/notifications/setup';
 
+const SITE = 'https://www.alltimescores.com/en';
+
+/** Your settings, in groups: the clubs you follow, what you are told and in which language, and about the app. */
 export default function MeScreen() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const choice = useLanguage((s) => s.choice);
   const clubs = useClub((s) => s.clubs);
-  const followingText = clubs.length === 0 ? t('me.noClub') : clubs.length === 1 ? clubs[0]!.name : `${clubs[0]!.name} +${clubs.length - 1}`;
-  const current =
-    choice === 'system' ? t('me.languageSystem') : (LANGUAGES.find((l) => l.code === choice)?.name ?? '');
+  const [permission, setPermission] = useState<PermissionState | null>(null);
+
+  // Read again each time the tab is shown: it may have been changed in the phone's own settings.
+  useFocusEffect(
+    useCallback(() => {
+      getPermissionState()
+        .then(setPermission)
+        .catch(() => setPermission(null));
+    }, []),
+  );
+
+  const language = choice === 'system' ? t('me.languageSystem') : (LANGUAGES.find((l) => l.code === choice)?.name ?? '');
+  const open = (path: string) => void Linking.openURL(`${SITE}${path}`);
 
   return (
     <Screen title={t('tabs.me')}>
-      <Link href="/onboarding" asChild>
-        <Pressable accessibilityRole="button" style={styles.row}>
-          <ThemedText>{t('me.following')}</ThemedText>
-          <ThemedText themeColor="textSecondary">{followingText}</ThemedText>
-        </Pressable>
-      </Link>
-      <Link href="/me/notifications" asChild>
-        <Pressable accessibilityRole="button" style={styles.row}>
-          <ThemedText>{t('alerts.title')}</ThemedText>
-          <Icon name="right" size={20} color={theme.textSecondary} />
-        </Pressable>
-      </Link>
-      <Link href="/me/language" asChild>
-        <Pressable accessibilityRole="button" style={styles.row}>
-          <ThemedText>{t('me.language')}</ThemedText>
-          <ThemedText themeColor="textSecondary">{current}</ThemedText>
-        </Pressable>
-      </Link>
+      <Section title={t('me.yourClubs')}>
+        {clubs.map((club, i) => (
+          <Row
+            key={club.id}
+            leading={<Crest id={club.id} size={28} />}
+            label={club.name}
+            note={club.league.name}
+            divider={i > 0}
+            onPress={() => router.push('/onboarding')}
+          />
+        ))}
+        <Row icon="star" label={clubs.length === 0 ? t('matches.pickClubButton') : t('me.manageClubs')} divider={clubs.length > 0} onPress={() => router.push('/onboarding')} />
+      </Section>
+
+      <Section title={t('me.preferences')}>
+        <Row
+          icon="bell"
+          label={t('alerts.title')}
+          value={permission === null ? undefined : permission === 'granted' ? t('me.notificationsOn') : t('me.notificationsOff')}
+          divider={false}
+          onPress={() => router.push('/me/notifications')}
+        />
+        <Row icon="language" label={t('me.language')} value={language} onPress={() => router.push('/me/language')} />
+      </Section>
+
+      <Section title={t('me.about')}>
+        <Row icon="globe" label={t('me.website')} value="alltimescores.com" divider={false} onPress={() => open('')} />
+        <Row icon="info" label={t('me.privacyPolicy')} onPress={() => open('/privacy')} />
+        <Row icon="info" label={t('me.terms')} onPress={() => open('/terms')} />
+        <Row icon="info" label={t('me.contact')} onPress={() => open('/contact')} />
+        <Row label={t('me.version')} value={Constants.expoConfig?.version ?? ''} />
+      </Section>
+
       {!IS_PRODUCTION && (
-        <Link href="/me/diagnostics" asChild>
-          <Pressable accessibilityRole="button" style={styles.row}>
-            <ThemedText>Notification check</ThemedText>
-            <ThemedText themeColor="textSecondary">Development only</ThemedText>
-          </Pressable>
-        </Link>
+        <Section title="Development">
+          <Row icon="bell" label="Notification check" divider={false} onPress={() => router.push('/me/diagnostics')} />
+        </Section>
       )}
+
+      <View style={styles.footer}>
+        <ThemedText type="small" themeColor="textSecondary">
+          AllTimeScores
+        </ThemedText>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
+  footer: { alignItems: 'center', paddingTop: Spacing.two },
 });
