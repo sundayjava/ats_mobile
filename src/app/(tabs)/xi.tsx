@@ -172,9 +172,9 @@ export default function XiScreen() {
           <View style={styles.controls}>
             {(
               [
-                ['Turn', [['⟲', 'Turn the pitch left', () => change({ yaw: view.yaw - TURN_STEP })], ['⟳', 'Turn the pitch right', () => change({ yaw: view.yaw + TURN_STEP })]]],
-                ['Tilt', [['⌄', 'Tilt down, to look from lower', () => change({ tilt: view.tilt - TILT_STEP })], ['⌃', 'Tilt up, to look from higher', () => change({ tilt: view.tilt + TILT_STEP })]]],
-                ['Zoom', [['－', 'Zoom out', () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })], ['＋', 'Zoom in', () => change({ zoom: view.zoom * 1.25 })]]],
+                [t('xi.turn'), [['⟲', t('xi.turnLeft'), () => change({ yaw: view.yaw - TURN_STEP })], ['⟳', t('xi.turnRight'), () => change({ yaw: view.yaw + TURN_STEP })]]],
+                [t('xi.tilt'), [['⌄', t('xi.tiltDown'), () => change({ tilt: view.tilt - TILT_STEP })], ['⌃', t('xi.tiltUp'), () => change({ tilt: view.tilt + TILT_STEP })]]],
+                [t('xi.zoom'), [['－', t('xi.zoomOut'), () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })], ['＋', t('xi.zoomIn'), () => change({ zoom: view.zoom * 1.25 })]]],
               ] as const
             ).map(([title, buttons]) => (
               <View key={title} style={styles.controlGroup}>
@@ -196,8 +196,8 @@ export default function XiScreen() {
               </View>
             ))}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Reset the view" onPress={() => setView(DEFAULT_VIEW)} style={styles.reset}>
-            <ThemedText themeColor="textSecondary">⤢ Reset view</ThemedText>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('xi.resetView')} onPress={() => setView(DEFAULT_VIEW)} style={styles.reset}>
+            <ThemedText themeColor="textSecondary">⤢ {t('xi.resetView')}</ThemedText>
           </Pressable>
 
           <View style={styles.actions}>

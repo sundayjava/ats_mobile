@@ -118,7 +118,7 @@ export function PlayerPicker({
           ) : (
             <>
               <Pressable accessibilityRole="button" onPress={() => setMaking(true)} style={styles.own}>
-                <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>📷  Add your own player from a photo</ThemedText>
+                <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>📷  {t('xi.addOwn')}</ThemedText>
               </Pressable>
 
               {target && <ThemedText style={{ color: ACCENT }}>{t('xi.choosingFor', { role: ROLE_LABEL[target].toLowerCase() })}</ThemedText>}

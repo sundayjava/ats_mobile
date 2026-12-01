@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -32,6 +33,7 @@ export function CustomPlayerForm({
   onAdd: (player: BoardPlayer) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
@@ -67,14 +69,14 @@ export function CustomPlayerForm({
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.form}>
             <View style={styles.bar}>
               <ThemedText type="smallBold" style={{ flex: 1 }}>
-                Add your own player
+                {t('xi.ownTitle')}
               </ThemedText>
               <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
-                <ThemedText themeColor="textSecondary">Cancel</ThemedText>
+                <ThemedText themeColor="textSecondary">{t('xi.cancel')}</ThemedText>
               </Pressable>
             </View>
 
-            <Pressable accessibilityRole="button" accessibilityLabel="Choose a photo from your phone" onPress={() => void choosePhoto()} style={styles.photoButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('xi.choosePhotoLabel')} onPress={() => void choosePhoto()} style={styles.photoButton}>
               <View style={[styles.photo, { backgroundColor: theme.backgroundElement }]}>
                 {photo ? (
                   <Image source={{ uri: photo }} style={styles.photoImage} contentFit="cover" />
@@ -84,9 +86,9 @@ export function CustomPlayerForm({
                   </ThemedText>
                 )}
               </View>
-              <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>{busy ? 'Opening…' : photo ? 'Change photo' : 'Choose a photo'}</ThemedText>
+              <ThemedText style={{ color: ACCENT, fontWeight: '600' }}>{busy ? t('xi.openingPhotos') : photo ? t('xi.changePhoto') : t('xi.choosePhoto')}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                You crop it to a square on the next screen.
+                {t('xi.cropHint')}
               </ThemedText>
             </Pressable>
 
@@ -94,18 +96,18 @@ export function CustomPlayerForm({
               value={name}
               onChangeText={setName}
               maxLength={MAX_CUSTOM_NAME}
-              placeholder="Player name"
+              placeholder={t('xi.playerName')}
               placeholderTextColor={theme.textSecondary}
-              accessibilityLabel="Player name"
+              accessibilityLabel={t('xi.playerName')}
               style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
             />
             <TextInput
               value={number}
               onChangeText={(text) => setNumber(text.replace(/\D/g, '').slice(0, 2))}
               keyboardType="number-pad"
-              placeholder="Shirt number (optional)"
+              placeholder={t('xi.shirtNumber')}
               placeholderTextColor={theme.textSecondary}
-              accessibilityLabel="Shirt number"
+              accessibilityLabel={t('xi.shirtNumberLabel')}
               style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
             />
 
@@ -133,7 +135,7 @@ export function CustomPlayerForm({
                 reset();
               }}
               style={[styles.add, !player && { opacity: 0.4 }]}>
-              <ThemedText style={styles.addText}>Add to the pitch</ThemedText>
+              <ThemedText style={styles.addText}>{t('xi.addToPitch')}</ThemedText>
             </Pressable>
           </KeyboardAvoidingView>
         </SafeAreaView>
