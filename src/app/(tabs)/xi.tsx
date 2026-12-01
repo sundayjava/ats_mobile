@@ -170,25 +170,35 @@ export default function XiScreen() {
           </View>
 
           <View style={styles.controls}>
-            {[
-              ['⟲', 'Turn the pitch left', () => change({ yaw: view.yaw - TURN_STEP })],
-              ['⟳', 'Turn the pitch right', () => change({ yaw: view.yaw + TURN_STEP })],
-              ['⌃', 'Tilt up, to look from higher', () => change({ tilt: view.tilt + TILT_STEP })],
-              ['⌄', 'Tilt down, to look from lower', () => change({ tilt: view.tilt - TILT_STEP })],
-              ['＋', 'Zoom in', () => change({ zoom: view.zoom * 1.25 })],
-              ['－', 'Zoom out', () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })],
-              ['⤢', 'Reset the view', () => setView(DEFAULT_VIEW)],
-            ].map(([glyph, label, onPress]) => (
-              <Pressable
-                key={label as string}
-                accessibilityRole="button"
-                accessibilityLabel={label as string}
-                onPress={onPress as () => void}
-                style={[styles.control, { backgroundColor: theme.backgroundElement }]}>
-                <ThemedText style={styles.controlGlyph}>{glyph as string}</ThemedText>
-              </Pressable>
+            {(
+              [
+                ['Turn', [['⟲', 'Turn the pitch left', () => change({ yaw: view.yaw - TURN_STEP })], ['⟳', 'Turn the pitch right', () => change({ yaw: view.yaw + TURN_STEP })]]],
+                ['Tilt', [['⌄', 'Tilt down, to look from lower', () => change({ tilt: view.tilt - TILT_STEP })], ['⌃', 'Tilt up, to look from higher', () => change({ tilt: view.tilt + TILT_STEP })]]],
+                ['Zoom', [['－', 'Zoom out', () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })], ['＋', 'Zoom in', () => change({ zoom: view.zoom * 1.25 })]]],
+              ] as const
+            ).map(([title, buttons]) => (
+              <View key={title} style={styles.controlGroup}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {title}
+                </ThemedText>
+                <View style={[styles.controlPair, { backgroundColor: theme.backgroundElement }]}>
+                  {buttons.map(([glyph, label, onPress], i) => (
+                    <Pressable
+                      key={label}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      onPress={onPress}
+                      style={[styles.control, i === 0 && { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.textSecondary }]}>
+                      <ThemedText style={styles.controlGlyph}>{glyph}</ThemedText>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
             ))}
           </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reset the view" onPress={() => setView(DEFAULT_VIEW)} style={styles.reset}>
+            <ThemedText themeColor="textSecondary">⤢ Reset view</ThemedText>
+          </Pressable>
 
           <View style={styles.actions}>
             <Pressable
@@ -275,8 +285,11 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'baseline' },
   chips: { gap: Spacing.two },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },
-  controls: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.two, flexWrap: 'wrap' },
-  control: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  controls: { flexDirection: 'row', justifyContent: 'space-between' },
+  controlGroup: { alignItems: 'center', gap: 4 },
+  controlPair: { flexDirection: 'row', borderRadius: 12, overflow: 'hidden' },
+  control: { width: 52, height: 44, alignItems: 'center', justifyContent: 'center' },
+  reset: { minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   controlGlyph: { fontSize: 22, lineHeight: 26 },
   actions: { flexDirection: 'row', gap: Spacing.two },
   primary: { minHeight: 52, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
