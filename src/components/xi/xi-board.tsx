@@ -3,7 +3,7 @@ import { type GestureResponderEvent, PanResponder, Pressable, StyleSheet, Text, 
 
 import type { PlacedPlayer } from '@/features/xi/lib/board';
 import { ROLE_LABEL, type Slot } from '@/features/xi/lib/formations';
-import { followFinger, isDoubleTap, type Pair, type Point, TAP, twoFingers } from '@/features/xi/lib/gestures';
+import { isDoubleTap, orbit, type Pair, type Point, REFERENCE_WIDTH, TAP, twoFingers } from '@/features/xi/lib/gestures';
 import { pitchArea } from '@/features/xi/lib/layout';
 import { PLAYER_SIZE } from '@/features/xi/lib/pitch';
 import { clampView, DEFAULT_VIEW, makeProjector, type Projector, type View as PitchView } from '@/features/xi/lib/projection';
@@ -160,7 +160,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         if (!one) return;
         // From two fingers back to one: start the spin afresh, without a jump.
         if (fingers.pair) fingers.pair = null;
-        else if (fingers.one) change(followFinger(current(), fingers.one, one, size));
+        else if (fingers.one) change(orbit(current(), ((one.x - fingers.one.x) * REFERENCE_WIDTH) / size.width, ((one.y - fingers.one.y) * REFERENCE_WIDTH) / size.width));
         fingers.one = one;
       },
 
