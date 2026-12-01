@@ -1,4 +1,7 @@
 
+import { PITCH as CAMERA_PITCH } from "../projection";
+import { PITCH as SIZE_PITCH } from "../pitch-size";
+import { followFinger, REFERENCE_WIDTH } from "../gestures";
 import {
   coast,
   drag,
@@ -209,5 +212,70 @@ describe("taps and coasting", () => {
       v = coast(v, 16);
     }
     expect(degrees).toBeLessThan(200);
+  });
+});
+
+describe("following the finger", () => {
+  const area = { width: 360, height: 311 };
+  // In metres from the pitch's centre: the pitch is not square, so fractions would bend the angles.
+  const angleAbout = (p: { x: number; y: number }) => Math.atan2((p.y - 0.5) * SIZE_PITCH.length, (p.x - 0.5) * SIZE_PITCH.width);
+
+  it("keeps the two copies of the pitch's size equal", () => {
+    expect(SIZE_PITCH).toEqual(CAMERA_PITCH);
+  });
+
+  it("keeps the spot of grass under the finger under the finger for a sideways move, wherever on the pitch it is", () => {
+    const view = { ...DEFAULT_VIEW, yaw: 20, tilt: 56 };
+    for (const [from, to] of [
+      [{ x: 100, y: 230 }, { x: 160, y: 230 }], // lower half, to the right
+      [{ x: 100, y: 90 }, { x: 160, y: 90 }], // upper half, to the right
+      [{ x: 250, y: 150 }, { x: 250, y: 150 + 0.001 }],
+      [{ x: 300, y: 180 }, { x: 220, y: 180 }], // to the left
+    ] as const) {
+      const before = makeProjector(area, view).unproject(from.x, from.y)!;
+      const next = followFinger(view, from, to, area);
+      const after = makeProjector(area, next).unproject(to.x, to.y)!;
+      // The same direction from the centre of the grass: what was under the finger is under it now.
+      const turned = Math.abs(
+        ((angleAbout(after) - angleAbout(before)) * 180) / Math.PI,
+      );
+      expect(Math.min(turned, 360 - turned)).toBeLessThan(0.6);
+    }
+  });
+
+  it("turns the OPPOSITE way for a finger on the far half, so the grass under each finger follows it", () => {
+    const lower = followFinger(DEFAULT_VIEW, { x: 120, y: 240 }, { x: 180, y: 240 }, area);
+    const upper = followFinger(DEFAULT_VIEW, { x: 120, y: 60 }, { x: 180, y: 60 }, area);
+    const turned = (v: { yaw: number }) => ((v.yaw + 180) % 360) - 180;
+    expect(Math.sign(turned(lower))).toBe(-Math.sign(turned(upper)));
+  });
+
+  it("does not turn for a finger that has not moved, and tilts for one that moves up or down", () => {
+    const still = followFinger(DEFAULT_VIEW, { x: 100, y: 200 }, { x: 100, y: 200 }, area);
+    expect(still.yaw).toBeCloseTo(0);
+    expect(still.tilt).toBeCloseTo(DEFAULT_VIEW.tilt);
+    expect(followFinger(DEFAULT_VIEW, { x: 180, y: 100 }, { x: 180, y: 140 }, area).tilt).toBeGreaterThan(DEFAULT_VIEW.tilt);
+    expect(followFinger(DEFAULT_VIEW, { x: 180, y: 140 }, { x: 180, y: 100 }, area).tilt).toBeLessThan(DEFAULT_VIEW.tilt);
+  });
+
+  it("tilts the same for a swipe across the board whatever the board's width", () => {
+    const small = followFinger(DEFAULT_VIEW, { x: 100, y: 100 }, { x: 100, y: 100 + 100 }, { width: 300, height: 260 });
+    const large = followFinger(DEFAULT_VIEW, { x: 100, y: 100 }, { x: 100, y: 100 + 200 }, { width: 600, height: 520 });
+    expect(small.tilt - DEFAULT_VIEW.tilt).toBeCloseTo(large.tilt - DEFAULT_VIEW.tilt, 1);
+    expect(REFERENCE_WIDTH).toBeGreaterThan(0);
+  });
+
+  it("keeps the view legal: tilt within its range, yaw within a turn", () => {
+    const next = followFinger(DEFAULT_VIEW, { x: 100, y: 10 }, { x: 140, y: 400 }, area);
+    expect(next.tilt).toBeLessThanOrEqual(80);
+    expect(next.yaw).toBeGreaterThanOrEqual(0);
+    expect(next.yaw).toBeLessThan(360);
+  });
+
+  it("falls back to turning by the sideways distance above the horizon, instead of failing", () => {
+    const low = { ...DEFAULT_VIEW, tilt: 30 };
+    const next = followFinger(low, { x: 100, y: -5000 }, { x: 160, y: -5000 }, area);
+    expect(Number.isFinite(next.yaw)).toBe(true);
+    expect(next.yaw).not.toBeCloseTo(0);
   });
 });

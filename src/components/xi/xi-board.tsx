@@ -3,7 +3,7 @@ import { type GestureResponderEvent, PanResponder, Pressable, StyleSheet, Text, 
 
 import type { PlacedPlayer } from '@/features/xi/lib/board';
 import { ROLE_LABEL, type Slot } from '@/features/xi/lib/formations';
-import { isDoubleTap, orbit, type Pair, type Point, TAP, twoFingers } from '@/features/xi/lib/gestures';
+import { followFinger, isDoubleTap, type Pair, type Point, TAP, twoFingers } from '@/features/xi/lib/gestures';
 import { pitchArea } from '@/features/xi/lib/layout';
 import { PLAYER_SIZE } from '@/features/xi/lib/pitch';
 import { clampView, DEFAULT_VIEW, makeProjector, type Projector, type View as PitchView } from '@/features/xi/lib/projection';
@@ -65,6 +65,8 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
 
   // Where the board is on the screen, read when a finger lands (it moves as the page scrolls).
   const boardAt = useRef({ x: 0, y: 0 });
+  /** False from the moment a finger lands until the board's place has been read: moves before that would be measured against the wrong place. */
+  const ready = useRef(false);
   const frame = useRef(0);
 
   /**
@@ -119,8 +121,10 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
       onShouldBlockNativeResponder: () => true,
 
       onPanResponderGrant: (event) => {
+        ready.current = false;
         boardRef.current?.measureInWindow((x, y) => {
           boardAt.current = { x, y };
+          ready.current = true;
         });
         touching.current = true;
         model.current = live.current.view;
@@ -135,6 +139,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
       },
 
       onPanResponderMove: (event) => {
+        if (!ready.current) return;
         const touches = points(event);
         const first = event.nativeEvent.touches[0];
         if (first && Math.hypot(first.pageX - touch.x, first.pageY - touch.y) > TAP.maxMovePx) touch.moved = true;
@@ -155,7 +160,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         if (!one) return;
         // From two fingers back to one: start the spin afresh, without a jump.
         if (fingers.pair) fingers.pair = null;
-        else if (fingers.one) change(orbit(current(), one.x - fingers.one.x, one.y - fingers.one.y));
+        else if (fingers.one) change(followFinger(current(), fingers.one, one, size));
         fingers.one = one;
       },
 
@@ -223,7 +228,6 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
       {slots.map((slot, index) => {
         if (taken.has(index) || exporting) return null;
         const at = camera.project(slot.x, slot.y);
-        const d = base * at.scale * boost;
         return (
           <Pressable
             key={`slot-${index}`}
@@ -232,10 +236,17 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
             onPress={() => onPickSlot(index)}
             style={[
               styles.slot,
-              { left: at.x - d / 2, top: area.top + at.y - d / 2, width: d, height: d, borderRadius: d / 2, borderColor: colours.line },
+              {
+                width: base,
+                height: base,
+                borderRadius: base / 2,
+                borderColor: colours.line,
+                // Placed and sized by transform: moving or scaling does not make the phone lay it out again.
+                transform: [{ translateX: at.x - base / 2 }, { translateY: area.top + at.y - base / 2 }, { scale: at.scale * boost }],
+              },
             ]}>
-            <Text style={{ color: colours.line, fontSize: d * 0.34, fontWeight: '800' }}>+</Text>
-            <Text style={{ color: colours.line, fontSize: Math.max(8, d * 0.2), fontWeight: '700' }}>{slot.role}</Text>
+            <Text style={{ color: colours.line, fontSize: base * 0.34, fontWeight: '800' }}>+</Text>
+            <Text style={{ color: colours.line, fontSize: Math.max(8, base * 0.2), fontWeight: '700' }}>{slot.role}</Text>
           </Pressable>
         );
       })}
@@ -246,11 +257,13 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
           player={player}
           x={at.x}
           y={area.top + at.y}
-          diameter={base * at.scale * boost}
+          diameter={base}
+          scale={at.scale * boost}
           selected={!exporting && selected === player.id}
           namesColour={style.names}
           boardAt={boardAt}
           boardRef={boardRef}
+          ready={ready}
           live={live}
           onSelect={setSelected}
           onRemove={() => {
@@ -273,10 +286,12 @@ function DraggablePlayer({
   x,
   y,
   diameter,
+  scale,
   selected,
   namesColour,
   boardAt,
   boardRef,
+  ready: readyRef,
   live,
   onSelect,
   onRemove,
@@ -284,11 +299,14 @@ function DraggablePlayer({
   player: PlacedPlayer;
   x: number;
   y: number;
+  /** The player's size at the pitch's centre; he is scaled from this by `scale` for perspective. */
   diameter: number;
+  scale: number;
   selected: boolean;
   namesColour: string;
   boardAt: RefObject<{ x: number; y: number }>;
   boardRef: RefObject<HostView | null>;
+  ready: RefObject<boolean>;
   live: RefObject<{ camera: Projector; area: { top: number; width: number; height: number }; onMove: (id: number, x: number, y: number) => void }>;
   onSelect: (id: number | null) => void;
   onRemove: () => void;
@@ -311,8 +329,10 @@ function DraggablePlayer({
       onPanResponderTerminationRequest: () => false,
       onShouldBlockNativeResponder: () => true,
       onPanResponderGrant: () => {
+        readyRef.current = false;
         boardRef.current?.measureInWindow((bx, by) => {
           boardAt.current = { x: bx, y: by };
+          readyRef.current = true;
         });
         start.x = here.current.x;
         start.y = here.current.y;
@@ -322,7 +342,7 @@ function DraggablePlayer({
       },
       onPanResponderMove: (_event, gesture) => {
         if (Math.hypot(gesture.dx, gesture.dy) > TAP.maxMovePx) start.moved = true;
-        if (!start.moved) return;
+        if (!start.moved || !readyRef.current) return;
         const { camera, area, onMove } = live.current!;
         const spot = camera.unproject(start.x + gesture.dx, start.y - area.top + gesture.dy);
         if (spot) onMove(latest.current.id, spot.x, spot.y);
@@ -338,7 +358,16 @@ function DraggablePlayer({
       accessible
       accessibilityRole="button"
       accessibilityLabel={`${player.name}. Drag to move`}
-      style={[styles.token, { left: x - box / 2, top: y - diameter / 2, width: box, zIndex: 10 + Math.round(y) }]}
+      style={[
+        styles.token,
+        {
+          width: box,
+          zIndex: 10 + Math.round(y),
+          // Placed and sized by transform about the middle of his photo: no layout work per frame.
+          transformOrigin: [box / 2, diameter / 2, 0],
+          transform: [{ translateX: x - box / 2 }, { translateY: y - diameter / 2 }, { scale }],
+        },
+      ]}
       {...responder.panHandlers}>
       <PlayerToken
         id={player.id}
@@ -357,7 +386,7 @@ const styles = StyleSheet.create({
   board: { overflow: 'hidden', borderRadius: 14 },
   header: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, gap: 6 },
   subtitle: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 3, overflow: 'hidden' },
-  slot: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', opacity: 0.85, zIndex: 5 },
-  token: { position: 'absolute', alignItems: 'center' },
+  slot: { position: 'absolute', left: 0, top: 0, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', opacity: 0.85, zIndex: 5 },
+  token: { position: 'absolute', left: 0, top: 0, alignItems: 'center' },
   signature: { position: 'absolute', left: 14, bottom: 8, fontSize: 18, fontWeight: '900' },
 });
