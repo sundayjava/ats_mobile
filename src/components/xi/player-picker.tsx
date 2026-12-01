@@ -155,7 +155,14 @@ export function PlayerPicker({
               {searching && hits.isError && <ThemedText themeColor="textSecondary">{t('onboarding.searchError')}</ThemedText>}
               {searching && hits.isSuccess && rows.length === 0 && <ThemedText themeColor="textSecondary">{t('xi.noPlayer', { term })}</ThemedText>}
               {!searching && clubs.length === 0 && <ThemedText themeColor="textSecondary">{t('xi.noClub')}</ThemedText>}
-              {!searching && squad.isError && <ThemedText themeColor="textSecondary">{t('xi.squadError')}</ThemedText>}
+              {!searching && squad.isError && (
+                <View style={{ gap: Spacing.one }}>
+                  <ThemedText themeColor="textSecondary">{t('xi.squadError')}</ThemedText>
+                  <Pressable accessibilityRole="button" onPress={() => void squad.refetch()} style={{ minHeight: 44, justifyContent: 'center' }}>
+                    <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
+                  </Pressable>
+                </View>
+              )}
 
               <FlatList
                 data={rows}

@@ -1,24 +1,28 @@
-import { type ComponentProps, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { type ComponentProps, type Ref, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type GestureResponderEvent, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlacedPlayer } from '@/features/xi/lib/board';
 import { ROLE_LABEL, type Slot } from '@/features/xi/lib/formations';
-import { drag, orbit } from '@/features/xi/lib/gestures';
+import { isDoubleTap, orbit, type Pair, type Point, TAP, twoFingers } from '@/features/xi/lib/gestures';
 import { pitchArea } from '@/features/xi/lib/layout';
 import { PLAYER_SIZE } from '@/features/xi/lib/pitch';
-import { clampView, DEFAULT_VIEW, makeProjector, type View as PitchView } from '@/features/xi/lib/projection';
+import { clampView, DEFAULT_VIEW, makeProjector, type Projector, type View as PitchView } from '@/features/xi/lib/projection';
 import { pitchColours, shownTitle, type XiStyle } from '@/features/xi/lib/style';
 
 import { PitchSvg } from './pitch-svg';
 import { PlayerToken } from './player-token';
 
-/** A player may be dragged within the pitch's bounds; the board's own limit is applied by the reducer. */
+/** What a View's ref points at: React Native's own name for it isn't exported. */
+export type HostView = ComponentProps<typeof View> extends { ref?: Ref<infer Element> } ? Element : never;
+
+/** The clock, read only by touch handlers (never while rendering). */
+const nowMs = () => Date.now();
+
 const nameFontFor = (width: number) => Math.round(width * 0.137);
 
 interface Props {
-  /** The board's own view, for capturing it as a picture. */
-  boardRef?: ComponentProps<typeof View>['ref'];
+  /** The board's own view, for capturing it as a picture and for finding where on the screen it is. */
+  boardRef: RefObject<HostView | null>;
   width: number;
   height: number;
   players: PlacedPlayer[];
@@ -29,6 +33,8 @@ interface Props {
   onMove: (id: number, x: number, y: number) => void;
   onRemove: (id: number) => void;
   onPickSlot: (slot: number) => void;
+  /** Fingers on the grass move the pitch. Off, they scroll the page instead (the board is most of the screen). */
+  gestures: boolean;
   /** While the picture is being captured: no spot guides and no selection, as the website's picture has none. */
   exporting?: boolean;
 }
@@ -36,69 +42,126 @@ interface Props {
 /**
  * The poster, live: the headline, the pitch in perspective that can be turned,
  * tilted and zoomed with the fingers, and the players that can each be dragged
- * to where they should stand. What is drawn here is what is captured and shared:
- * the same view is saved as a picture, so nothing is drawn twice or differently.
+ * to where they should stand. What is drawn here is what is captured and shared.
  *
- * One finger on the grass spins and tilts it. Two fingers: pinch to zoom, twist
- * to turn, drag to move it. Double-tap resets. A finger on a player moves just him.
+ * One finger on the grass spins and tilts it. Two fingers: pinch to zoom, twist to
+ * turn, drag to move it. Double-tap resets. A finger on a player moves just him.
+ *
+ * The touches are read directly (not through a gesture library) and the board
+ * REFUSES to give them up: the page it sits in scrolls, and a scrolling page takes
+ * a vertical drag unless the thing under the finger says it will not let go.
  */
-export function XiBoard({ boardRef, width, height, players, slots, view, onViewChange, style, onMove, onRemove, onPickSlot, exporting = false }: Props) {
+export function XiBoard({ boardRef, width, height, players, slots, view, onViewChange, style, onMove, onRemove, onPickSlot, gestures, exporting = false }: Props) {
   const area = useMemo(() => pitchArea({ width, height }), [width, height]);
   const camera = useMemo(() => makeProjector({ width: area.width, height: area.height }, view), [area, view]);
   const colours = useMemo(() => pitchColours(style), [style]);
   const [selected, setSelected] = useState<number | null>(null);
 
-  // Gestures are made once and read the latest state through these, so a re-render in the
-  // middle of a drag does not replace the gesture the finger is still holding.
-  const live = useRef({ view, camera, area });
+  // The touch handlers are made once; they read the latest state through this.
+  const live = useRef({ view, camera, area, gestures, onViewChange, onMove });
   useEffect(() => {
-    live.current = { view, camera, area };
-  }, [view, camera, area]);
-  const callbacks = useRef({ onViewChange, onMove });
-  useEffect(() => {
-    callbacks.current = { onViewChange, onMove };
-  }, [onViewChange, onMove]);
+    live.current = { view, camera, area, gestures, onViewChange, onMove };
+  }, [view, camera, area, gestures, onViewChange, onMove]);
 
-  /* The gesture callbacks below read refs, but they are called by the touch system when a finger moves,
-   * never while rendering, which is what this rule guards against. They read refs on purpose: see above. */
+  // Where the board is on the screen, read when a finger lands (it moves as the page scrolls).
+  const boardAt = useRef({ x: 0, y: 0 });
+  const frame = useRef(0);
+  const pending = useRef<PitchView | null>(null);
+
+  /** At most one change of view per frame, however fast the touches arrive: a screenful of redraws per finger-move is what makes a board feel stuck. */
+  const change = (next: PitchView) => {
+    pending.current = next;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const wanted = pending.current;
+      pending.current = null;
+      if (wanted) live.current.onViewChange(clampView(wanted));
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  /* The handlers below read refs, but they are called by the touch system when a finger moves, never
+   * while rendering, which is what this rule guards against. */
   /* eslint-disable react-hooks/refs */
-  const background = useMemo(() => {
-    const start = { zoom: 1, yaw: 0 };
-    const set = (next: PitchView) => callbacks.current.onViewChange(clampView(next));
+  const responder = useMemo(() => {
+    const fingers = { pair: null as Pair | null, one: null as Point | null };
+    const touch = { at: 0, x: 0, y: 0, moved: false };
+    const taps = { last: null as { at: number; x: number; y: number } | null };
 
-    const spin = Gesture.Pan()
-      .minPointers(1)
-      .maxPointers(1)
-      .runOnJS(true)
-      .onStart(() => setSelected(null))
-      .onChange((e) => set(orbit(live.current.view, e.changeX, e.changeY)));
+    const points = (event: GestureResponderEvent): Point[] =>
+      event.nativeEvent.touches.map((t) => ({
+        x: t.pageX - boardAt.current.x,
+        y: t.pageY - boardAt.current.y - live.current.area.top,
+      }));
+    const current = () => pending.current ?? live.current.view;
 
-    const move = Gesture.Pan()
-      .minPointers(2)
-      .maxPointers(2)
-      .runOnJS(true)
-      .onChange((e) => set(drag(live.current.view, e.changeX, e.changeY, { width: live.current.area.width, height: live.current.area.height })));
+    return PanResponder.create({
+      // The board takes the touch, and keeps it: the scrolling page must not.
+      onStartShouldSetPanResponder: () => live.current.gestures,
+      onMoveShouldSetPanResponder: () => live.current.gestures,
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
 
-    const pinch = Gesture.Pinch()
-      .runOnJS(true)
-      .onStart(() => {
-        start.zoom = live.current.view.zoom;
-      })
-      .onUpdate((e) => set({ ...live.current.view, zoom: start.zoom * e.scale }));
+      onPanResponderGrant: (event) => {
+        boardRef.current?.measureInWindow((x, y) => {
+          boardAt.current = { x, y };
+        });
+        setSelected(null);
+        const p = event.nativeEvent;
+        fingers.pair = null;
+        fingers.one = null;
+        touch.at = nowMs();
+        touch.x = p.pageX;
+        touch.y = p.pageY;
+        touch.moved = false;
+      },
 
-    const twist = Gesture.Rotation()
-      .runOnJS(true)
-      .onStart(() => {
-        start.yaw = live.current.view.yaw;
-      })
-      .onUpdate((e) => set({ ...live.current.view, yaw: start.yaw + (e.rotation * 180) / Math.PI }));
+      onPanResponderMove: (event) => {
+        const touches = points(event);
+        const first = event.nativeEvent.touches[0];
+        if (first && Math.hypot(first.pageX - touch.x, first.pageY - touch.y) > TAP.maxMovePx) touch.moved = true;
+        if (touches.length > 1) touch.moved = true;
 
-    const reset = Gesture.Tap()
-      .numberOfTaps(2)
-      .runOnJS(true)
-      .onEnd((_e, success) => success && callbacks.current.onViewChange(DEFAULT_VIEW));
+        const size = { width: live.current.area.width, height: live.current.area.height };
 
-    return Gesture.Simultaneous(spin, move, pinch, twist, reset);
+        if (touches.length >= 2) {
+          const pair = { a: touches[0]!, b: touches[1]! };
+          // The moment the second finger lands is the start of the pinch: nothing to apply yet.
+          if (fingers.pair) change(twoFingers(current(), fingers.pair, pair, size));
+          fingers.pair = pair;
+          fingers.one = null;
+          return;
+        }
+
+        const one = touches[0];
+        if (!one) return;
+        // From two fingers back to one: start the spin afresh, without a jump.
+        if (fingers.pair) fingers.pair = null;
+        else if (fingers.one) change(orbit(current(), one.x - fingers.one.x, one.y - fingers.one.y));
+        fingers.one = one;
+      },
+
+      onPanResponderRelease: (event) => {
+        // A quick touch that barely moved is a tap; two close together reset the view.
+        if (!touch.moved && nowMs() - touch.at <= TAP.maxMs) {
+          const tap = { at: nowMs(), x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
+          if (isDoubleTap(taps.last, tap)) {
+            taps.last = null;
+            live.current.onViewChange(DEFAULT_VIEW);
+          } else {
+            taps.last = tap;
+          }
+        }
+        fingers.pair = null;
+        fingers.one = null;
+      },
+      onPanResponderTerminate: () => {
+        fingers.pair = null;
+        fingers.one = null;
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   /* eslint-enable react-hooks/refs */
 
@@ -115,7 +178,8 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
       ref={boardRef}
       collapsable={false}
       style={[styles.board, { width, height, backgroundColor: style.background }]}
-      accessibilityLabel="Your XI board">
+      accessibilityLabel="Your XI board"
+      {...responder.panHandlers}>
       {/* The headline: above the pitch, and under it when the pitch is zoomed over it. */}
       <View style={[styles.header, { height: area.top }]} pointerEvents="none">
         <Text
@@ -131,12 +195,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         ) : null}
       </View>
 
-      {/* Fingers on the grass turn the pitch. */}
-      <GestureDetector gesture={background}>
-        <View style={StyleSheet.absoluteFill}>
-          <PitchSvg camera={camera} width={width} height={height} top={area.top} colours={colours} />
-        </View>
-      </GestureDetector>
+      <PitchSvg camera={camera} width={width} height={height} top={area.top} colours={colours} />
 
       {slots.map((slot, index) => {
         if (taken.has(index) || exporting) return null;
@@ -167,8 +226,9 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
           diameter={base * at.scale * boost}
           selected={!exporting && selected === player.id}
           namesColour={style.names}
+          boardAt={boardAt}
+          boardRef={boardRef}
           live={live}
-          callbacks={callbacks}
           onSelect={setSelected}
           onRemove={() => {
             setSelected(null);
@@ -192,8 +252,9 @@ function DraggablePlayer({
   diameter,
   selected,
   namesColour,
+  boardAt,
+  boardRef,
   live,
-  callbacks,
   onSelect,
   onRemove,
 }: {
@@ -203,58 +264,69 @@ function DraggablePlayer({
   diameter: number;
   selected: boolean;
   namesColour: string;
-  live: React.RefObject<{ camera: ReturnType<typeof makeProjector>; area: { top: number; width: number; height: number } }>;
-  callbacks: React.RefObject<{ onMove: (id: number, x: number, y: number) => void }>;
+  boardAt: RefObject<{ x: number; y: number }>;
+  boardRef: RefObject<HostView | null>;
+  live: RefObject<{ camera: Projector; area: { top: number; width: number; height: number }; onMove: (id: number, x: number, y: number) => void }>;
   onSelect: (id: number | null) => void;
   onRemove: () => void;
 }) {
-  const origin = useRef({ x: 0, y: 0 });
   const here = useRef({ x, y });
   useEffect(() => {
     here.current = { x, y };
   }, [x, y]);
+  const latest = useRef({ id: player.id, onSelect });
+  useEffect(() => {
+    latest.current = { id: player.id, onSelect };
+  }, [player.id, onSelect]);
 
   /* Called by the touch system as the finger moves, never while rendering. */
   /* eslint-disable react-hooks/refs */
-  const gesture = useMemo(() => {
-    const pan = Gesture.Pan()
-      .runOnJS(true)
-      .minDistance(3)
-      .onStart(() => {
-        origin.current = { ...here.current };
-        onSelect(player.id);
-      })
-      .onUpdate((e) => {
-        const { camera, area } = live.current!;
-        const spot = camera.unproject(origin.current.x + e.translationX, origin.current.y - area.top + e.translationY);
-        if (spot) callbacks.current!.onMove(player.id, spot.x, spot.y);
-      });
-    const tap = Gesture.Tap()
-      .runOnJS(true)
-      .onEnd((_e, success) => success && onSelect(player.id));
-    return Gesture.Race(pan, tap);
-  }, [player.id, live, callbacks, onSelect]);
+  const responder = useMemo(() => {
+    const start = { x: 0, y: 0, moved: false, at: 0 };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: () => {
+        boardRef.current?.measureInWindow((bx, by) => {
+          boardAt.current = { x: bx, y: by };
+        });
+        start.x = here.current.x;
+        start.y = here.current.y;
+        start.moved = false;
+        start.at = nowMs();
+        latest.current.onSelect(latest.current.id);
+      },
+      onPanResponderMove: (_event, gesture) => {
+        if (Math.hypot(gesture.dx, gesture.dy) > TAP.maxMovePx) start.moved = true;
+        if (!start.moved) return;
+        const { camera, area, onMove } = live.current!;
+        const spot = camera.unproject(start.x + gesture.dx, start.y - area.top + gesture.dy);
+        if (spot) onMove(latest.current.id, spot.x, spot.y);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /* eslint-enable react-hooks/refs */
 
   const box = diameter * 2.4;
   return (
-    <GestureDetector gesture={gesture}>
-      <View
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={`${player.name}. Drag to move`}
-        style={[styles.token, { left: x - box / 2, top: y - diameter / 2, width: box, zIndex: 10 + Math.round(y) }]}>
-        <PlayerToken
-          id={player.id}
-          name={player.name}
-          diameter={diameter}
-          selected={selected}
-          namesColour={namesColour}
-          photo={player.photo}
-          onRemove={onRemove}
-        />
-      </View>
-    </GestureDetector>
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`${player.name}. Drag to move`}
+      style={[styles.token, { left: x - box / 2, top: y - diameter / 2, width: box, zIndex: 10 + Math.round(y) }]}
+      {...responder.panHandlers}>
+      <PlayerToken
+        id={player.id}
+        name={player.name}
+        diameter={diameter}
+        selected={selected}
+        namesColour={namesColour}
+        photo={player.photo}
+        onRemove={onRemove}
+      />
+    </View>
   );
 }
 

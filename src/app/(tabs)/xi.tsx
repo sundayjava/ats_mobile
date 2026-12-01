@@ -7,7 +7,7 @@ import { captureRef } from 'react-native-view-shot';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlayerPicker } from '@/components/xi/player-picker';
-import { XiBoard } from '@/components/xi/xi-board';
+import { type HostView, XiBoard } from '@/components/xi/xi-board';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -52,7 +52,9 @@ export default function XiScreen() {
   const [targetSlot, setTargetSlot] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const boardRef = useRef<React.ComponentRef<typeof View>>(null);
+  const boardRef = useRef<HostView>(null);
+  // On: fingers on the pitch move it. Off: they scroll the page (the board is most of the screen).
+  const [gestures, setGestures] = useState(true);
 
   // What was built last time is put back before anything is saved over it.
   const restored = useRef(false);
@@ -160,6 +162,7 @@ export default function XiScreen() {
               onViewChange={setView}
               style={style}
               exporting={exporting}
+              gestures={gestures}
               onMove={(id, x, y) => dispatch({ type: 'move', id, x, y })}
               onRemove={(id) => dispatch({ type: 'remove', id })}
               onPickSlot={(slot) => {
@@ -178,6 +181,7 @@ export default function XiScreen() {
               ['＋', 'Zoom in', () => change({ zoom: view.zoom * 1.25 })],
               ['－', 'Zoom out', () => change({ zoom: view.zoom / 1.25, panX: view.panX / 1.25, panY: view.panY / 1.25 })],
               ['⤢', 'Reset the view', () => setView(DEFAULT_VIEW)],
+              [gestures ? '✋' : '🔒', gestures ? 'Lock the pitch, so a finger on it scrolls the page' : 'Unlock the pitch, so fingers move it', () => setGestures((on) => !on)],
             ].map(([glyph, label, onPress]) => (
               <Pressable
                 key={label as string}
@@ -190,7 +194,7 @@ export default function XiScreen() {
             ))}
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            {t('xi.help')}
+            {gestures ? t('xi.help') : t('xi.locked')}
           </ThemedText>
 
           <View style={styles.actions}>
@@ -245,6 +249,11 @@ export default function XiScreen() {
             style={[styles.primary, (board.players.length === 0 || exporting) && { opacity: 0.45 }]}>
             <ThemedText style={styles.primaryText}>{exporting ? t('xi.preparing') : t('xi.share')}</ThemedText>
           </Pressable>
+          {board.players.length === 0 ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('xi.shareNeedsPlayers')}
+            </ThemedText>
+          ) : null}
           {note ? <ThemedText style={{ color: '#dc2626' }}>{note}</ThemedText> : null}
         </ScrollView>
 
