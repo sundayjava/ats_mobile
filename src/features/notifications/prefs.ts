@@ -12,10 +12,10 @@ import type { Club } from '@/features/club/store';
  * also why a muted club or a switched-off kind costs the server nothing: the
  * phone leaves those topics and is never sent the message at all.
  */
-export type AlertKind = 'goals' | 'status' | 'cards';
+export type AlertKind = 'goals' | 'status' | 'cards' | 'lineups';
 
-/** In the order they are listed on screen. Line-ups are added when the server sends them. */
-export const ALERT_KINDS: readonly AlertKind[] = ['goals', 'status', 'cards'];
+/** In the order they are listed on screen. */
+export const ALERT_KINDS: readonly AlertKind[] = ['goals', 'status', 'cards', 'lineups'];
 
 export interface Prefs {
   kinds: Record<AlertKind, boolean>;
@@ -29,7 +29,8 @@ export interface Prefs {
 export const MAX_FOLLOWED_MATCHES = 20;
 
 export const DEFAULT_PREFS: Prefs = {
-  kinds: { goals: true, status: true, cards: true },
+  // Line-ups are opt-in: one alert per match is a lot across several clubs, and not everyone wants them.
+  kinds: { goals: true, status: true, cards: true, lineups: false },
   mutedClubs: [],
   matches: [],
 };

@@ -15,6 +15,7 @@ const COPY: Record<AlertKind, { title: string; hint: string }> = {
   goals: { title: 'alerts.goals', hint: 'alerts.goalsHint' },
   status: { title: 'alerts.statusKind', hint: 'alerts.statusHint' },
   cards: { title: 'alerts.cards', hint: 'alerts.cardsHint' },
+  lineups: { title: 'alerts.lineups', hint: 'alerts.lineupsHint' },
 };
 
 /** One setting: its name and what it does on the left, the switch on the right. */

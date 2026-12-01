@@ -12,7 +12,7 @@ describe('which alerts the phone asks for', () => {
   });
 
   it('leaves out a kind that is switched off, for every club', () => {
-    const prefs = { ...DEFAULT_PREFS, kinds: { goals: true, status: false, cards: false } };
+    const prefs = { ...DEFAULT_PREFS, kinds: { goals: true, status: false, cards: false, lineups: false } };
     expect(subscriptionsFor(clubs, prefs).map((s) => s.events)).toEqual([['goals'], ['goals'], ['goals']]);
   });
 
@@ -21,8 +21,14 @@ describe('which alerts the phone asks for', () => {
     expect(subscriptionsFor(clubs, prefs).map((s) => s.targetId)).toEqual([42, 49]);
   });
 
+  it('adds line-ups for every club once the switch is on, and not before', () => {
+    expect(subscriptionsFor([{ id: 42 }], DEFAULT_PREFS)[0]!.events).not.toContain('lineups');
+    const on = { ...DEFAULT_PREFS, kinds: { ...DEFAULT_PREFS.kinds, lineups: true } };
+    expect(subscriptionsFor([{ id: 42 }], on)[0]!.events).toEqual(['goals', 'status', 'cards', 'lineups']);
+  });
+
   it('subscribes to nothing when every kind is off, so the phone leaves every topic', () => {
-    const prefs = { ...DEFAULT_PREFS, kinds: { goals: false, status: false, cards: false } };
+    const prefs = { ...DEFAULT_PREFS, kinds: { goals: false, status: false, cards: false, lineups: false } };
     expect(subscriptionsFor(clubs, prefs)).toEqual([]);
   });
 
@@ -48,7 +54,7 @@ describe('which alerts the phone asks for', () => {
 
 describe('reading saved settings back', () => {
   it('reads good ones', () => {
-    const saved = { kinds: { goals: false, status: true, cards: true }, mutedClubs: [33, 49], matches: [1550212] };
+    const saved = { kinds: { goals: false, status: true, cards: true, lineups: true }, mutedClubs: [33, 49], matches: [1550212] };
     expect(parsePrefs(JSON.stringify(saved))).toEqual(saved);
   });
 
@@ -58,7 +64,7 @@ describe('reading saved settings back', () => {
     expect(parsePrefs('{"kinds":{"goals":"yes"},"mutedClubs":"x"}')).toEqual(DEFAULT_PREFS);
     // One good field survives a bad neighbour.
     expect(parsePrefs('{"kinds":{"goals":false,"status":7},"mutedClubs":[1,-2,"a",1]}')).toEqual({
-      kinds: { goals: false, status: true, cards: true },
+      kinds: { goals: false, status: true, cards: true, lineups: false },
       mutedClubs: [1],
       matches: [],
     });
@@ -70,7 +76,7 @@ describe('changing settings', () => {
 
   it('switches a kind off and on', () => {
     useNotifyPrefs.getState().setKind('cards', false);
-    expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false });
+    expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false, lineups: false });
     useNotifyPrefs.getState().setKind('cards', true);
     expect(useNotifyPrefs.getState().kinds.cards).toBe(true);
   });

@@ -56,6 +56,8 @@ export const en = {
     statusHint: 'When a match starts, pauses and ends',
     cards: 'Red cards',
     cardsHint: 'When a player is sent off',
+    lineups: 'Line-ups',
+    lineupsHint: 'When the teams are announced, about an hour before kick-off',
     clubsTitle: 'Clubs',
     clubsHint: 'Turn a club off to stop its alerts without unfollowing it.',
     noClubs: 'Follow a club to get alerts about it.',
