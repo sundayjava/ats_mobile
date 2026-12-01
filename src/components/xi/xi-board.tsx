@@ -66,18 +66,33 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
   // Where the board is on the screen, read when a finger lands (it moves as the page scrolls).
   const boardAt = useRef({ x: 0, y: 0 });
   const frame = useRef(0);
-  const pending = useRef<PitchView | null>(null);
 
-  /** At most one change of view per frame, however fast the touches arrive: a screenful of redraws per finger-move is what makes a board feel stuck. */
+  /**
+   * The view as the fingers have made it so far. Every move is worked out from THIS, not
+   * from what has been drawn: the screen is redrawn once a frame, and touches arrive faster
+   * than that, so working from the drawn view meant each move was computed from an old
+   * angle and the pitch lost part of every fast stroke, or jumped back.
+   */
+  const model = useRef(view);
+  const touching = useRef(false);
+  useEffect(() => {
+    // Between touches the buttons, a reset or a restored board may change the view: follow them.
+    if (!touching.current) model.current = view;
+  }, [view]);
+
+  /** At most one redraw per frame, however fast the touches arrive: a screenful of redraws per finger-move is what makes a board feel stuck. */
   const change = (next: PitchView) => {
-    pending.current = next;
+    model.current = clampView(next);
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
-      const wanted = pending.current;
-      pending.current = null;
-      if (wanted) live.current.onViewChange(clampView(wanted));
+      live.current.onViewChange(model.current);
     });
+  };
+  const flush = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    live.current.onViewChange(model.current);
   };
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -94,7 +109,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         x: t.pageX - boardAt.current.x,
         y: t.pageY - boardAt.current.y - live.current.area.top,
       }));
-    const current = () => pending.current ?? live.current.view;
+    const current = () => model.current;
 
     return PanResponder.create({
       // The board takes the touch, and keeps it: the scrolling page must not.
@@ -107,6 +122,8 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         boardRef.current?.measureInWindow((x, y) => {
           boardAt.current = { x, y };
         });
+        touching.current = true;
+        model.current = live.current.view;
         setSelected(null);
         const p = event.nativeEvent;
         fingers.pair = null;
@@ -148,6 +165,7 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
           const tap = { at: nowMs(), x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
           if (isDoubleTap(taps.last, tap)) {
             taps.last = null;
+            model.current = DEFAULT_VIEW;
             live.current.onViewChange(DEFAULT_VIEW);
           } else {
             taps.last = tap;
@@ -155,10 +173,15 @@ export function XiBoard({ boardRef, width, height, players, slots, view, onViewC
         }
         fingers.pair = null;
         fingers.one = null;
+        // The last position is always drawn, even if the final move fell between frames.
+        touching.current = false;
+        flush();
       },
       onPanResponderTerminate: () => {
         fingers.pair = null;
         fingers.one = null;
+        touching.current = false;
+        flush();
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
