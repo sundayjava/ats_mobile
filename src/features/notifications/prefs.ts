@@ -21,11 +21,17 @@ export interface Prefs {
   kinds: Record<AlertKind, boolean>;
   /** Clubs followed but silenced: still listed on Matches, no alerts. */
   mutedClubs: number[];
+  /** Single matches followed with the bell on the match screen: alerts for that game only. */
+  matches: number[];
 }
+
+/** Matches followed one by one are for "tell me about THIS game": a handful, not a collection. */
+export const MAX_FOLLOWED_MATCHES = 20;
 
 export const DEFAULT_PREFS: Prefs = {
   kinds: { goals: true, status: true, cards: true },
   mutedClubs: [],
+  matches: [],
 };
 
 const KEY = 'ats.notify-prefs.v1';
@@ -34,7 +40,7 @@ const KEY = 'ats.notify-prefs.v1';
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULT_PREFS;
   try {
-    const value = JSON.parse(raw) as { kinds?: Record<string, unknown>; mutedClubs?: unknown };
+    const value = JSON.parse(raw) as { kinds?: Record<string, unknown>; mutedClubs?: unknown; matches?: unknown };
     const kinds = { ...DEFAULT_PREFS.kinds };
     for (const kind of ALERT_KINDS) {
       if (typeof value.kinds?.[kind] === 'boolean') kinds[kind] = value.kinds[kind] as boolean;
@@ -42,14 +48,17 @@ export function parsePrefs(raw: string | null): Prefs {
     const muted = Array.isArray(value.mutedClubs)
       ? value.mutedClubs.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
       : [];
-    return { kinds, mutedClubs: [...new Set(muted)] };
+    const matches = Array.isArray(value.matches)
+      ? value.matches.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+      : [];
+    return { kinds, mutedClubs: [...new Set(muted)], matches: [...new Set(matches)].slice(-MAX_FOLLOWED_MATCHES) };
   } catch {
     return DEFAULT_PREFS;
   }
 }
 
 export interface WantedSubscription {
-  kind: 'TEAM';
+  kind: 'TEAM' | 'MATCH';
   targetId: number;
   events: AlertKind[];
 }
@@ -62,9 +71,12 @@ export interface WantedSubscription {
 export function subscriptionsFor(clubs: readonly Pick<Club, 'id'>[], prefs: Prefs): WantedSubscription[] {
   const events = ALERT_KINDS.filter((kind) => prefs.kinds[kind]);
   if (events.length === 0) return [];
-  return clubs
+  const teams = clubs
     .filter((club) => !prefs.mutedClubs.includes(club.id))
     .map((club) => ({ kind: 'TEAM' as const, targetId: club.id, events: [...events] }));
+  // A match followed on its own is wanted whatever its clubs' settings are: that is the point of following it.
+  const matches = prefs.matches.map((id) => ({ kind: 'MATCH' as const, targetId: id, events: [...events] }));
+  return [...teams, ...matches];
 }
 
 interface PrefsState extends Prefs {
@@ -72,6 +84,8 @@ interface PrefsState extends Prefs {
   load: () => Promise<void>;
   setKind: (kind: AlertKind, on: boolean) => void;
   setMuted: (clubId: number, muted: boolean) => void;
+  /** Follows (or stops following) one match. False if the limit stops it. */
+  setMatch: (matchId: number, followed: boolean) => boolean;
 }
 
 const persist = (prefs: Prefs) => {
@@ -93,14 +107,22 @@ export const useNotifyPrefs = create<PrefsState>((set, get) => ({
     set({ ...parsePrefs(raw), ready: true });
   },
   setKind: (kind, on) => {
-    const next = { kinds: { ...get().kinds, [kind]: on }, mutedClubs: get().mutedClubs };
+    const next = { kinds: { ...get().kinds, [kind]: on }, mutedClubs: get().mutedClubs, matches: get().matches };
     set(next);
     persist(next);
   },
   setMuted: (clubId, muted) => {
     const rest = get().mutedClubs.filter((id) => id !== clubId);
-    const next = { kinds: get().kinds, mutedClubs: muted ? [...rest, clubId] : rest };
+    const next = { kinds: get().kinds, mutedClubs: muted ? [...rest, clubId] : rest, matches: get().matches };
     set(next);
     persist(next);
+  },
+  setMatch: (matchId, followed) => {
+    const rest = get().matches.filter((id) => id !== matchId);
+    if (followed && rest.length >= MAX_FOLLOWED_MATCHES) return false;
+    const next = { kinds: get().kinds, mutedClubs: get().mutedClubs, matches: followed ? [...rest, matchId] : rest };
+    set(next);
+    persist(next);
+    return true;
   },
 }));

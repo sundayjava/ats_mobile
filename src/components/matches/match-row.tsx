@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
@@ -22,13 +23,14 @@ function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highl
   const score = (n: number | null) => (started ? String(n ?? 0) : '');
 
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
       style={[
         styles.row,
         highlight && styles.highlight,
         divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.backgroundSelected },
       ]}
-      accessible
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
         fixture.goals.away,
       )}, ${status.text}`}>
@@ -56,7 +58,7 @@ function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highl
         <ThemedText type="smallBold">{score(fixture.goals.home)}</ThemedText>
         <ThemedText type="smallBold">{score(fixture.goals.away)}</ThemedText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

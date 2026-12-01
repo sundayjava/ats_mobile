@@ -45,7 +45,7 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
 
 /** Makes the backend's list of what this phone is subscribed to exactly `subscriptions` (or nothing). */
 export async function syncSubscriptions(
-  subscriptions: readonly { kind: 'TEAM'; targetId: number; events: readonly string[] }[],
+  subscriptions: readonly { kind: 'TEAM' | 'MATCH'; targetId: number; events: readonly string[] }[],
 ): Promise<{ synced: boolean }> {
   const { installId, secret } = await getIdentity();
   const result = await api<{ synced?: boolean }>(`/mobile/devices/${installId}/subscriptions`, {

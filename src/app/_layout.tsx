@@ -48,7 +48,7 @@ export default function RootLayout() {
       timer = setTimeout(syncDeviceInBackground, 800);
     };
     const stopPrefs = useNotifyPrefs.subscribe((state, previous) => {
-      if (state.kinds !== previous.kinds || state.mutedClubs !== previous.mutedClubs) later();
+      if (state.kinds !== previous.kinds || state.mutedClubs !== previous.mutedClubs || state.matches !== previous.matches) later();
     });
     const stopClubs = useClub.subscribe((state, previous) => {
       if (state.ready && previous.ready && state.clubs !== previous.clubs) later();
@@ -65,6 +65,7 @@ export default function RootLayout() {
       <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="match/[id]" />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>

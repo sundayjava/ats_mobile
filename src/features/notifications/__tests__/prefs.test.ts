@@ -1,4 +1,4 @@
-import { DEFAULT_PREFS, parsePrefs, subscriptionsFor, useNotifyPrefs } from '../prefs';
+import { DEFAULT_PREFS, MAX_FOLLOWED_MATCHES, parsePrefs, subscriptionsFor, useNotifyPrefs } from '../prefs';
 
 const clubs = [{ id: 42 }, { id: 33 }, { id: 49 }];
 
@@ -26,6 +26,12 @@ describe('which alerts the phone asks for', () => {
     expect(subscriptionsFor(clubs, prefs)).toEqual([]);
   });
 
+  it('adds a match followed on its own, even when its clubs are muted or not followed', () => {
+    const prefs = { ...DEFAULT_PREFS, mutedClubs: [42], matches: [1550212] };
+    const subs = subscriptionsFor([{ id: 42 }], prefs);
+    expect(subs).toEqual([{ kind: 'MATCH', targetId: 1550212, events: ['goals', 'status', 'cards'] }]);
+  });
+
   it('is empty for no followed clubs', () => {
     expect(subscriptionsFor([], DEFAULT_PREFS)).toEqual([]);
   });
@@ -42,7 +48,7 @@ describe('which alerts the phone asks for', () => {
 
 describe('reading saved settings back', () => {
   it('reads good ones', () => {
-    const saved = { kinds: { goals: false, status: true, cards: true }, mutedClubs: [33, 49] };
+    const saved = { kinds: { goals: false, status: true, cards: true }, mutedClubs: [33, 49], matches: [1550212] };
     expect(parsePrefs(JSON.stringify(saved))).toEqual(saved);
   });
 
@@ -54,6 +60,7 @@ describe('reading saved settings back', () => {
     expect(parsePrefs('{"kinds":{"goals":false,"status":7},"mutedClubs":[1,-2,"a",1]}')).toEqual({
       kinds: { goals: false, status: true, cards: true },
       mutedClubs: [1],
+      matches: [],
     });
   });
 });
@@ -66,6 +73,20 @@ describe('changing settings', () => {
     expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false });
     useNotifyPrefs.getState().setKind('cards', true);
     expect(useNotifyPrefs.getState().kinds.cards).toBe(true);
+  });
+
+  it('follows and unfollows a single match, with a limit', () => {
+    expect(useNotifyPrefs.getState().setMatch(10, true)).toBe(true);
+    expect(useNotifyPrefs.getState().setMatch(10, true)).toBe(true);
+    expect(useNotifyPrefs.getState().matches).toEqual([10]);
+    useNotifyPrefs.getState().setMatch(10, false);
+    expect(useNotifyPrefs.getState().matches).toEqual([]);
+    for (let i = 1; i <= MAX_FOLLOWED_MATCHES; i++) useNotifyPrefs.getState().setMatch(i, true);
+    expect(useNotifyPrefs.getState().setMatch(999, true)).toBe(false);
+    expect(useNotifyPrefs.getState().matches).toHaveLength(MAX_FOLLOWED_MATCHES);
+    // Unfollowing one makes room.
+    useNotifyPrefs.getState().setMatch(1, false);
+    expect(useNotifyPrefs.getState().setMatch(999, true)).toBe(true);
   });
 
   it('mutes and unmutes a club, once each', () => {

@@ -32,6 +32,16 @@ export const en = {
     hint: 'Follow as many clubs as you like, up to {{max}}. The first one you pick is your main club.',
     searchError: 'Couldn’t search. Check your connection.',
   },
+  match: {
+    summary: 'Summary',
+    stats: 'Stats',
+    lineups: 'Line-ups',
+    back: 'Back',
+    follow: 'Get alerts for this match',
+    unfollow: 'Stop alerts for this match',
+    limit: 'You can follow up to 20 matches. Stop one to add another.',
+    noEvents: 'Nothing has happened yet.',
+  },
   alerts: {
     title: 'Notifications',
     status: 'Status',
