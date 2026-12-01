@@ -39,3 +39,11 @@ export function legend(rows: readonly { zone: string | null }[]): { kind: ZoneKi
   }
   return [...seen].map(([kind, label]) => ({ kind, label }));
 }
+
+export type Result = 'W' | 'D' | 'L';
+
+/** The latest five results of a club's "WDLWW" form string, oldest first, ignoring anything that isn't a result. */
+export function formResults(form: string | null | undefined, count = 5): Result[] {
+  const results = [...(form ?? '').toUpperCase()].filter((c): c is Result => c === 'W' || c === 'D' || c === 'L');
+  return results.slice(-count);
+}

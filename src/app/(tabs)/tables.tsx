@@ -5,19 +5,19 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeagueChips } from '@/components/tables/league-chips';
-import { COLUMNS, StandingRow } from '@/components/tables/standing-row';
+import { StandingTable } from '@/components/tables/standing-table';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { DEFAULT_TABLE_LEAGUE, isTableLeague } from '@/features/tables/leagues';
-import type { StandingRow as Row } from '@/features/tables/types';
+import type { StandingsGroup } from '@/features/tables/types';
 import { useStandings } from '@/features/tables/useStandings';
 import { legend, ZONE_COLOUR } from '@/features/tables/zones';
 
 const KEY = 'ats.table-league';
 
-type Item = { type: 'group'; key: string; name: string } | { type: 'row'; key: string; row: Row };
+type Item = { key: string; group: StandingsGroup; named: boolean };
 
 export default function TablesScreen() {
   const { t } = useTranslation();
@@ -47,11 +47,7 @@ export default function TablesScreen() {
   const [pulling, setPulling] = useState(false);
 
   const items = useMemo<Item[]>(
-    () =>
-      (data ?? []).flatMap((group, g) => [
-        ...((data?.length ?? 0) > 1 ? [{ type: 'group' as const, key: `g${g}`, name: group.name }] : []),
-        ...group.rows.map((row) => ({ type: 'row' as const, key: `r${g}-${row.team.id}`, row })),
-      ]),
+    () => (data ?? []).filter((g) => g.rows.length > 0).map((group, g, all) => ({ key: `g${g}`, group, named: all.length > 1 })),
     [data],
   );
   const key = useMemo(() => legend((data ?? []).flatMap((g) => g.rows)), [data]);
@@ -63,23 +59,9 @@ export default function TablesScreen() {
       </ThemedText>
       <LeagueChips selected={league} onSelect={choose} />
       {items.length > 0 && (
-        <View style={styles.columns} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <ThemedText type="small" themeColor="textSecondary" style={COLUMNS.rank}>
-            #
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.team}>
-            {t('tables.team')}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={COLUMNS.num}>
-            {t('tables.played')}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={COLUMNS.gd}>
-            {t('tables.gd')}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={COLUMNS.pts}>
-            {t('tables.pts')}
-          </ThemedText>
-        </View>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('tables.swipe')}
+        </ThemedText>
       )}
     </View>
   );
@@ -91,15 +73,16 @@ export default function TablesScreen() {
           data={items}
           keyExtractor={(item) => item.key}
           ListHeaderComponent={header}
-          renderItem={({ item }) =>
-            item.type === 'group' ? (
-              <ThemedText type="smallBold" style={styles.groupName}>
-                {item.name}
-              </ThemedText>
-            ) : (
-              <StandingRow row={item.row} followed={followedIds.has(item.row.team.id)} />
-            )
-          }
+          renderItem={({ item }) => (
+            <View>
+              {item.named && (
+                <ThemedText type="smallBold" style={styles.groupName}>
+                  {item.group.name}
+                </ThemedText>
+              )}
+              <StandingTable group={item.group} followedIds={followedIds} />
+            </View>
+          )}
           ListEmptyComponent={
             isPending ? (
               <View style={styles.skeleton}>
@@ -154,8 +137,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
   header: { gap: Spacing.two, paddingTop: Spacing.three, paddingBottom: Spacing.two },
-  columns: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingLeft: 4 + Spacing.two },
-  team: { flex: 1, paddingLeft: 24 + Spacing.two },
   groupName: { paddingTop: Spacing.three, paddingBottom: Spacing.one },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },

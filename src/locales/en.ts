@@ -33,10 +33,7 @@ export const en = {
     searchError: 'Couldn’t search. Check your connection.',
   },
   tables: {
-    team: 'Team',
-    played: 'P',
-    gd: 'GD',
-    pts: 'Pts',
+    swipe: 'Swipe the numbers sideways for more.',
     error: 'Couldn’t load the table.',
     none: 'No table for this competition yet.',
   },

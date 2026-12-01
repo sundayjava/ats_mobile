@@ -1,5 +1,5 @@
 import { DEFAULT_TABLE_LEAGUE, isTableLeague, TABLE_LEAGUES } from '../leagues';
-import { legend, zoneKind } from '../zones';
+import { formResults, legend, zoneKind } from '../zones';
 
 describe('which competitions have a table', () => {
   it('lists each once, the Premier League first, and every one has what a chip needs', () => {
@@ -46,5 +46,19 @@ describe('what a position means', () => {
     ];
     expect(legend(rows).map((l) => l.kind)).toEqual(['champions', 'europa', 'relegation']);
     expect(legend([{ zone: null }])).toEqual([]);
+  });
+});
+
+describe('the last results', () => {
+  it('keeps the latest five, oldest first', () => {
+    expect(formResults('WWDLWLW')).toEqual(['D', 'L', 'W', 'L', 'W']);
+    expect(formResults('WD')).toEqual(['W', 'D']);
+  });
+
+  it('ignores anything that is not a result, and copes with nothing', () => {
+    expect(formResults('w-d x l')).toEqual(['W', 'D', 'L']);
+    expect(formResults('')).toEqual([]);
+    expect(formResults(null)).toEqual([]);
+    expect(formResults(undefined)).toEqual([]);
   });
 });
