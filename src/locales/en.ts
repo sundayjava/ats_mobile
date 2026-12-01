@@ -32,6 +32,14 @@ export const en = {
     hint: 'Follow as many clubs as you like, up to {{max}}. The first one you pick is your main club.',
     searchError: 'Couldn’t search. Check your connection.',
   },
+  tables: {
+    team: 'Team',
+    played: 'P',
+    gd: 'GD',
+    pts: 'Pts',
+    error: 'Couldn’t load the table.',
+    none: 'No table for this competition yet.',
+  },
   match: {
     summary: 'Summary',
     stats: 'Stats',
