@@ -3,6 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useClub } from '@/features/club/store';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
@@ -61,6 +62,7 @@ export default function RootLayout() {
   }, []);
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
@@ -71,5 +73,6 @@ export default function RootLayout() {
         </Stack>
       </ThemeProvider>
     </PersistQueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
