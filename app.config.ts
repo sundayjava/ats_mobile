@@ -44,7 +44,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
   },
   web: {
-    output: 'server',
+    // Phone only: no web build, and no server bundle (which cannot load the ads library).
+    output: 'single',
     favicon: './assets/images/favicon.png',
   },
   plugins: [
