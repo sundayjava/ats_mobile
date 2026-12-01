@@ -3,9 +3,9 @@ import { type AdRow, insertAds, NEWS_FEED_ADS } from '@/features/ads/placement';
 import type { ArticleSummary } from './types';
 
 /**
- * The news feed as blocks, in the rhythm the website uses: a lead story, two rows
- * of two stories side by side, and a compact "Trending" list of just titles and
- * times; then it starts again. Ads go between blocks, never inside one.
+ * The news feed as blocks: a lead story, one row of two stories side by side (left
+ * and right), and a compact "Trending" list of three headlines (just titles and
+ * times); then it starts again. Ads go between blocks, never inside one.
  */
 export type NewsSection =
   | { type: 'hero'; key: string; article: ArticleSummary }
@@ -13,12 +13,11 @@ export type NewsSection =
   | { type: 'headlines'; key: string; articles: ArticleSummary[] }
   | AdRow;
 
-/** What each block takes, in order, repeating. 1 + 2 + 2 + 5 = 10 articles a cycle. */
+/** What each block takes, in order, repeating. 1 + 2 + 3 = 6 articles a cycle. */
 export const CYCLE = [
   { type: 'hero', take: 1 },
   { type: 'pair', take: 2 },
-  { type: 'pair', take: 2 },
-  { type: 'headlines', take: 5 },
+  { type: 'headlines', take: 3 },
 ] as const;
 
 /**
