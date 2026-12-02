@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, type ScrollViewProps, StyleSheet } from 'react-native';
+import { ScrollView, type ScrollViewProps, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenTitle } from '@/components/screen-title';
@@ -19,6 +19,8 @@ export function Screen({
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.pinned}>
+        </View>
         <ScrollView
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
@@ -34,5 +36,6 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  pinned: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
   content: { padding: Spacing.three, paddingBottom: BottomTabInset + Spacing.three, gap: Spacing.three },
 });

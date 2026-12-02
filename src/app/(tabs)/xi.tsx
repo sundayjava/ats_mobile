@@ -127,7 +127,7 @@ export default function XiScreen() {
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.pinned}>
           <ScreenTitle
             trailing={
               <ThemedText themeColor="textSecondary">
@@ -136,6 +136,8 @@ export default function XiScreen() {
             }>
             {t('tabs.xi')}
           </ScreenTitle>
+        </View>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {FORMATIONS.map((name) => (
@@ -284,7 +286,8 @@ export default function XiScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  pinned: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
   titleRow: { flexDirection: 'row', alignItems: 'baseline' },
   chips: { gap: Spacing.two },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },

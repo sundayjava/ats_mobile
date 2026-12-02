@@ -65,21 +65,21 @@ export default function TablesScreen() {
   );
   const key = useMemo(() => legend((data ?? []).flatMap((g) => g.rows)), [data]);
 
-  const header = (
-    <View style={styles.header}>
-      <ScreenTitle>{t('tabs.tables')}</ScreenTitle>
-      <LeagueChips selected={league} onSelect={choose} />
-      {items.length > 0 && (
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('tables.swipe')}
-        </ThemedText>
-      )}
+  const header = items.length > 0 ? (
+    <View style={styles.note}>
+      <ThemedText type="small" themeColor="textSecondary">
+        {t('tables.swipe')}
+      </ThemedText>
     </View>
-  );
+  ) : undefined;
 
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.pinned}>
+          <ScreenTitle>{t('tabs.tables')}</ScreenTitle>
+          <LeagueChips selected={league} onSelect={choose} />
+        </View>
         <FlatList
           data={items}
           keyExtractor={(item) => item.key}
@@ -147,7 +147,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  header: { gap: Spacing.two, paddingTop: Spacing.three, paddingBottom: Spacing.two },
+  pinned: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
+  note: { paddingBottom: Spacing.two },
   groupName: { paddingTop: Spacing.three, paddingBottom: Spacing.one },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
