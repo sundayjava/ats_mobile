@@ -46,7 +46,7 @@ export default function ArticleScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {isPending && (
             <View style={{ gap: Spacing.three }}>
-              <View style={[styles.block, { aspectRatio: 16 / 9, borderRadius: 12 }]} />
+              <View style={[styles.block, { aspectRatio: 16 / 9, marginHorizontal: -Spacing.three }]} />
               <View style={[styles.block, { height: 28, width: '90%' }]} />
               <View style={[styles.block, { height: 18, width: '100%' }]} />
               <View style={[styles.block, { height: 18, width: '80%' }]} />
@@ -65,10 +65,11 @@ export default function ArticleScreen() {
           {data && (
             <>
               {data.cover && (
-                <View style={{ gap: 6 }}>
+                // Edge to edge: the picture runs the full width of the screen, past the page's own side padding.
+                <View style={styles.bleed}>
                   <Image source={{ uri: data.cover.url }} style={styles.cover} contentFit="cover" cachePolicy="disk" accessibilityLabel={data.cover.alt} />
                   {data.caption ? (
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>
                       {data.caption}
                     </ThemedText>
                   ) : null}
@@ -86,6 +87,15 @@ export default function ArticleScreen() {
                 </ThemedText>
               ) : null}
               <ArticleBlocks blocks={data.blocks} />
+              {data.tags.length > 0 && (
+                <View style={styles.tags} accessibilityLabel={t('news.tags')}>
+                  {data.tags.map((tag) => (
+                    <View key={tag} style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
+                      <ThemedText type="small">{tag}</ThemedText>
+                    </View>
+                  ))}
+                </View>
+              )}
             </>
           )}
         </ScrollView>
@@ -101,7 +111,11 @@ const styles = StyleSheet.create({
   barButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   barIcon: { fontSize: 26, lineHeight: 30 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
-  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.15)' },
+  bleed: { marginHorizontal: -Spacing.three, gap: 6 },
+  cover: { width: '100%', aspectRatio: 16 / 9, backgroundColor: 'rgba(128,128,128,0.15)' },
+  caption: { paddingHorizontal: Spacing.three },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingTop: Spacing.two },
+  tag: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: 6 },
   category: { color: ACCENT, fontWeight: '700', textTransform: 'uppercase', fontSize: 12 },
   headline: { fontSize: 28, lineHeight: 34, fontWeight: '800' },
   block: { backgroundColor: 'rgba(128,128,128,0.12)', borderRadius: 8 },

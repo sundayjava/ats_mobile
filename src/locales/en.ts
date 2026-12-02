@@ -89,6 +89,7 @@ export const en = {
     none: 'No articles yet.',
     articleError: 'Couldn’t load this article.',
     share: 'Share this article',
+    tags: 'Tags',
   },
   tables: {
     swipe: 'Swipe the numbers sideways for more.',
