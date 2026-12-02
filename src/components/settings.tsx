@@ -8,7 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** A titled group of rows in one rounded card, the way a phone's own settings are laid out. */
-export function Section({ title, children }: { title?: string; children: ReactNode }) {
+export function Section({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   const theme = useTheme();
   return (
     <View style={styles.section}>
@@ -18,6 +18,11 @@ export function Section({ title, children }: { title?: string; children: ReactNo
         </ThemedText>
       ) : null}
       <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>{children}</View>
+      {note ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.sectionTitle}>
+          {note}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }
@@ -33,6 +38,8 @@ export function Row({
   note,
   value,
   onPress,
+  trailing,
+  disabled,
   divider = true,
 }: {
   icon?: IconName;
@@ -42,11 +49,14 @@ export function Row({
   note?: string;
   value?: string;
   onPress?: () => void;
+  /** Something at the end in place of the chevron: a switch or a tick. */
+  trailing?: ReactNode;
+  disabled?: boolean;
   divider?: boolean;
 }) {
   const theme = useTheme();
   const body = (
-    <View style={[styles.row, divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.backgroundSelected }]}>
+    <View style={[styles.row, disabled && { opacity: 0.5 }, divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.backgroundSelected }]}>
       {leading ?? (icon ? <Icon name={icon} size={22} color={theme.text} /> : null)}
       <View style={styles.text}>
         <ThemedText numberOfLines={1}>{label}</ThemedText>
@@ -61,11 +71,11 @@ export function Row({
           {value}
         </ThemedText>
       ) : null}
-      {onPress ? <Icon name="right" size={18} color={theme.textSecondary} /> : null}
+      {trailing ?? (onPress ? <Icon name="right" size={18} color={theme.textSecondary} /> : null)}
     </View>
   );
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}, ${value}` : label} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}, ${value}` : label} disabled={disabled} onPress={onPress}>
       {body}
     </Pressable>
   ) : (

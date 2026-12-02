@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Screen } from '@/components/screen';
+import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT } from '@/constants/theme';
 import { diagnoseNotifications, requestTestNotification, type Step } from '@/features/device/diagnose';
@@ -42,7 +42,7 @@ export default function Diagnostics() {
   };
 
   return (
-    <Screen title="Notification check">
+    <StackScreen title="Notification check">
       {steps === null && <ThemedText themeColor="textSecondary">Checking…</ThemedText>}
       {steps?.map((s, i) => (
         <View key={`${s.name}-${i}`} style={styles.step}>
@@ -64,7 +64,7 @@ export default function Diagnostics() {
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void sendTest()} style={[styles.button, busy && { opacity: 0.5 }]}>
         <ThemedText style={styles.buttonText}>Send me a test notification</ThemedText>
       </Pressable>
-    </Screen>
+    </StackScreen>
   );
 }
 

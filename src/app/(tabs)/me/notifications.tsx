@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Switch } from 'react-native';
 
-import { Screen } from '@/components/screen';
+import { Crest } from '@/components/matches/crest';
+import { Row, Section } from '@/components/settings';
+import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { ACCENT } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { enableNotifications } from '@/features/notifications/enable';
 import type { PermissionState } from '@/features/notifications/permission';
@@ -17,29 +19,6 @@ const COPY: Record<AlertKind, { title: string; hint: string }> = {
   cards: { title: 'alerts.cards', hint: 'alerts.cardsHint' },
   lineups: { title: 'alerts.lineups', hint: 'alerts.lineupsHint' },
 };
-
-/** One setting: its name and what it does on the left, the switch on the right. */
-function Row({ title, hint, value, onChange }: { title: string; hint?: string; value: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <View style={styles.row}>
-      <View style={styles.rowText}>
-        <ThemedText>{title}</ThemedText>
-        {hint ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {hint}
-          </ThemedText>
-        ) : null}
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        accessibilityLabel={title}
-        trackColor={{ true: ACCENT }}
-        thumbColor="#ffffff"
-      />
-    </View>
-  );
-}
 
 /**
  * Choose what to be told about: each kind of alert, and each followed club.
@@ -75,53 +54,53 @@ export default function NotificationSettings() {
     refresh();
   };
 
+  /** The switch at the end of a row. */
+  const toggle = (label: string, value: boolean, onChange: (on: boolean) => void) => (
+    <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: ACCENT }} thumbColor="#ffffff" />
+  );
+
   return (
-    <Screen title={t('alerts.title')}>
+    <StackScreen title={t('alerts.title')}>
       {permission !== null && (
-        <View style={styles.status}>
-          <ThemedText type="smallBold" style={{ color: allowed ? '#16a34a' : '#dc2626' }}>
-            {allowed ? t('alerts.on') : t('alerts.off')}
-          </ThemedText>
-          {!allowed && (
-            <Pressable accessibilityRole="button" onPress={() => void turnOn()} style={styles.button}>
-              <ThemedText style={styles.buttonText}>
-                {permission === 'denied-final' ? t('alerts.openSettings') : t('alerts.turnOn')}
-              </ThemedText>
-            </Pressable>
-          )}
-        </View>
+        <Section>
+          <Row
+            icon={allowed ? 'bell' : 'bellOff'}
+            label={allowed ? t('alerts.on') : t('alerts.off')}
+            divider={false}
+            onPress={allowed ? undefined : () => void turnOn()}
+            value={allowed ? undefined : permission === 'denied-final' ? t('alerts.openSettings') : t('alerts.turnOn')}
+          />
+        </Section>
       )}
 
-      <ThemedText type="smallBold" themeColor="textSecondary">
-        {t('alerts.whatTitle')}
-      </ThemedText>
-      {ALERT_KINDS.map((kind) => (
-        <Row key={kind} title={t(COPY[kind].title)} hint={t(COPY[kind].hint)} value={kinds[kind]} onChange={(on) => setKind(kind, on)} />
-      ))}
-      {!anyOn && <ThemedText type="small" themeColor="textSecondary">{t('alerts.allOff')}</ThemedText>}
+      <Section title={t('alerts.whatTitle')} note={anyOn ? undefined : t('alerts.allOff')}>
+        {ALERT_KINDS.map((kind, i) => (
+          <Row
+            key={kind}
+            label={t(COPY[kind].title)}
+            note={t(COPY[kind].hint)}
+            divider={i > 0}
+            trailing={toggle(t(COPY[kind].title), kinds[kind], (on) => setKind(kind, on))}
+          />
+        ))}
+      </Section>
 
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionGap}>
-        {t('alerts.clubsTitle')}
-      </ThemedText>
+      <Section title={t('alerts.clubsTitle')} note={clubs.length === 0 ? t('alerts.noClubs') : t('alerts.clubsHint')}>
+        {clubs.map((club, i) => (
+          <Row
+            key={club.id}
+            leading={<Crest id={club.id} size={28} />}
+            label={club.name}
+            note={club.league.name}
+            divider={i > 0}
+            trailing={toggle(club.name, !mutedClubs.includes(club.id), (on) => setMuted(club.id, !on))}
+          />
+        ))}
+      </Section>
+
       <ThemedText type="small" themeColor="textSecondary">
-        {clubs.length === 0 ? t('alerts.noClubs') : t('alerts.clubsHint')}
-      </ThemedText>
-      {clubs.map((club) => (
-        <Row key={club.id} title={club.name} hint={club.league.name} value={!mutedClubs.includes(club.id)} onChange={(on) => setMuted(club.id, !on)} />
-      ))}
-
-      <ThemedText type="small" themeColor="textSecondary" style={styles.sectionGap}>
         {t('alerts.soundNote')}
       </ThemedText>
-    </Screen>
+    </StackScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  status: { gap: Spacing.two, padding: Spacing.three, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.12)' },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three },
-  rowText: { flex: 1 },
-  sectionGap: { marginTop: Spacing.three },
-  button: { minHeight: 44, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { color: '#fff', fontWeight: '600' },
-});
