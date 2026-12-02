@@ -3,9 +3,9 @@ import { availableTabs } from '../tabs';
 const base = { events: [], lineups: [] };
 
 describe('which tabs a match has', () => {
-  it('is only Info for a match we hold nothing on', () => {
-    expect(availableTabs(base, 'NS', false, false)).toEqual(['info']);
-    expect(availableTabs(undefined, undefined, false, false)).toEqual(['info']);
+  it('has Info, Predictions and H2H for any match before kick-off, and nothing more when we hold nothing on it', () => {
+    expect(availableTabs(base, 'NS', false, false)).toEqual(['info', 'predictions', 'h2h']);
+    expect(availableTabs(undefined, undefined, false, false)).toEqual(['info', 'h2h']);
   });
 
   it('adds predictions, injuries, table and head to head in a featured competition before kick-off', () => {
@@ -18,6 +18,6 @@ describe('which tabs a match has', () => {
   });
 
   it('needs both squads for line-ups', () => {
-    expect(availableTabs({ ...base, lineups: [{} as never] }, 'FT', false, false)).toEqual(['info']);
+    expect(availableTabs({ ...base, lineups: [{} as never] }, 'FT', false, false)).toEqual(['info', 'h2h']);
   });
 });

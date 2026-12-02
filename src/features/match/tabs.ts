@@ -7,10 +7,9 @@ export type MatchDetailTab = (typeof MATCH_DETAIL_TABS)[number];
 const NOT_STARTED = ['NS', 'TBD'];
 
 /**
- * Which tabs a match has, decided from what is already loaded (same rules as the
- * website): info always; summary, stats and line-ups only once their data is
- * there; predictions only before kick-off; and predictions, injuries, table and
- * head to head only in the competitions we feature.
+ * Which tabs a match has, decided from what is already loaded (same rules as the website): info and
+ * head to head always; predictions before kick-off; summary, stats and line-ups once their data is
+ * there; injuries and the table only in the competitions we feature.
  */
 export function availableTabs(
   data: Pick<MatchDetail, 'events' | 'lineups'> | undefined,
@@ -23,16 +22,17 @@ export function availableTabs(
       case 'info':
         return true;
       case 'predictions':
-        return featured && !!status && NOT_STARTED.includes(status);
+        return !!status && NOT_STARTED.includes(status);
       case 'summary':
         return (data?.events.length ?? 0) > 0;
       case 'stats':
         return hasStats;
       case 'lineups':
         return (data?.lineups.length ?? 0) >= 2;
+      case 'h2h':
+        return true;
       case 'injuries':
       case 'table':
-      case 'h2h':
         return featured;
     }
   });
