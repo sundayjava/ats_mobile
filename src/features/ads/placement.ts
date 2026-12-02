@@ -34,10 +34,10 @@ export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [2, 3], minAfter: 1 };
 
 /**
  * An article's body: counted in paragraphs (headings, lists, quotes and images are not), an ad after the
- * third, then after every fourth or third, and never after the last one. (The article's first ad is not
+ * second, then after every third or second, and never after the last one. (The article's first ad is not
  * here: it sits right under the author and date line, in the screen itself.)
  */
-export const ARTICLE_ADS: AdRule = { first: 3, gaps: [4, 3], minAfter: 1 };
+export const ARTICLE_ADS: AdRule = { first: 2, gaps: [3, 2], minAfter: 1 };
 
 /** The match summary is a long feed of cards: the first ad after five, then one every twelve, never right at the end. */
 export const SUMMARY_FEED_ADS: AdRule = { first: 5, gaps: [12], minAfter: 2 };

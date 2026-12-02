@@ -95,17 +95,17 @@ describe('article ads', () => {
   const layout = (rows: { type: string }[]) =>
     insertAds(rows, (r) => r.type === 'p', ARTICLE_ADS).map((r) => (r.type === 'ad' ? 'ad' : r.type));
 
-  it('puts an ad after the third paragraph, then every fourth or third', () => {
+  it('puts an ad after the second paragraph, then every third or second', () => {
     const out = layout(Array.from({ length: 12 }, () => ({ type: 'p' })));
-    expect(out).toEqual(['p', 'p', 'p', 'ad', 'p', 'p', 'p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p']);
+    expect(out).toEqual(['p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p']);
   });
   it('gives a short article one ad and never ends on one', () => {
-    expect(layout(Array.from({ length: 4 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'p', 'ad', 'p']);
-    expect(layout(Array.from({ length: 3 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'p']);
+    expect(layout(Array.from({ length: 3 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'ad', 'p']);
+    expect(layout(Array.from({ length: 2 }, () => ({ type: 'p' })))).toEqual(['p', 'p']);
   });
   it('counts only paragraphs, not headings', () => {
-    // p p p h p p: five paragraphs, so one ad, after the third.
-    expect(layout(body(6)).filter((x) => x === 'ad')).toHaveLength(1);
+    // p p p h: three paragraphs, so one ad, after the second.
+    expect(layout(body(4)).filter((x) => x === 'ad')).toHaveLength(1);
   });
 });
 
