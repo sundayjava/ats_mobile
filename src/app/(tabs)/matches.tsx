@@ -10,6 +10,7 @@ import { DayStrip } from '@/components/matches/day-strip';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { MatchRow } from '@/components/matches/match-row';
 import { MatchTabs } from '@/components/matches/match-tabs';
+import { Loading } from '@/components/loading';
 import { MatchSkeleton } from '@/components/matches/match-skeleton';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
@@ -163,7 +164,10 @@ export default function MatchesScreen() {
                 </Pressable>
               </Link>
             ) : isPending ? (
-              <MatchSkeleton />
+              <>
+                <Loading />
+                <MatchSkeleton />
+              </>
             ) : isError ? (
               <View style={styles.center}>
                 <ThemedText themeColor="textSecondary">{t('matches.error')}</ThemedText>

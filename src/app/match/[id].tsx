@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Crest } from '@/components/matches/crest';
 import { EventsTab } from '@/components/match/events-tab';
 import { H2HTab, Retry } from '@/components/match/h2h-tab';
+import { Loading } from '@/components/loading';
 import { InfoTab } from '@/components/match/info-tab';
 import { InjuriesTab } from '@/components/match/injuries-tab';
 import { MatchTabBar } from '@/components/match/match-tab-bar';
@@ -45,7 +46,7 @@ export default function MatchScreen() {
   const id = Number(idParam);
 
   const listed = useListedFixture(id);
-  const { data, isError, refetch } = useMatch(id);
+  const { data, isError, isPending: loading, refetch } = useMatch(id);
   const [tab, setTab] = useState<MatchDetailTab>('info');
   const [pulling, setPulling] = useState(false);
 
@@ -200,7 +201,7 @@ export default function MatchScreen() {
               referee={data?.fixture.fixture.referee ?? null}
             />
           )}
-          {activeTab === 'predictions' && (prediction.isPending ? null : prediction.isError ? <Retry onPress={() => void prediction.refetch()} /> : <PredictionsTab prediction={prediction.data ?? null} home={home?.name ?? ''} away={away?.name ?? ''} />)}
+          {activeTab === 'predictions' && (prediction.isPending ? <Loading /> : prediction.isError ? <Retry onPress={() => void prediction.refetch()} /> : <PredictionsTab prediction={prediction.data ?? null} home={home?.name ?? ''} away={away?.name ?? ''} />)}
           {activeTab === 'summary' &&
             (items.length > 0 ? (
               <EventsTab items={items} />
@@ -211,9 +212,11 @@ export default function MatchScreen() {
             ))}
           {activeTab === 'stats' && <StatsTab rows={stats} />}
           {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} />}
-          {activeTab === 'injuries' && (injuries.isPending ? null : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
+          {activeTab === 'injuries' && (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
           {activeTab === 'table' && league?.id ? <TableTab leagueId={league.id} teamIds={[homeId, awayId]} enabled /> : null}
-          {activeTab === 'h2h' && home && away && (h2h.isPending ? null : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} failed={h2h.isError} retry={() => void h2h.refetch()} />)}
+          {activeTab === 'h2h' && home && away && (h2h.isPending ? <Loading /> : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} failed={h2h.isError} retry={() => void h2h.refetch()} />)}
+
+          {loading && !isError && <Loading />}
 
           {isError && !data && (
             <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeagueChips } from '@/components/tables/league-chips';
 import { StandingTable } from '@/components/tables/standing-table';
+import { Loading } from '@/components/loading';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -97,6 +98,7 @@ export default function TablesScreen() {
           ListEmptyComponent={
             isPending ? (
               <View style={styles.skeleton}>
+                <Loading />
                 {Array.from({ length: 10 }, (_, i) => (
                   <View key={i} style={styles.skeletonRow} />
                 ))}

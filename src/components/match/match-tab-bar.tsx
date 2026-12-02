@@ -41,6 +41,8 @@ export function MatchTabBar<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: Spacing.two },
-  tab: { minHeight: 44, paddingHorizontal: Spacing.three, justifyContent: 'center', borderBottomWidth: 3 },
+  // The row is at least as wide as the screen, and each tab takes an equal share of it; when there are
+  // too many to fit, each keeps its own width and the row scrolls.
+  row: { flexGrow: 1, paddingHorizontal: Spacing.two },
+  tab: { flexGrow: 1, minHeight: 44, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3 },
 });

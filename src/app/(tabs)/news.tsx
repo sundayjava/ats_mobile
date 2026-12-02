@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/news/article-card';
 import { HeadlinesBlock } from '@/components/news/headlines-block';
 import { PairRow } from '@/components/news/pair-row';
+import { Loading } from '@/components/loading';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -66,6 +67,7 @@ export default function NewsScreen() {
           ListEmptyComponent={
             isPending ? (
               <View>
+                <Loading />
                 {Array.from({ length: 3 }, (_, i) => (
                   <View key={i} style={styles.skeleton}>
                     <View style={[styles.block, styles.skeletonCover]} />

@@ -136,6 +136,7 @@ export const en = {
     h2hSummary: 'Last {{count}} meetings',
     h2hWins: '{{name}} wins',
     h2hDraws: 'Draws',
+    allLeagues: 'All',
     noForm: 'No recent results for this team.',
     subs: 'Substitutions',
     bench: 'Substitutes',

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Loading } from '@/components/loading';
 import { StandingTable } from '@/components/tables/standing-table';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -13,7 +14,8 @@ export function TableTab({ leagueId, teamIds, enabled }: { leagueId: number; tea
   const groups = (data ?? []).filter((g) => g.rows.length > 0);
   if (!enabled) return null;
   if (groups.length === 0) {
-    return <ThemedText themeColor="textSecondary">{isPending ? '' : isError ? t('matches.error') : t('match.noTable')}</ThemedText>;
+    if (isPending) return <Loading />;
+    return <ThemedText themeColor="textSecondary">{isError ? t('matches.error') : t('match.noTable')}</ThemedText>;
   }
   const marked = new Set(teamIds);
   return (

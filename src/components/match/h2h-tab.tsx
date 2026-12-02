@@ -2,18 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import type { Meeting } from '@/features/match/types';
+import { Loading } from '@/components/loading';
 import { teamFixturesQuery } from '@/features/matches/teamFixtures';
 import { useTheme } from '@/hooks/use-theme';
 
 const shown = (n: number | null) => (n === null ? '-' : String(n));
 
-type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
+type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { id: number; name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
 
 const RESULT_COLOUR = { W: '#16a34a', D: '#9ca3af', L: '#dc2626' } as const;
 
@@ -68,19 +69,48 @@ function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 
   );
 }
 
+/** "All" and one chip for each competition the matches come from, so a long history can be narrowed to one of them. */
+function LeagueFilter({ matches, selected, onSelect }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const leagues = [...new Map(matches.map((m) => [m.league.id, m.league.name])).entries()];
+  // One competition, or none: nothing to choose between.
+  if (leagues.length < 2) return null;
+  const chips: [number | null, string][] = [[null, t('match.allLeagues')], ...leagues];
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filter}>
+      {chips.map(([id, name]) => (
+        <Pressable
+          key={id ?? 'all'}
+          accessibilityRole="button"
+          accessibilityState={{ selected: selected === id }}
+          onPress={() => onSelect(id)}
+          style={[styles.chip, { backgroundColor: selected === id ? ACCENT : theme.backgroundElement }]}>
+          <ThemedText type="small" numberOfLines={1} style={{ color: selected === id ? '#fff' : theme.text }}>
+            {name}
+          </ThemedText>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
 type View_ = 'h2h' | 'home' | 'away';
 
 /** One team's own recent results, whoever they played (the clubs we cover). */
 function TeamForm({ team, current }: { team: { id: number; name: string }; current: number }) {
   const { t } = useTranslation();
+  const [league, setLeague] = useState<number | null>(null);
   const { data, isPending, isError, refetch } = useQuery(teamFixturesQuery(team.id));
-  if (isPending) return null;
+  if (isPending) return <Loading />;
   if (isError) return <Retry onPress={() => void refetch()} />;
   const recent = [...(data?.recent ?? [])].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 10);
   if (recent.length === 0) return <ThemedText themeColor="textSecondary">{t('match.noForm')}</ThemedText>;
+  const shownRows = recent.filter((m) => league === null || m.league.id === league);
   return (
-    <View>
-      {recent.map((m) => (
+    <View style={styles.wrap}>
+      <LeagueFilter matches={recent} selected={league} onSelect={setLeague} />
+      {shownRows.map((m) => (
         <MeetingRow key={m.id} m={m} current={current} result={resultFor(m, team.id)} />
       ))}
     </View>
@@ -121,9 +151,14 @@ export function H2HTab({
   const { t } = useTranslation();
   const theme = useTheme();
   const [view, setView] = useState<View_>('h2h');
+  const [league, setLeague] = useState<number | null>(null);
+  // A competition chosen and then gone (new data without it) falls back to all.
+  const chosen = league !== null && meetings.some((m) => m.league.id === league) ? league : null;
+  const all = meetings;
+  const shownMeetings = all.filter((m) => chosen === null || m.league.id === chosen);
 
-  const wins = (id: number) => meetings.filter((m) => (m.home.id === id && m.home.winner) || (m.away.id === id && m.away.winner)).length;
-  const draws = meetings.filter((m) => m.goals.home !== null && m.goals.home === m.goals.away).length;
+  const wins = (id: number) => shownMeetings.filter((m) => (m.home.id === id && m.home.winner) || (m.away.id === id && m.away.winner)).length;
+  const draws = shownMeetings.filter((m) => m.goals.home !== null && m.goals.home === m.goals.away).length;
   const tally = [
     [t('match.h2hWins', { name: home.name }), wins(home.id)],
     [t('match.h2hDraws'), draws],
@@ -156,7 +191,8 @@ export function H2HTab({
           <ThemedText themeColor="textSecondary">{t('match.noH2h')}</ThemedText>
         ) : (
           <>
-            <ThemedText type="smallBold">{t('match.h2hSummary', { count: meetings.length })}</ThemedText>
+            <LeagueFilter matches={all} selected={chosen} onSelect={setLeague} />
+            <ThemedText type="smallBold">{t('match.h2hSummary', { count: shownMeetings.length })}</ThemedText>
             <View style={styles.tally}>
               {tally.map(([label, n], i) => (
                 <View key={i} style={[styles.box, { backgroundColor: theme.backgroundElement }]}>
@@ -168,7 +204,7 @@ export function H2HTab({
               ))}
             </View>
             <View>
-              {meetings.map((m) => (
+              {shownMeetings.map((m) => (
                 <MeetingRow key={m.id} m={m} current={current} />
               ))}
             </View>
@@ -192,6 +228,8 @@ const styles = StyleSheet.create({
   side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   name: { flex: 1, textAlign: 'right' },
   won: { fontWeight: '700' },
+  filter: { gap: Spacing.two },
+  chip: { minHeight: 34, borderRadius: 17, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },
   pills: { flexDirection: 'row', gap: Spacing.two },
   pill: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
   badge: { width: 22, height: 22, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
