@@ -63,3 +63,15 @@ export function insertAds<T>(rows: readonly T[], isContent: (row: T) => boolean,
   }
   return out;
 }
+
+/**
+ * A screen's list gets a second ad when it is long: more than this many rows, and the screen's own ad at
+ * the foot is joined by one inside the list, after the fifth row. A short list keeps only the one at the foot.
+ */
+export const LONG_LIST_ROWS = 7;
+export const LONG_LIST_ADS: AdRule = { first: 5, gaps: [8], minAfter: 2 };
+
+/** `rows` with one ad inside them when there are more than `LONG_LIST_ROWS` content rows; unchanged otherwise. */
+export function withLongListAd<T>(rows: readonly T[], isContent: (row: T) => boolean): (T | AdRow)[] {
+  return rows.filter(isContent).length > LONG_LIST_ROWS ? insertAds(rows, isContent, LONG_LIST_ADS) : [...rows];
+}

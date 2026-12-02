@@ -10,6 +10,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import type { Meeting } from '@/features/match/types';
 import { Loading } from '@/components/loading';
+import { ListAd } from '@/features/ads/ListAd';
+import { withLongListAd } from '@/features/ads/placement';
 import { teamFixturesQuery } from '@/features/matches/teamFixtures';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -147,9 +149,9 @@ function TeamForm({ team, current }: { team: { id: number; name: string }; curre
   return (
     <View style={styles.wrap}>
       <LeagueFilter matches={recent} selected={league} onSelect={setLeague} />
-      {shownRows.map((m) => (
-        <MeetingRow key={m.id} m={m} current={current} result={resultFor(m, team.id)} />
-      ))}
+      {withLongListAd(shownRows, () => true).map((row) =>
+        'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} current={current} result={resultFor(row, team.id)} />,
+      )}
     </View>
   );
 }
@@ -241,9 +243,9 @@ export function H2HTab({
               ))}
             </View>
             <View>
-              {shownMeetings.map((m) => (
-                <MeetingRow key={m.id} m={m} current={current} />
-              ))}
+              {withLongListAd(shownMeetings, () => true).map((row) =>
+                'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} current={current} />,
+              )}
             </View>
           </>
         ))}

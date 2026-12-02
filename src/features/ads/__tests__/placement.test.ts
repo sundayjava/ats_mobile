@@ -1,4 +1,4 @@
-import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS } from '../placement';
+import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, withLongListAd } from '../placement';
 
 type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
@@ -74,6 +74,12 @@ describe('where ads go in a list', () => {
     expect(gapsOf(out).slice(0, 4)).toEqual([6, 8, 8, 8]);
     expect(insertAds(items(7), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(out[out.length - 1]!.type).toBe('item');
+  });
+
+  it('adds an ad inside a list only when it has more than seven rows', () => {
+    expect(withLongListAd(items(7), isContent).some((r) => r.type === 'ad')).toBe(false);
+    expect(gapsOf(withLongListAd(items(8), isContent))).toEqual([5]);
+    expect(gapsOf(withLongListAd(items(30), isContent)).slice(0, 3)).toEqual([5, 8, 8]);
   });
 
   it('puts news ads between blocks, after the second and then every two or three', () => {

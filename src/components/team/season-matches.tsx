@@ -7,11 +7,15 @@ import { LeagueFilter, MeetingRow, resultFor, Retry } from '@/components/match/h
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
+import { withLongListAd } from '@/features/ads/placement';
 import type { Meeting } from '@/features/match/types';
 import { useTeamSeason } from '@/features/team/useTeam';
 import { useTheme } from '@/hooks/use-theme';
 
 const PAGE = 20;
+
+type Flat = { type: 'head'; key: string; league: Meeting['league'] } | { type: 'match'; key: string; match: Meeting };
 
 /** Matches grouped under their competition, in the order given. */
 function groupByCompetition(matches: readonly Meeting[]) {
@@ -46,22 +50,30 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
   const limited = !all && filtered.length > PAGE;
   const shown = limited ? filtered.slice(0, PAGE) : filtered;
 
+  // Competition headings and matches in one flat list, so a long one can take an ad inside it.
+  const flat: Flat[] = groupByCompetition(shown).flatMap((g): Flat[] => [
+    { type: 'head', key: `h-${g.league.id}`, league: g.league },
+    ...g.matches.map((match): Flat => ({ type: 'match', key: `m-${match.id}`, match })),
+  ]);
+  const rows = withLongListAd(flat, (r) => r.type === 'match');
+
   return (
     <View style={styles.wrap}>
       <LeagueFilter minLeagues={1} matches={matches} selected={chosen} onSelect={(id) => { setLeague(id); setAll(false); }} />
-      {groupByCompetition(shown).map((group) => (
-        <View key={group.league.id}>
-          <View style={styles.head}>
-            <LeagueLogo id={group.league.id} size={18} />
+      {rows.map((row) =>
+        row.type === 'ad' ? (
+          <ListAd key={row.key} />
+        ) : row.type === 'head' ? (
+          <View key={row.key} style={styles.head}>
+            <LeagueLogo id={row.league.id} size={18} />
             <ThemedText type="smallBold" themeColor="textSecondary" numberOfLines={1} style={{ flex: 1 }}>
-              {group.league.name}
+              {row.league.name}
             </ThemedText>
           </View>
-          {group.matches.map((m) => (
-            <MeetingRow key={m.id} m={m} current={0} result={kind === 'results' ? resultFor(m, teamId) : undefined} />
-          ))}
-        </View>
-      ))}
+        ) : (
+          <MeetingRow key={row.key} m={row.match} current={0} result={kind === 'results' ? resultFor(row.match, teamId) : undefined} />
+        ),
+      )}
       {limited && (
         <Pressable accessibilityRole="button" onPress={() => setAll(true)} style={[styles.more, { borderColor: theme.backgroundSelected }]}>
           <ThemedText type="smallBold">{t('team.showMore', { count: filtered.length - PAGE })}</ThemedText>
