@@ -12,7 +12,7 @@ export interface AdRule {
   first: number;
   /**
    * Content rows between one ad and the next, as a pattern that repeats for as
-   * long as the list goes on: [8, 7, 9] means gaps of 8, 7, 9, 8, 7, 9... A
+   * long as the list goes on: [7, 6, 8] means gaps of 7, 6, 8, 7, 6, 8... A
    * pattern rather than one number, so the ads don't fall into a rhythm that
    * people learn to scroll past.
    */
@@ -21,8 +21,8 @@ export interface AdRule {
   minAfter: number;
 }
 
-/** Matches are short rows: the first ad after 7, then gaps of 8, 7, 9 repeating to the end of the list. */
-export const MATCH_LIST_ADS: AdRule = { first: 7, gaps: [8, 7, 9], minAfter: 1 };
+/** Matches are short rows: the first ad after 6, then gaps of 7, 6, 8 repeating to the end of the list. */
+export const MATCH_LIST_ADS: AdRule = { first: 6, gaps: [7, 6, 8], minAfter: 1 };
 /**
  * The news feed is made of BLOCKS (a lead story, a row of two, a headlines list), so
  * ads sit between blocks, never inside one: after the second block, then every two or

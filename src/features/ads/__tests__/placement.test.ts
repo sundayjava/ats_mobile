@@ -26,21 +26,21 @@ describe('where ads go in a list', () => {
     expect(shape(insertAds(items(12), isContent, rule))).toBe('xxxAxxxxAxxxxAx');
   });
 
-  it('the matches list: first after 7, then 8, 7, 9, and the pattern repeats to the end', () => {
-    expect(MATCH_LIST_ADS.first).toBe(7);
-    expect(MATCH_LIST_ADS.gaps).toEqual([8, 7, 9]);
+  it('the matches list: first after 6, then 7, 6, 8, and the pattern repeats to the end', () => {
+    expect(MATCH_LIST_ADS.first).toBe(6);
+    expect(MATCH_LIST_ADS.gaps).toEqual([7, 6, 8]);
     const out = insertAds(items(100), isContent, MATCH_LIST_ADS);
-    expect(gapsOf(out).slice(0, 8)).toEqual([7, 8, 7, 9, 8, 7, 9, 8]);
+    expect(gapsOf(out).slice(0, 8)).toEqual([6, 7, 6, 8, 7, 6, 8, 7]);
   });
 
   it('never stops: there is no ceiling however long the list is', () => {
     const out = insertAds(items(1000), isContent, MATCH_LIST_ADS);
-    // 7 + 8 + 7 + 9 = 31 rows per three-ad cycle after the first: well over a hundred ads.
-    expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(100);
+    // 7 + 6 + 8 = 21 rows per three-ad cycle after the first: over forty ads in a thousand rows.
+    expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(40);
   });
 
   it('is never first and never last', () => {
-    for (const n of [8, 9, 20, 31, 32, 33, 64]) {
+    for (const n of [7, 8, 20, 27, 28, 29, 64]) {
       const out = insertAds(items(n), isContent, MATCH_LIST_ADS);
       expect(out[0]!.type).toBe('item');
       expect(out[out.length - 1]!.type).toBe('item');
@@ -48,7 +48,7 @@ describe('where ads go in a list', () => {
   });
 
   it('leaves a list shorter than the first gap without any ad', () => {
-    expect(insertAds(items(7), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
+    expect(insertAds(items(6), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(insertAds([], isContent, MATCH_LIST_ADS)).toEqual([]);
   });
 
