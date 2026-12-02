@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Loading } from '@/components/loading';
 import { Retry } from '@/components/match/h2h-tab';
@@ -39,7 +40,7 @@ export function SquadTab({ teamId }: { teamId: number }) {
           <ThemedText type="smallBold" themeColor="textSecondary" style={styles.heading}>
             {t('team.coach')}
           </ThemedText>
-          <View style={styles.row}>
+          <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/coach/[id]', params: { id: String(data.coach!.id) } })} style={styles.row}>
             <PlayerPhoto id={null} name={data.coach.name} size={40} radius={20} />
             <View style={{ flex: 1 }}>
               <ThemedText>{data.coach.name}</ThemedText>
@@ -49,7 +50,7 @@ export function SquadTab({ teamId }: { teamId: number }) {
                 </ThemedText>
               ) : null}
             </View>
-          </View>
+          </Pressable>
         </View>
       ) : null}
 
@@ -61,7 +62,7 @@ export function SquadTab({ teamId }: { teamId: number }) {
             {t(`team.pos_${row.position}`, { defaultValue: row.position })}
           </ThemedText>
         ) : (
-          <View key={row.key} style={styles.row}>
+          <Pressable key={row.key} accessibilityRole="link" onPress={() => router.push({ pathname: '/player/[id]', params: { id: String(row.player.id) } })} style={styles.row}>
             <ThemedText themeColor="textSecondary" style={styles.number}>
               {row.player.number ?? ''}
             </ThemedText>
@@ -74,7 +75,7 @@ export function SquadTab({ teamId }: { teamId: number }) {
                 {row.player.age}
               </ThemedText>
             ) : null}
-          </View>
+          </Pressable>
         ),
       )}
     </View>
