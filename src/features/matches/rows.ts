@@ -61,20 +61,19 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
 const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
 
 /**
- * A day's matches as the "Live" tab shows them: every match in play first, in one run with no heading
- * (the red minute says it), then the featured competitions' other matches, then everything else; the
- * rest grouped by competition under its name. Clubs followed are marked wherever they sit.
+ * A day's matches as the "Live" tab shows them, grouped by competition under its name: the
+ * competitions with a match in play first (and in play first inside each), then the featured
+ * competitions, then every other one. There is no "live" heading: the red minute says it.
+ * Clubs followed are marked wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
 
-  for (const fixture of fixtures.filter(isLive).sort(byKickoff)) {
-    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
-  }
-
-  // groupByLeague already orders by how much people look for a competition; featured ones are lifted ahead.
-  const groups = groupByLeague(fixtures.filter((f) => !isLive(f)));
-  const ordered = [...groups.filter((g) => FEATURED.has(g.league.id)), ...groups.filter((g) => !FEATURED.has(g.league.id))];
+  // groupByLeague puts competitions with a match in play first, then by how much people look for them.
+  const groups = groupByLeague(fixtures);
+  const inPlay = groups.filter((g) => g.fixtures.some(isLive));
+  const quiet = groups.filter((g) => !g.fixtures.some(isLive));
+  const ordered = [...inPlay, ...quiet.filter((g) => FEATURED.has(g.league.id)), ...quiet.filter((g) => !FEATURED.has(g.league.id))];
 
   for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
