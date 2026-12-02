@@ -37,6 +37,13 @@ describe('Live: the day, live first', () => {
     expect(marked).toEqual([1]);
   });
 
+  it('puts a featured competition with a match in play at the very top', () => {
+    const liga = fx(1, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live });
+    const brazil = fx(2, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
+    const rows = buildLiveRows([fx(3), brazil, liga], NONE, labels, false);
+    expect(titles(rows)).toEqual(['La Liga', 'Serie A', 'Premier League']);
+  });
+
   it('puts a competition with a match in play ahead of featured ones that are quiet', () => {
     const liga = fx(1, { league: { id: 140, name: 'La Liga', country: 'Spain' } });
     const brazil = fx(2, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });

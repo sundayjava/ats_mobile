@@ -62,8 +62,8 @@ const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
 
 /**
  * A day's matches as the "Live" tab shows them, grouped by competition under its name: the
- * competitions with a match in play first (and in play first inside each), then the featured
- * competitions, then every other one. There is no "live" heading: the red minute says it.
+ * featured competitions with a match in play first, then other competitions with one, then the
+ * quiet featured competitions, then every other one (and in play first inside each). There is no "live" heading: the red minute says it.
  * Clubs followed are marked wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
@@ -71,9 +71,9 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
 
   // groupByLeague puts competitions with a match in play first, then by how much people look for them.
   const groups = groupByLeague(fixtures);
-  const inPlay = groups.filter((g) => g.fixtures.some(isLive));
-  const quiet = groups.filter((g) => !g.fixtures.some(isLive));
-  const ordered = [...inPlay, ...quiet.filter((g) => FEATURED.has(g.league.id)), ...quiet.filter((g) => !FEATURED.has(g.league.id))];
+  const tier = (g: (typeof groups)[number]) => (g.fixtures.some(isLive) ? 0 : 2) + (FEATURED.has(g.league.id) ? 0 : 1);
+  // Featured with a match in play, other with one in play, featured quiet, other quiet (the sort is stable, so each keeps its order).
+  const ordered = [...groups].sort((a, b) => tier(a) - tier(b));
 
   for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
