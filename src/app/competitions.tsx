@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { LeagueLogo } from '@/components/matches/league-logo';
 import { Row, Section } from '@/components/settings';
 import { StackScreen } from '@/components/stack-screen';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
@@ -25,7 +26,7 @@ export default function Competitions() {
       {groups.map((group) => (
         <Section key={group.title} title={group.title}>
           {group.leagues.map((league, i) => (
-            <Row key={league.id} icon="trophy" label={league.name} note={league.country} divider={i > 0} onPress={() => open(league.id)} />
+            <Row key={league.id} leading={<LeagueLogo id={league.id} size={30} />} label={league.name} note={league.country} divider={i > 0} onPress={() => open(league.id)} />
           ))}
         </Section>
       ))}

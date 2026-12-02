@@ -5,7 +5,7 @@ import type { TeamFixtures } from './teamFixtures';
 import { type Fixture, isLive } from './types';
 
 export type MatchListRow =
-  | { type: 'header'; key: string; title: string; subtitle?: string }
+  | { type: 'header'; key: string; title: string; subtitle?: string; /** A competition's heading shows its logo. */ leagueId?: number }
   | { type: 'match'; key: string; fixture: Fixture; highlight: boolean; divider: boolean }
   | AdRow;
 
@@ -65,7 +65,7 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
   const groups = groupByLeague(fixtures);
 
   for (const { league, fixtures: list } of groups) {
-    rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country });
+    rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
     for (const fixture of list) {
       rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
     }

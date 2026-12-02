@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { LeagueLogo } from '@/components/matches/league-logo';
 import { Row, Section } from '@/components/settings';
 import { StackScreen } from '@/components/stack-screen';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
@@ -38,7 +39,7 @@ export default function Countries() {
                 divider={i > 0}
                 onPress={() => setOpen(isOpen ? null : country)}
               />
-              {isOpen && leagues.map((league) => <Row key={league.id} icon="trophy" label={league.name} onPress={() => show(league.id)} />)}
+              {isOpen && leagues.map((league) => <Row key={league.id} leading={<LeagueLogo id={league.id} size={30} />} label={league.name} onPress={() => show(league.id)} />)}
             </Fragment>
           );
         })}

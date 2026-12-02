@@ -7,6 +7,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DayStrip } from '@/components/matches/day-strip';
+import { LeagueLogo } from '@/components/matches/league-logo';
 import { MatchRow } from '@/components/matches/match-row';
 import { MatchTabs } from '@/components/matches/match-tabs';
 import { MatchSkeleton } from '@/components/matches/match-skeleton';
@@ -102,6 +103,7 @@ export default function MatchesScreen() {
       case 'header':
         return (
           <View style={styles.sectionHead}>
+            {item.leagueId ? <LeagueLogo id={item.leagueId} size={22} /> : null}
             <ThemedText type="smallBold" accessibilityRole="header">
               {item.title}
             </ThemedText>
@@ -185,5 +187,5 @@ const styles = StyleSheet.create({
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
-  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two, paddingTop: Spacing.three },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.three },
 });

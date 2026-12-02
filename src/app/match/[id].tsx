@@ -20,6 +20,7 @@ import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { openPhoneSettings } from '@/features/notifications/setup';
 import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
+import { LeagueLogo } from '@/components/matches/league-logo';
 
 type Tab = 'summary' | 'stats' | 'lineups';
 
@@ -94,9 +95,12 @@ export default function MatchScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
             <Icon name="left" size={26} color={theme.text} />
           </Pressable>
-          <ThemedText type="smallBold" numberOfLines={1} style={styles.barTitle}>
-            {league?.name ?? ''}
-          </ThemedText>
+          <View style={styles.barTitle}>
+            {league?.id ? <LeagueLogo id={league.id} size={22} /> : null}
+            <ThemedText type="smallBold" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {league?.name ?? ''}
+            </ThemedText>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: following }}
@@ -212,7 +216,7 @@ const styles = StyleSheet.create({
   bar: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.two },
   barButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   barIcon: { fontSize: 26, lineHeight: 30 },
-  barTitle: { flex: 1, textAlign: 'center' },
+  barTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   team: { flex: 1, alignItems: 'center', gap: Spacing.two },
