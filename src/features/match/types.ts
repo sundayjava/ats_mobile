@@ -44,6 +44,8 @@ export interface MatchDetail {
   lineups: Lineup[];
   /** A competition we feature: the one kind that has predictions, injuries, a table and head to head. */
   featured?: boolean;
+  /** Player ratings by id, to one decimal; only for matches that have been played. */
+  ratings?: Record<number, string>;
 }
 
 export interface Meeting {

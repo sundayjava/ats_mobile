@@ -138,6 +138,7 @@ export const en = {
     h2hDraws: 'Draws',
     noForm: 'No recent results for this team.',
     subs: 'Substitutions',
+    bench: 'Substitutes',
     coaches: 'Coaches',
   },
   alerts: {

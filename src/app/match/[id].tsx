@@ -17,7 +17,7 @@ import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
-import { lineups, scorerLines, statRows, timeline } from '@/features/match/detail';
+import { scorerLines, statRows, timeline } from '@/features/match/detail';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
 import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
@@ -72,7 +72,6 @@ export default function MatchScreen() {
   const lines = useMemo(() => (home ? scorerLines(home.id, events) : []), [home, events]);
   const items = useMemo(() => (home ? timeline(home.id, events) : []), [home, events]);
   const stats = useMemo(() => (home && data ? statRows(data.statistics, home.id) : []), [home, data]);
-  const squads = useMemo(() => (home && data ? lineups(data.lineups, home.id) : []), [home, data]);
 
   const shown = useMemo(() => availableTabs(data, status?.short, stats.length > 0, featured), [data, status, stats, featured]);
   const tabs = useMemo(() => shown.map((key) => ({ key, label: t(`match.${key}`) })), [shown, t]);
@@ -211,7 +210,7 @@ export default function MatchScreen() {
               </ThemedText>
             ))}
           {activeTab === 'stats' && <StatsTab rows={stats} />}
-          {activeTab === 'lineups' && <LineupsTab views={squads} subs={items.filter((x) => x.kind === 'sub')} />}
+          {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} />}
           {activeTab === 'injuries' && (injuries.isPending ? null : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
           {activeTab === 'table' && league?.id ? <TableTab leagueId={league.id} teamIds={[homeId, awayId]} enabled /> : null}
           {activeTab === 'h2h' && home && away && (h2h.isPending ? null : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} failed={h2h.isError} retry={() => void h2h.refetch()} />)}
