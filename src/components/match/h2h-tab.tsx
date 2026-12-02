@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
@@ -69,29 +70,63 @@ function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 
   );
 }
 
-/** "All" and one chip for each competition the matches come from, so a long history can be narrowed to one of them. */
+/** A dropdown of "All" and each competition the matches come from, so a long history can be narrowed to one of them. */
 function LeagueFilter({ matches, selected, onSelect }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const [open, setOpen] = useState(false);
   const leagues = [...new Map(matches.map((m) => [m.league.id, m.league.name])).entries()];
   // One competition, or none: nothing to choose between.
   if (leagues.length < 2) return null;
-  const chips: [number | null, string][] = [[null, t('match.allLeagues')], ...leagues];
+  const options: [number | null, string][] = [[null, t('match.allLeagues')], ...leagues];
+  const current = options.find(([id]) => id === selected)?.[1] ?? t('match.allLeagues');
+  const choose = (id: number | null) => {
+    setOpen(false);
+    onSelect(id);
+  };
+
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filter}>
-      {chips.map(([id, name]) => (
-        <Pressable
-          key={id ?? 'all'}
-          accessibilityRole="button"
-          accessibilityState={{ selected: selected === id }}
-          onPress={() => onSelect(id)}
-          style={[styles.chip, { backgroundColor: selected === id ? ACCENT : theme.backgroundElement }]}>
-          <ThemedText type="small" numberOfLines={1} style={{ color: selected === id ? '#fff' : theme.text }}>
-            {name}
-          </ThemedText>
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('match.league')}: ${current}`}
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(true)}
+        style={[styles.select, { backgroundColor: theme.backgroundElement }]}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('match.league')}
+        </ThemedText>
+        <ThemedText type="smallBold" numberOfLines={1} style={styles.selectValue}>
+          {current}
+        </ThemedText>
+        <Icon name="down" size={18} color={theme.textSecondary} />
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} style={styles.backdrop} onPress={() => setOpen(false)}>
+          <View style={[styles.menu, { backgroundColor: theme.background }]}>
+            <ScrollView>
+              {options.map(([id, name]) => {
+                const active = id === selected;
+                return (
+                  <Pressable
+                    key={id ?? 'all'}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => choose(id)}
+                    style={[styles.option, active && { backgroundColor: theme.backgroundElement }]}>
+                    <ThemedText numberOfLines={1} style={{ flex: 1, fontWeight: active ? '700' : '400' }}>
+                      {name}
+                    </ThemedText>
+                    {active ? <Icon name="check" size={20} color={ACCENT} strokeWidth={3} /> : null}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
         </Pressable>
-      ))}
-    </ScrollView>
+      </Modal>
+    </>
   );
 }
 
@@ -228,8 +263,11 @@ const styles = StyleSheet.create({
   side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   name: { flex: 1, textAlign: 'right' },
   won: { fontWeight: '700' },
-  filter: { gap: Spacing.two },
-  chip: { minHeight: 34, borderRadius: 17, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },
+  select: { minHeight: 44, borderRadius: 12, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  selectValue: { flex: 1, textAlign: 'right' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.four },
+  menu: { maxHeight: '70%', borderRadius: 16, overflow: 'hidden' },
+  option: { minHeight: 52, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   pills: { flexDirection: 'row', gap: Spacing.two },
   pill: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
   badge: { width: 22, height: 22, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
