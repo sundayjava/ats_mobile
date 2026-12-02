@@ -121,18 +121,26 @@ export default function MatchesScreen() {
     }
   }, []);
 
-  const header = (
-    <View style={styles.header}>
+  // The title and the tabs are pinned: they stay put while the list scrolls under them.
+  const pinned = (
+    <View style={styles.pinned}>
       <ScreenTitle>{t('tabs.matches')}</ScreenTitle>
       <MatchTabs selected={tab} onSelect={chooseTab} labels={{ live: t('matches.tabLive'), club: t('matches.yourClub'), following: t('matches.following') }} />
-      {usesDayStrip(tab) && <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />}
-      {note ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {note}
-        </ThemedText>
-      ) : null}
     </View>
   );
+
+  // What scrolls with the list: the days (Live only) and a note on what is being shown.
+  const header =
+    usesDayStrip(tab) || note ? (
+      <View style={styles.header}>
+        {usesDayStrip(tab) && <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />}
+        {note ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {note}
+          </ThemedText>
+        ) : null}
+      </View>
+    ) : null;
 
   // No club, no list for the tabs that are about clubs: say how to get one.
   const needsClub = (tab === 'club' && !primary) || (tab === 'following' && clubs.length === 0);
@@ -140,6 +148,7 @@ export default function MatchesScreen() {
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
+        {pinned}
         <FlatList
           data={rows}
           keyExtractor={(row) => row.key}
@@ -183,7 +192,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  header: { gap: Spacing.three, paddingTop: Spacing.three, paddingBottom: Spacing.two },
+  pinned: { gap: Spacing.three, paddingHorizontal: Spacing.three, paddingTop: Spacing.three, paddingBottom: Spacing.two },
+  header: { gap: Spacing.three, paddingBottom: Spacing.two },
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
