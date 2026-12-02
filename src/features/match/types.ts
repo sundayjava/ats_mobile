@@ -58,7 +58,7 @@ export interface Meeting {
   id: number;
   date: string;
   status: string;
-  league: { id: number; name: string };
+  league: { id: number; name: string; round?: string };
   home: { id: number; name: string; winner: boolean | null };
   away: { id: number; name: string; winner: boolean | null };
   goals: { home: number | null; away: number | null };
