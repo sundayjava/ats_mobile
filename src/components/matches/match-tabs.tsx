@@ -37,5 +37,5 @@ export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two },
-  tab: { flex: 1, minHeight: 40, flexDirection: 'row', gap: 6, borderRadius: 20, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  tab: { flex: 1, minHeight: 34, flexDirection: 'row', gap: 6, borderRadius: 20, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
 });

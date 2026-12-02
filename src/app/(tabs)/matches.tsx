@@ -192,7 +192,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  pinned: { gap: Spacing.three, paddingHorizontal: Spacing.three, paddingTop: Spacing.three, paddingBottom: Spacing.two },
+  // The same space between the title and the tabs as between the tabs and the days.
+  pinned: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
   header: { gap: Spacing.three, paddingBottom: Spacing.two },
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },

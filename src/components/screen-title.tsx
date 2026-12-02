@@ -27,5 +27,5 @@ export function ScreenTitle({ children, trailing }: { children: ReactNode; trail
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   title: { flex: 1 },
-  menu: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  menu: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

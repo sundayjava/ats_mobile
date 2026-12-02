@@ -19,7 +19,7 @@ export function StackScreen({ title, children }: { title: string; children: Reac
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} hitSlop={8} style={styles.back}>
             <Icon name="left" size={26} color={theme.text} />
           </Pressable>
-          <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={1} style={{ flex: 1 }}>
+          <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 26, lineHeight: 32 }}>
             {title}
           </ThemedText>
         </View>
