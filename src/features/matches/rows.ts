@@ -61,19 +61,21 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
 const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
 
 /**
- * A day's matches as the "Live" tab shows them, grouped by competition under its name: the
- * featured competitions with a match in play first, then other competitions with one, then the
- * quiet featured competitions, then every other one (and in play first inside each). There is no "live" heading: the red minute says it.
- * Clubs followed are marked wherever they sit.
+ * A day's matches as the "Live" tab shows them: every match in play first, in one run with no league
+ * heading (the red minute says it), then the rest grouped by competition under its name: the featured
+ * competitions first, then every other one by how much people look for it. Clubs followed are marked
+ * wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
 
-  // groupByLeague puts competitions with a match in play first, then by how much people look for them.
-  const groups = groupByLeague(fixtures);
-  const tier = (g: (typeof groups)[number]) => (g.fixtures.some(isLive) ? 0 : 2) + (FEATURED.has(g.league.id) ? 0 : 1);
-  // Featured with a match in play, other with one in play, featured quiet, other quiet (the sort is stable, so each keeps its order).
-  const ordered = [...groups].sort((a, b) => tier(a) - tier(b));
+  for (const fixture of fixtures.filter(isLive).sort(byKickoff)) {
+    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
+  }
+
+  // groupByLeague orders by how much people look for a competition; the featured ones are lifted ahead.
+  const groups = groupByLeague(fixtures.filter((f) => !isLive(f)));
+  const ordered = [...groups.filter((g) => FEATURED.has(g.league.id)), ...groups.filter((g) => !FEATURED.has(g.league.id))];
 
   for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });

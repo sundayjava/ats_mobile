@@ -26,36 +26,29 @@ describe('Live: the day, live first', () => {
     expect(rows.map((r) => r.type)).toEqual(['header', 'match', 'header', 'match']);
   });
 
-  it('groups by competition with no "live" heading: competitions with a match in play first, in play first inside each', () => {
+  it('lists every match in play first, in one run with no league heading, wherever it is from', () => {
     const mine = fx(1, { home: { id: 42, name: 'Arsenal' } });
     const inPlay = fx(2, { status: live });
     const brazil = fx(4, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
     const rows = buildLiveRows([fx(3), mine, inPlay, brazil], new Set([42]), labels, false);
-    expect(titles(rows)).toEqual(['Premier League', 'Serie A']);
-    expect(ids(rows)).toEqual([2, 1, 3, 4]);
+    expect(rows.slice(0, 2).map((r) => r.type)).toEqual(['match', 'match']);
+    expect(ids(rows)).toEqual([2, 4, 1, 3]);
+    expect(titles(rows)).toEqual(['Premier League']);
     const marked = rows.filter((r) => r.type === 'match' && r.highlight).map((r) => (r as { fixture: Fixture }).fixture.id);
     expect(marked).toEqual([1]);
   });
 
-  it('puts a featured competition with a match in play at the very top', () => {
-    const liga = fx(1, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live });
-    const brazil = fx(2, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
-    const rows = buildLiveRows([fx(3), brazil, liga], NONE, labels, false);
-    expect(titles(rows)).toEqual(['La Liga', 'Serie A', 'Premier League']);
-  });
-
-  it('puts a competition with a match in play ahead of featured ones that are quiet', () => {
-    const liga = fx(1, { league: { id: 140, name: 'La Liga', country: 'Spain' } });
-    const brazil = fx(2, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
-    const rows = buildLiveRows([fx(3), liga, brazil], NONE, labels, false);
-    expect(titles(rows)).toEqual(['Serie A', 'Premier League', 'La Liga']);
-  });
-
-  it('then the featured competitions that are quiet, then every other one', () => {
+  it('then the featured competitions, then every other one by ranking', () => {
     const other = fx(1, { league: { id: 71, name: 'Serie A', country: 'Brazil' } });
     const liga = fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } });
     const rows = buildLiveRows([other, liga, fx(3)], NONE, labels, false);
     expect(titles(rows)).toEqual(['Premier League', 'La Liga', 'Serie A']);
+  });
+
+  it('does not list a live match again under its competition', () => {
+    const rows = buildLiveRows([fx(1), fx(2, { status: live })], NONE, labels, false);
+    expect(ids(rows)).toEqual([2, 1]);
+    expect(titles(rows)).toEqual(['Premier League']);
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {

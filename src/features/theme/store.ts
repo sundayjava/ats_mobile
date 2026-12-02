@@ -35,8 +35,10 @@ export const useThemeChoice = create<ThemeState>((set) => ({
   choice: 'system',
   setChoice: (choice) => {
     const clean = parseThemeChoice(choice);
+    // The screen changes from this state at once. The phone is told a moment later, once the change has been
+    // drawn, so its own (slower) switch of dialogs and system bars never holds the screen up.
     set({ choice: clean });
-    applyTheme(clean);
+    setTimeout(() => applyTheme(clean), 250);
     AsyncStorage.setItem(STORAGE_KEY, clean).catch(() => {
       // Not remembering is fine: it applies for this session.
     });
