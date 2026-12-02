@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { LeagueLogo } from '@/components/matches/league-logo';
-import { Row, Section } from '@/components/settings';
+import { AdSections } from '@/components/ad-sections';
+import { Row } from '@/components/settings';
+import { ListAd } from '@/features/ads/ListAd';
 import { StackScreen } from '@/components/stack-screen';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 
@@ -19,12 +21,15 @@ export default function Competitions() {
   return (
     <StackScreen title={t('explore.competitions')}>
       {groups.map((group) => (
-        <Section key={group.title} title={group.title}>
-          {group.leagues.map((league, i) => (
-            <Row key={league.id} leading={<LeagueLogo id={league.id} size={30} />} label={league.name} note={league.country} divider={i > 0} onPress={() => open(league.id)} />
-          ))}
-        </Section>
+        <AdSections
+          key={group.title}
+          title={group.title}
+          items={group.leagues}
+          keyOf={(l) => String(l.id)}
+          render={(league, first) => <Row leading={<LeagueLogo id={league.id} size={30} />} label={league.name} note={league.country} divider={!first} onPress={() => open(league.id)} />}
+        />
       ))}
+      <ListAd />
     </StackScreen>
   );
 }
