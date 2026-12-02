@@ -10,7 +10,8 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** A screen opened on top of the tabs: a back button and a title in a bar, then the content. */
-export function StackScreen({ title, children }: { title: string; children: ReactNode }) {
+/** `scrollable={false}` leaves scrolling to the content (a virtualized list that must not sit inside a ScrollView). */
+export function StackScreen({ title, children, scrollable = true }: { title: string; children: ReactNode; scrollable?: boolean }) {
   const theme = useTheme();
   return (
     <ThemedView style={styles.root}>
@@ -23,9 +24,13 @@ export function StackScreen({ title, children }: { title: string; children: Reac
             {title}
           </ThemedText>
         </View>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
+        {scrollable ? (
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={{ flex: 1 }}>{children}</View>
+        )}
       </SafeAreaView>
     </ThemedView>
   );

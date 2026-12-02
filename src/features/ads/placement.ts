@@ -1,3 +1,5 @@
+import { LOW_END } from '@/lib/low-end';
+
 /**
  * Where ads go in a scrolling list.
  *
@@ -39,6 +41,12 @@ export const ARTICLE_ADS: AdRule = { first: 2, gaps: [3, 2], minAfter: 1 };
 /** The match summary is a long feed of cards: the first ad after six, then one every eight, never right at the end. */
 export const SUMMARY_FEED_ADS: AdRule = { first: 6, gaps: [8], minAfter: 2 };
 
+/**
+ * On a phone with little memory every ad is a whole web view, and several at once make the lists stutter:
+ * the ads keep their place but sit twice as far apart, so such a phone carries about half as many.
+ */
+export const thinned = (rule: AdRule): AdRule => ({ ...rule, gaps: rule.gaps.map((g) => g * 2) });
+
 export interface AdRow {
   type: 'ad';
   key: string;
@@ -49,7 +57,8 @@ export interface AdRow {
  * `rule.first` for the first). `isContent` says which rows count: a heading is
  * not content, so ads are never counted into, or stranded after, one.
  */
-export function insertAds<T>(rows: readonly T[], isContent: (row: T) => boolean, rule: AdRule): (T | AdRow)[] {
+export function insertAds<T>(rows: readonly T[], isContent: (row: T) => boolean, given: AdRule): (T | AdRow)[] {
+  const rule = LOW_END ? thinned(given) : given;
   const totalContent = rows.filter(isContent).length;
   const out: (T | AdRow)[] = [];
   let seen = 0;

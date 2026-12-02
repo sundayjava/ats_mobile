@@ -1,4 +1,4 @@
-import { ARTICLE_ADS, type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, withLongListAd } from '../placement';
+import { ARTICLE_ADS, type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, thinned, withLongListAd } from '../placement';
 
 type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
@@ -105,5 +105,18 @@ describe('article ads', () => {
   });
   it('counts only paragraphs, not headings', () => {
     expect(layout(body(4)).filter((x) => x === 'ad')).toHaveLength(1);
+  });
+});
+
+describe('low-memory phones', () => {
+  it('put the ads twice as far apart', () => {
+    expect(thinned(MATCH_LIST_ADS).gaps).toEqual([14, 12, 16]);
+    expect(thinned(MATCH_LIST_ADS).first).toBe(MATCH_LIST_ADS.first);
+  });
+  it('are told by memory', () => {
+    const { isLowEnd } = require('@/lib/low-end');
+    expect(isLowEnd(1.5 * 1024 ** 3)).toBe(true);
+    expect(isLowEnd(4 * 1024 ** 3)).toBe(false);
+    expect(isLowEnd(null)).toBe(false);
   });
 });

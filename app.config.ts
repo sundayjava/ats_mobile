@@ -12,6 +12,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const variant = process.env.APP_VARIANT ?? 'development';
 const production = variant === 'production';
+// Only the `development` EAS profile carries the developer client; test and store builds are the plain app.
+// A local run (not on EAS) keeps it, so `npm run android` still opens the launcher.
+const devClient = process.env.DEV_CLIENT === '1' || (!production && !process.env.EAS_BUILD);
+const minify = process.env.ANDROID_MINIFY === '1';
 
 const GOOGLE_TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 const GOOGLE_TEST_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
@@ -90,10 +94,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           // Development builds talk to a backend on the developer's own network
           // over plain HTTP. Real builds never do: HTTPS only.
           usesCleartextTraffic: !production,
-          // NOT minified for now: the first minified release build crashed on launch. Turning R8 back
-          // on needs keep-rules for the ads, Firebase and notification libraries, tested on a phone.
-          enableMinifyInReleaseBuilds: false,
-          enableShrinkResourcesInReleaseBuilds: false,
+          // Code shrinking (R8) makes the app markedly smaller and quicker to start, but the first attempt
+          // crashed on launch, so it is OFF unless a build asks for it (ANDROID_MINIFY=1, the `preview-small`
+          // EAS profile) to be tried on a phone. The rules below keep what is reached by name at run time.
+          enableMinifyInReleaseBuilds: minify,
+          enableShrinkResourcesInReleaseBuilds: minify,
+          ...(minify
+            ? {
+                extraProguardRules: [
+                  '-keep class expo.modules.** { *; }',
+                  '-keep class com.google.android.gms.** { *; }',
+                  '-keep class com.google.firebase.** { *; }',
+                  '-keep class io.invertase.** { *; }',
+                  '-keep class com.facebook.react.** { *; }',
+                  '-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod',
+                ].join('\n'),
+              }
+            : {}),
           // An APK (shared directly, not from Google Play) holds one copy of the native code per phone
           // family; setting ANDROID_ARCHS=arm64-v8a keeps only the one nearly every phone since 2017 uses,
           // about a third of the size. Play's own bundle is split per phone by Google, so it is left alone.
@@ -101,8 +118,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    // The developer menu and tools: not in the app people install.
-    ...(production ? [] : ['expo-dev-client']),
+    // The developer menu and launcher: only in the development build. In a test (preview) build they add
+    // size and slow the start of an app that is otherwise the real thing.
+    ...(devClient ? ['expo-dev-client'] : []),
   ],
   experiments: {
     typedRoutes: true,

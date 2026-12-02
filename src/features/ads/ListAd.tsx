@@ -7,6 +7,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 
 import { startAds } from './consent';
+import { LOW_END } from '@/lib/low-end';
+
 import { adUnitId } from './ids';
 
 /**
@@ -16,7 +18,7 @@ import { adUnitId } from './ids';
 const AD_HEIGHT = 100;
 
 /** An ad is only created once its row has stayed on screen this long, so fast scrolling past it costs nothing. */
-const SETTLE_MS = 400;
+const SETTLE_MS = LOW_END ? 900 : 400;
 
 /**
  * An ad that is one of the list's rows. It is only created once its row has been on screen

@@ -13,7 +13,8 @@
       "env": {
         "APP_VARIANT": "development",
         "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1",
-        "ANDROID_ARCHS": "arm64-v8a"
+        "ANDROID_ARCHS": "arm64-v8a",
+        "DEV_CLIENT": "1"
       }
     },
     "preview": {
@@ -35,6 +36,12 @@
       },
       "android": {
         "buildType": "app-bundle"
+      }
+    },
+    "preview-small": {
+      "extends": "preview",
+      "env": {
+        "ANDROID_MINIFY": "1"
       }
     }
   },
