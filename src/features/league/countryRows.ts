@@ -11,7 +11,8 @@ export const LONG_COUNTRY_ADS = { first: 10, gaps: [30], minAfter: 5 };
 export function countryItems(sections: { title: string | null; countries: readonly Country[] }[]): (CountryItem | AdRow)[] {
   const flat: CountryItem[] = sections.flatMap((s, i): CountryItem[] => [
     ...(s.title ? [{ type: 'head' as const, key: `h${i}`, title: s.title }] : []),
-    ...s.countries.map((country): CountryItem => ({ type: 'country', key: `c-${country.name}`, country })),
+    // The section is part of the key: a popular country is listed again under all of them.
+    ...s.countries.map((country): CountryItem => ({ type: 'country', key: `c${i}-${country.name}`, country })),
   ]);
   return insertAds(flat, (r) => r.type === 'country', LONG_COUNTRY_ADS);
 }

@@ -13,4 +13,10 @@ describe('country rows', () => {
     expect(types.filter((t) => t === 'ad')).toHaveLength(2);
     expect(types[types.length - 1]).toBe('country');
   });
+  it('gives every row its own key, even a country listed in two sections', () => {
+    const shared = many(3);
+    const items = countryItems([{ title: 'Popular', countries: shared }, { title: 'All', countries: shared }]);
+    const keys = items.map((i) => i.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
 });
