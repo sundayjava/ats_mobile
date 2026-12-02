@@ -15,12 +15,14 @@ import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
 import type { PermissionState } from '@/features/notifications/permission';
 import { getPermissionState } from '@/features/notifications/setup';
+import { useThemeChoice } from '@/features/theme/store';
 import { openSitePage } from '@/lib/open-page';
 
 /** Your settings, in groups: the clubs you follow, what you are told and in which language, and about the app. */
 export default function MeScreen() {
   const { t } = useTranslation();
   const choice = useLanguage((s) => s.choice);
+  const theme = useThemeChoice((s) => s.choice);
   const clubs = useClub((s) => s.clubs);
   const [permission, setPermission] = useState<PermissionState | null>(null);
 
@@ -60,6 +62,7 @@ export default function MeScreen() {
           divider={false}
           onPress={() => router.push('/me/notifications')}
         />
+        <Row icon="sun" label={t('me.appearance')} value={t(`me.theme_${theme}`)} onPress={() => router.push('/me/appearance')} />
         <Row icon="language" label={t('me.language')} value={language} onPress={() => router.push('/me/language')} />
       </Section>
 

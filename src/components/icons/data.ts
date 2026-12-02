@@ -109,6 +109,11 @@ export const ICONS = {
     nodes: [['path', { d: 'M12 2v13' }], ['path', { d: 'm16 6-4-4-4 4' }], ['path', { d: 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8' }]],
   },
   swap: { nodes: [['path', { d: 'm16 3 4 4-4 4' }], ['path', { d: 'M20 7H4' }], ['path', { d: 'm8 21-4-4 4-4' }], ['path', { d: 'M4 17h16' }]] },
+  sun: {
+    nodes: [['circle', { cx: 12, cy: 12, r: 4 }, true], ['path', { d: 'M12 2v2' }], ['path', { d: 'M12 20v2' }], ['path', { d: 'm4.93 4.93 1.41 1.41' }], ['path', { d: 'm17.66 17.66 1.41 1.41' }], ['path', { d: 'M2 12h2' }], ['path', { d: 'M20 12h2' }], ['path', { d: 'm6.34 17.66-1.41 1.41' }], ['path', { d: 'm19.07 4.93-1.41 1.41' }]],
+  },
+  moon: { nodes: [['path', { d: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' }, true]] },
+  phone: { nodes: [['rect', { x: 5, y: 2, width: 14, height: 20, rx: 2, ry: 2 }, true], ['path', { d: 'M12 18h.01' }]] },
   tv: { nodes: [['rect', { x: 2, y: 7, width: 20, height: 15, rx: 2 }, true], ['path', { d: 'm17 2-5 5-5-5' }]] },
   language: { nodes: [['path', { d: 'm5 8 6 6' }], ['path', { d: 'm4 14 6-6 2-3' }], ['path', { d: 'M2 5h12' }], ['path', { d: 'M7 2h1' }], ['path', { d: 'm22 22-5-10-5 10' }], ['path', { d: 'M14 18h6' }]] },
 } as const satisfies Record<string, IconShape>;

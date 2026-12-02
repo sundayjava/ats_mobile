@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppDrawer } from '@/components/drawer/app-drawer';
 import { useClub } from '@/features/club/store';
+import { useThemeChoice } from '@/features/theme/store';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
@@ -26,10 +27,11 @@ export default function RootLayout() {
   const load = useLanguage((s) => s.load);
   const loadClub = useClub((s) => s.load);
   const loadPrefs = useNotifyPrefs((s) => s.load);
+  const loadTheme = useThemeChoice((s) => s.load);
 
   useEffect(() => {
     // The saved language is applied before the first screen is shown.
-    void Promise.all([load(), loadClub(), loadPrefs()]).finally(() => {
+    void Promise.all([load(), loadClub(), loadPrefs(), loadTheme()]).finally(() => {
       void SplashScreen.hideAsync();
     });
     // Channels exist from the first launch, so the system prompt can appear later.
@@ -39,7 +41,7 @@ export default function RootLayout() {
     void queryClient.prefetchQuery(fixturesQuery(dayKey(new Date())));
     // Keep the server's picture of this phone true, behind everything else.
     syncDeviceInBackground();
-  }, [load, loadClub, loadPrefs]);
+  }, [load, loadClub, loadPrefs, loadTheme]);
 
   // A change to what the person wants to be told about (or to who they follow) is
   // sent to the server a moment later, once they stop flipping switches.
