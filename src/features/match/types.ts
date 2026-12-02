@@ -42,4 +42,32 @@ export interface MatchDetail {
   events: MatchEvent[];
   statistics: TeamStats[];
   lineups: Lineup[];
+  /** A competition we feature: the one kind that has predictions, injuries, a table and head to head. */
+  featured?: boolean;
+}
+
+export interface Meeting {
+  id: number;
+  date: string;
+  status: string;
+  league: { id: number; name: string };
+  home: { id: number; name: string; winner: boolean | null };
+  away: { id: number; name: string; winner: boolean | null };
+  goals: { home: number | null; away: number | null };
+}
+
+export interface Prediction {
+  winner: { id: number | null; name: string | null; comment: string | null } | null;
+  advice: string | null;
+  percent: { home: number; draw: number; away: number };
+  goals: { home: string | null; away: string | null; total: string | null };
+  comparison: { factor: string; home: number; away: number }[];
+}
+
+export interface Injury {
+  player: { id: number; name: string };
+  team: { id: number; name: string };
+  /** "Missing Fixture" (ruled out) or "Questionable" (a doubt). */
+  type: string;
+  reason: string;
 }

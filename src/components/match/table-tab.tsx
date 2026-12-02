@@ -1,0 +1,33 @@
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { StandingTable } from '@/components/tables/standing-table';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useStandings } from '@/features/tables/useStandings';
+
+/** The competition's table with the two teams of this match marked. */
+export function TableTab({ leagueId, teamIds, enabled }: { leagueId: number; teamIds: readonly number[]; enabled: boolean }) {
+  const { t } = useTranslation();
+  const { data, isPending, isError } = useStandings(leagueId);
+  const groups = (data ?? []).filter((g) => g.rows.length > 0);
+  if (!enabled) return null;
+  if (groups.length === 0) {
+    return <ThemedText themeColor="textSecondary">{isPending ? '' : isError ? t('matches.error') : t('match.noTable')}</ThemedText>;
+  }
+  const marked = new Set(teamIds);
+  return (
+    <View style={{ gap: Spacing.three }}>
+      {groups.map((group, i) => (
+        <View key={i}>
+          {groups.length > 1 && (
+            <ThemedText type="smallBold" style={{ paddingBottom: Spacing.one }}>
+              {group.name}
+            </ThemedText>
+          )}
+          <StandingTable group={group} followedIds={marked} />
+        </View>
+      ))}
+    </View>
+  );
+}

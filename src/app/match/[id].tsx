@@ -6,12 +6,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Crest } from '@/components/matches/crest';
 import { EventsTab } from '@/components/match/events-tab';
+import { H2HTab } from '@/components/match/h2h-tab';
+import { InfoTab } from '@/components/match/info-tab';
+import { InjuriesTab } from '@/components/match/injuries-tab';
+import { MatchTabBar } from '@/components/match/match-tab-bar';
+import { PredictionsTab } from '@/components/match/predictions-tab';
+import { TableTab } from '@/components/match/table-tab';
 import { LineupsTab } from '@/components/match/lineups-tab';
 import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { lineups, scorerLines, statRows, timeline } from '@/features/match/detail';
+import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
+import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
 import { useListedFixture, useMatch } from '@/features/match/useMatch';
 import { statusLabel } from '@/features/matches/status';
 import { hasStarted } from '@/features/matches/types';
@@ -21,8 +29,6 @@ import { openPhoneSettings } from '@/features/notifications/setup';
 import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
 import { LeagueLogo } from '@/components/matches/league-logo';
-
-type Tab = 'summary' | 'stats' | 'lineups';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -39,7 +45,7 @@ export default function MatchScreen() {
 
   const listed = useListedFixture(id);
   const { data, isError, refetch } = useMatch(id);
-  const [tab, setTab] = useState<Tab>('summary');
+  const [tab, setTab] = useState<MatchDetailTab>('info');
   const [pulling, setPulling] = useState(false);
 
   const following = useNotifyPrefs((s) => s.matches.includes(id));
@@ -64,12 +70,15 @@ export default function MatchScreen() {
   const stats = useMemo(() => (home && data ? statRows(data.statistics, home.id) : []), [home, data]);
   const squads = useMemo(() => (home && data ? lineups(data.lineups, home.id) : []), [home, data]);
 
-  const tabs: { key: Tab; label: string; show: boolean }[] = [
-    { key: 'summary', label: t('match.summary'), show: true },
-    { key: 'stats', label: t('match.stats'), show: stats.length > 0 },
-    { key: 'lineups', label: t('match.lineups'), show: squads.length > 0 },
-  ];
-  const activeTab = tabs.find((x) => x.key === tab && x.show)?.key ?? 'summary';
+  const shown = useMemo(() => availableTabs(data, status?.short, stats.length > 0), [data, status, stats]);
+  const tabs = useMemo(() => shown.map((key) => ({ key, label: t(`match.${key}`) })), [shown, t]);
+  const activeTab = shown.includes(tab) ? tab : 'info';
+
+  const homeId = home?.id ?? 0;
+  const awayId = away?.id ?? 0;
+  const h2h = useHeadToHead(id, activeTab === 'h2h');
+  const prediction = usePrediction(id, activeTab === 'predictions');
+  const injuries = useInjuries(id, activeTab === 'injuries');
 
   const toggleBell = async () => {
     setLimitHit(false);
@@ -113,6 +122,7 @@ export default function MatchScreen() {
 
         <ScrollView
           contentContainerStyle={styles.content}
+          stickyHeaderIndices={[1]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -123,6 +133,7 @@ export default function MatchScreen() {
               }}
             />
           }>
+          <View style={styles.top}>
           {home && away && (
             <View style={styles.head}>
               <View style={styles.team}>
@@ -173,21 +184,20 @@ export default function MatchScreen() {
             </View>
           )}
 
-          <View style={styles.tabs}>
-            {tabs.filter((x) => x.show).map((x) => (
-              <Pressable
-                key={x.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: activeTab === x.key }}
-                onPress={() => setTab(x.key)}
-                style={[styles.tab, { backgroundColor: activeTab === x.key ? ACCENT : theme.backgroundElement }]}>
-                <ThemedText type="smallBold" style={{ color: activeTab === x.key ? '#fff' : theme.text }}>
-                  {x.label}
-                </ThemedText>
-              </Pressable>
-            ))}
           </View>
 
+          <MatchTabBar tabs={tabs} selected={activeTab} onSelect={setTab} />
+
+          <View style={styles.panel}>
+          {activeTab === 'info' && (
+            <InfoTab
+              competition={league ? (data?.fixture.league.round ? `${league.name} (${data.fixture.league.round})` : league.name) : ''}
+              kickoff={date ? new Date(date).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}
+              venue={data?.fixture.fixture.venue?.name ? [data.fixture.fixture.venue.name, data.fixture.fixture.venue.city].filter(Boolean).join(', ') : null}
+              referee={data?.fixture.fixture.referee ?? null}
+            />
+          )}
+          {activeTab === 'predictions' && (prediction.isPending ? null : <PredictionsTab prediction={prediction.data ?? null} home={home?.name ?? ''} away={away?.name ?? ''} />)}
           {activeTab === 'summary' &&
             (items.length > 0 ? (
               <EventsTab items={items} />
@@ -198,12 +208,16 @@ export default function MatchScreen() {
             ))}
           {activeTab === 'stats' && <StatsTab rows={stats} />}
           {activeTab === 'lineups' && <LineupsTab views={squads} />}
+          {activeTab === 'injuries' && (injuries.isPending ? null : <InjuriesTab injuries={injuries.data ?? []} />)}
+          {activeTab === 'table' && league?.id ? <TableTab leagueId={league.id} teamIds={[homeId, awayId]} enabled /> : null}
+          {activeTab === 'h2h' && home && away && (h2h.isPending ? null : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} />)}
 
           {isError && !data && (
             <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
               <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
             </Pressable>
           )}
+          </View>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -217,7 +231,9 @@ const styles = StyleSheet.create({
   barButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   barIcon: { fontSize: 26, lineHeight: 30 },
   barTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
+  content: { paddingBottom: Spacing.six },
+  top: { padding: Spacing.three, gap: Spacing.three },
+  panel: { padding: Spacing.three, gap: Spacing.three },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   team: { flex: 1, alignItems: 'center', gap: Spacing.two },
   teamName: { textAlign: 'center' },
@@ -226,7 +242,5 @@ const styles = StyleSheet.create({
   scorers: { flexDirection: 'row', gap: Spacing.three },
   scorerCol: { flex: 1, gap: 2 },
   scorerColAway: { alignItems: 'flex-end' },
-  tabs: { flexDirection: 'row', gap: Spacing.two },
-  tab: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   retry: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
