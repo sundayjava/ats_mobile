@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { queryClient } from '@/lib/query';
 import { type Fixture, isLive } from '@/features/matches/types';
 import { api } from '@/lib/api';
 
@@ -13,10 +14,20 @@ const LIVE_REFRESH_MS = 20_000;
  * the moment the screen opens (see `useListedFixture`), so the header never
  * waits on this request.
  */
+const matchQuery = (id: number) => ({
+  queryKey: ['match', id] as const,
+  queryFn: ({ signal }: { signal?: AbortSignal }) => api<MatchDetail>(`/mobile/matches/${id}`, { signal }),
+});
+
+/**
+ * Starts reading a match the moment a finger lands on its row, so by the time the screen has opened (a
+ * few hundred milliseconds later) the answer is often already there. Does nothing when what is held is fresh.
+ */
+export const prefetchMatch = (id: number) => void queryClient.prefetchQuery({ ...matchQuery(id), staleTime: 15_000 });
+
 export function useMatch(id: number) {
   return useQuery<MatchDetail>({
-    queryKey: ['match', id],
-    queryFn: ({ signal }) => api<MatchDetail>(`/mobile/matches/${id}`, { signal }),
+    ...matchQuery(id),
     refetchInterval: (query) => {
       const status = query.state.data?.fixture.fixture.status.short;
       return status && isLive({ status: { short: status } } as Fixture) ? LIVE_REFRESH_MS : false;

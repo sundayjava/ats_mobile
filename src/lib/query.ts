@@ -35,14 +35,26 @@ export const persister = createAsyncStoragePersister({
   throttleTime: 2_000,
 });
 
+/**
+ * What is worth keeping on the phone: the lists opened first (matches, news), the tables and the country
+ * list, and the header of a club or competition (its heavy parts, the season's matches and leaderboards, are not).
+ */
+export const isKept = (key: readonly unknown[]): boolean => {
+  const [kind, id, third] = key;
+  if (kind === 'fixtures' || kind === 'news' || kind === 'standings' || kind === 'countries') return true;
+  // A competition's header is ['league', id]; a club's is ['team', id, competition-or-null]. Their other parts have a word third.
+  if (kind === 'league') return key.length === 2 && typeof id === 'number';
+  if (kind === 'team') return key.length === 3 && typeof id === 'number' && typeof third !== 'string';
+  return false;
+};
+
 export const persistOptions = {
   persister,
   maxAge: DAY_MS,
   // A new app version may change what a list looks like: start clean.
   buster: '1',
   dehydrateOptions: {
-    shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) =>
-      (query.queryKey[0] === 'fixtures' || query.queryKey[0] === 'news') && query.state.status === 'success',
+    shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) => query.state.status === 'success' && isKept(query.queryKey),
   },
 };
 

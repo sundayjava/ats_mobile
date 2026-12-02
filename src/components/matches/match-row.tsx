@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { statusLabel } from '@/features/matches/status';
+import { prefetchMatch } from '@/features/match/useMatch';
 import { type Fixture, hasStarted } from '@/features/matches/types';
 
 import { Crest } from './crest';
@@ -25,6 +26,7 @@ function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highl
   return (
     <Pressable
       accessibilityRole="button"
+      onPressIn={() => prefetchMatch(fixture.id)}
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
       style={[
         styles.row,
