@@ -5,7 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Crest } from '@/components/matches/crest';
-import { EventsTab } from '@/components/match/events-tab';
+import { SummaryFeed } from '@/components/match/summary-feed';
 import { H2HTab, Retry } from '@/components/match/h2h-tab';
 import { Loading } from '@/components/loading';
 import { InfoTab } from '@/components/match/info-tab';
@@ -18,6 +18,7 @@ import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
+import { buildFeed } from '@/features/match/feed';
 import { scorerLines, statRows, timeline } from '@/features/match/detail';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
@@ -71,6 +72,7 @@ export default function MatchScreen() {
 
   const events = useMemo(() => data?.events ?? [], [data]);
   const lines = useMemo(() => (home ? scorerLines(home.id, events) : []), [home, events]);
+  const feed = useMemo(() => (home && data ? buildFeed(home.id, events, data.lineups, data.fixture.score) : []), [home, data, events]);
   const items = useMemo(() => (home ? timeline(home.id, events) : []), [home, events]);
   const stats = useMemo(() => (home && data ? statRows(data.statistics, home.id) : []), [home, data]);
 
@@ -203,8 +205,8 @@ export default function MatchScreen() {
           )}
           {activeTab === 'predictions' && (prediction.isPending ? <Loading /> : prediction.isError ? <Retry onPress={() => void prediction.refetch()} /> : <PredictionsTab prediction={prediction.data ?? null} home={home?.name ?? ''} away={away?.name ?? ''} />)}
           {activeTab === 'summary' &&
-            (items.length > 0 ? (
-              <EventsTab items={items} />
+            (feed.length > 1 ? (
+              <SummaryFeed items={feed} homeName={home?.name ?? ''} awayName={away?.name ?? ''} />
             ) : (
               <ThemedText themeColor="textSecondary">
                 {isError && !data ? t('matches.error') : data ? t('match.noEvents') : ''}

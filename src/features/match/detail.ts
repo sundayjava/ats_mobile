@@ -14,8 +14,10 @@ export const isMissedPenalty = (e: MatchEvent) => e.type === 'Goal' && detailOf(
 export const isGoal = (e: MatchEvent) =>
   e.type === 'Goal' && !isMissedPenalty(e) && !(e.comments ?? '').toLowerCase().includes('shootout');
 
-const isOwnGoal = (e: MatchEvent) => detailOf(e).includes('own goal');
-const isPenalty = (e: MatchEvent) => detailOf(e).includes('penalty') && !isMissedPenalty(e);
+export const isOwnGoal = (e: MatchEvent) => detailOf(e).includes('own goal');
+export const isPenalty = (e: MatchEvent) => detailOf(e).includes('penalty') && !isMissedPenalty(e);
+
+export const isSecondYellow = (e: MatchEvent) => e.type === 'Card' && detailOf(e).includes('second yellow');
 
 export const isSendingOff = (e: MatchEvent) =>
   e.type === 'Card' && (detailOf(e).includes('red') || detailOf(e).includes('second yellow'));

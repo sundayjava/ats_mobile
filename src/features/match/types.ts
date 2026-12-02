@@ -26,6 +26,11 @@ export interface Lineup {
   substitutes: LineupPlayer[];
 }
 
+export interface Score {
+  home: number | null;
+  away: number | null;
+}
+
 export interface MatchDetail {
   fixture: {
     fixture: {
@@ -38,6 +43,7 @@ export interface MatchDetail {
     league: { id: number; name: string; round?: string; country?: string };
     teams: { home: { id: number; name: string }; away: { id: number; name: string } };
     goals: { home: number | null; away: number | null };
+    score?: { halftime?: Score; fulltime?: Score };
   };
   events: MatchEvent[];
   statistics: TeamStats[];

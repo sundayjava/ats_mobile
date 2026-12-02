@@ -1,0 +1,66 @@
+import { buildFeed } from '../feed';
+import type { MatchEvent } from '../types';
+
+const HOME = 1;
+const ev = (over: Partial<MatchEvent> & Pick<MatchEvent, 'type' | 'detail'>, elapsed: number, team = HOME): MatchEvent => ({
+  time: { elapsed, extra: null },
+  team: { id: team, name: team === HOME ? 'Home' : 'Away' },
+  player: { id: 10, name: 'Ann' },
+  assist: { id: null, name: null },
+  comments: null,
+  ...over,
+});
+
+describe('the summary feed', () => {
+  it('runs newest first, with kick-off at the bottom and half-time and full-time from the real scores', () => {
+    const feed = buildFeed(HOME, [ev({ type: 'Goal', detail: 'Normal Goal' }, 10), ev({ type: 'Goal', detail: 'Normal Goal' }, 60, 2)], [], {
+      halftime: { home: 1, away: 0 },
+      fulltime: { home: 1, away: 1 },
+    });
+    expect(feed.map((i) => (i.kind === 'marker' ? i.label : i.kind))).toEqual(['Full-time', 'goal', 'Half-time', 'goal', 'Kick-off']);
+    expect(feed[0]).toMatchObject({ score: '1 - 1' });
+  });
+
+  it('tracks the score after each goal, and files an own goal under the team it benefits', () => {
+    const feed = buildFeed(HOME, [ev({ type: 'Goal', detail: 'Normal Goal' }, 10), ev({ type: 'Goal', detail: 'Own Goal' }, 20, 2)], [], undefined);
+    const goals = feed.filter((i) => i.kind === 'goal');
+    expect(goals.map((g) => g.kind === 'goal' && g.score)).toEqual(['1 - 1', '1 - 0']);
+  });
+
+  it('does not move the score for a missed penalty', () => {
+    const feed = buildFeed(HOME, [ev({ type: 'Goal', detail: 'Missed Penalty' }, 10), ev({ type: 'Goal', detail: 'Normal Goal' }, 20)], [], undefined);
+    expect(feed.find((i) => i.kind === 'missedPenalty')).toBeDefined();
+    expect(feed.find((i) => i.kind === 'goal')).toMatchObject({ score: '1 - 0' });
+  });
+
+  it('words the opening goal and a comeback', () => {
+    const feed = buildFeed(
+      HOME,
+      [ev({ type: 'Goal', detail: 'Normal Goal', assist: { id: 11, name: 'Bo' } }, 10), ev({ type: 'Goal', detail: 'Normal Goal' }, 20, 2)],
+      [],
+      undefined,
+    );
+    const sentences = feed.filter((i) => i.kind === 'goal').map((g) => (g.kind === 'goal' ? g.sentence : ''));
+    expect(sentences[1]).toBe('Goal! Home take the lead, 1 - 0 thanks to a goal from Ann. Assisted by Bo.');
+    expect(sentences[0]).toBe('Goal! Away pull level at 1 - 1 thanks to a goal from Ann.');
+  });
+
+  it('tells a second yellow from a straight red, and reads a substitution the right way round', () => {
+    const feed = buildFeed(
+      HOME,
+      [
+        ev({ type: 'Card', detail: 'Second Yellow card' }, 30),
+        ev({ type: 'Card', detail: 'Red Card' }, 31),
+        ev({ type: 'subst', detail: 'Substitution 1', player: { id: 5, name: 'Off' }, assist: { id: 6, name: 'On' } }, 60),
+      ],
+      [],
+      undefined,
+    );
+    expect(feed.filter((i) => i.kind === 'card').map((c) => c.kind === 'card' && c.card)).toEqual(['red', 'secondYellow']);
+    expect(feed.find((i) => i.kind === 'sub')).toMatchObject({ on: { name: 'On' }, off: { name: 'Off' }, sentence: 'On replaces Off for Home.' });
+  });
+
+  it('adds a half-time marker only when the score is known, and none for a match in progress', () => {
+    expect(buildFeed(HOME, [], [], undefined).map((i) => i.kind === 'marker' && i.label)).toEqual(['Kick-off']);
+  });
+});

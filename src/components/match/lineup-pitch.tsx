@@ -1,7 +1,7 @@
-import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { groupByRow, type PlayerMarks, playerMarks, ratingColour } from '@/features/match/pitch';
 import type { Lineup, LineupPlayer, MatchEvent } from '@/features/match/types';
@@ -10,14 +10,6 @@ const GRASS = '#45704f';
 const LINE = 'rgba(255,255,255,0.25)';
 const ROW_HEIGHT = 92;
 const PHOTO = 44;
-
-const initials = (name: string | null) =>
-  (name ?? '?')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('');
 
 /** A small round badge on a corner of the player's photo. */
 function Badge({ style, children }: { style: object; children: React.ReactNode }) {
@@ -40,18 +32,7 @@ function PitchPlayer({ player, marks, rating }: { player: LineupPlayer['player']
   return (
     <View style={styles.player} accessible accessibilityLabel={`${player.number ?? ''} ${name}${said ? `, ${said}` : ''}`}>
       <View style={styles.photoWrap}>
-        <View style={[styles.photo, styles.fallback]}>
-          <Text style={styles.initials}>{initials(player.name)}</Text>
-          {player.id ? (
-            <Image
-              source={{ uri: `https://media.api-sports.io/football/players/${player.id}.png` }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              cachePolicy="disk"
-              accessibilityElementsHidden
-            />
-          ) : null}
-        </View>
+        <PlayerPhoto id={player.id} name={player.name} size={PHOTO} />
 
         {marks?.subbedOff ? (
           <Badge style={{ top: -6, left: -6, backgroundColor: '#b91c1c' }}>
@@ -159,9 +140,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 8 },
   player: { flex: 1, maxWidth: 80, alignItems: 'center' },
   photoWrap: { width: PHOTO, height: PHOTO },
-  photo: { width: PHOTO, height: PHOTO, borderRadius: 10, overflow: 'hidden' },
-  fallback: { backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  initials: { color: '#fff', fontWeight: '700' },
   badge: { position: 'absolute', minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   count: { fontSize: 9, fontWeight: '800', color: '#18181b' },
   card: { position: 'absolute', top: -4, right: -4, width: 10, height: 14, borderRadius: 2 },
