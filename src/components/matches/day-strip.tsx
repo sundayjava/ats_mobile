@@ -24,7 +24,7 @@ export function DayStrip({
 
   useEffect(() => {
     const at = days.indexOf(selected);
-    if (at > 1) scroll.current?.scrollTo({ x: (at - 1) * 68, animated: true });
+    if (at > 1) scroll.current?.scrollTo({ x: (at - 1) * 64, animated: true });
   }, [days, selected]);
 
   return (
@@ -53,11 +53,11 @@ export function DayStrip({
 }
 
 const styles = StyleSheet.create({
-  strip: { gap: Spacing.two, paddingVertical: Spacing.one },
+  strip: { gap: Spacing.two },
   day: {
-    width: 60,
-    minHeight: 52,
-    borderRadius: 12,
+    width: 56,
+    minHeight: 44,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
