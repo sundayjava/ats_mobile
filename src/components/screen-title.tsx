@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,6 +18,9 @@ export function ScreenTitle({ children, trailing }: { children: ReactNode; trail
         {children}
       </ThemedText>
       {trailing}
+      <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={() => router.push('/search')} hitSlop={8} style={styles.menu}>
+        <Icon name="search" size={24} color={theme.text} />
+      </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Menu" onPress={show} hitSlop={8} style={styles.menu}>
         <Icon name="menu" size={26} color={theme.text} />
       </Pressable>

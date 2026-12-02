@@ -75,6 +75,7 @@ export default function RootLayout() {
           <Stack.Screen name="news/[category]/[slug]" />
           <Stack.Screen name="competitions" />
           <Stack.Screen name="countries" />
+          <Stack.Screen name="search" />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
         <AppDrawer />
