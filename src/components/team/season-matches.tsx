@@ -57,9 +57,30 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
   ]);
   const rows = withLongListAd(flat, (r) => r.type === 'match');
 
+  // Wins, draws and defeats across every result in the chosen competition (not only the twenty on screen).
+  const results = filtered.map((m) => resultFor(m, teamId));
+  const tally = [
+    [t('team.wins'), results.filter((r) => r === 'W').length, '#16a34a'],
+    [t('team.draws'), results.filter((r) => r === 'D').length, theme.textSecondary],
+    [t('team.losses'), results.filter((r) => r === 'L').length, '#dc2626'],
+  ] as const;
+
   return (
     <View style={styles.wrap}>
       <LeagueFilter minLeagues={1} matches={matches} selected={chosen} onSelect={(id) => { setLeague(id); setAll(false); }} />
+      {kind === 'results' && (
+        <View style={styles.tally}>
+          {tally.map(([label, n, colour]) => (
+            <View key={label} style={[styles.box, { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText style={[styles.big, { color: colour }]}>{n}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {label}
+              </ThemedText>
+            </View>
+          ))}
+        </View>
+      )}
+
       {rows.map((row) =>
         row.type === 'ad' ? (
           <ListAd key={row.key} />
@@ -86,5 +107,8 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.three },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingBottom: Spacing.one },
+  tally: { flexDirection: 'row', gap: Spacing.two },
+  box: { flex: 1, borderRadius: 12, padding: Spacing.three, alignItems: 'center', gap: 2 },
+  big: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   more: { alignSelf: 'center', minHeight: 40, borderWidth: 1, borderRadius: 20, paddingHorizontal: Spacing.four, justifyContent: 'center' },
 });
