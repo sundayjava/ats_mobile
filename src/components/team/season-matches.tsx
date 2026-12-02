@@ -48,7 +48,7 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
 
   return (
     <View style={styles.wrap}>
-      <LeagueFilter matches={matches} selected={chosen} onSelect={(id) => { setLeague(id); setAll(false); }} />
+      <LeagueFilter minLeagues={1} matches={matches} selected={chosen} onSelect={(id) => { setLeague(id); setAll(false); }} />
       {groupByCompetition(shown).map((group) => (
         <View key={group.league.id}>
           <View style={styles.head}>

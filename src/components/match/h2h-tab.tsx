@@ -73,13 +73,13 @@ export function MeetingRow({ m, current, result }: { m: Row; current: number; re
 }
 
 /** A dropdown of "All" and each competition the matches come from, so a long history can be narrowed to one of them. */
-export function LeagueFilter({ matches, selected, onSelect }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void }) {
+export function LeagueFilter({ matches, selected, onSelect, minLeagues = 2 }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void; /** How many competitions it takes for the dropdown to show; 1 keeps it on screen even when there is only one. */ minLeagues?: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const leagues = [...new Map(matches.map((m) => [m.league.id, m.league.name])).entries()];
-  // One competition, or none: nothing to choose between.
-  if (leagues.length < 2) return null;
+  // Fewer competitions than this: nothing to choose between.
+  if (leagues.length < minLeagues) return null;
   const options: [number | null, string][] = [[null, t('match.allLeagues')], ...leagues];
   const current = options.find(([id]) => id === selected)?.[1] ?? t('match.allLeagues');
   const choose = (id: number | null) => {
