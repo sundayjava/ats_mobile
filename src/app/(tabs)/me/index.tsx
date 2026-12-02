@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Crest } from '@/components/matches/crest';
 import { Row, Section } from '@/components/settings';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -41,17 +40,13 @@ export default function MeScreen() {
   return (
     <Screen title={t('tabs.me')}>
       <Section title={t('me.yourClubs')}>
-        {clubs.map((club, i) => (
-          <Row
-            key={club.id}
-            leading={<Crest id={club.id} size={28} />}
-            label={club.name}
-            note={club.league.name}
-            divider={i > 0}
-            onPress={() => router.push('/onboarding')}
-          />
-        ))}
-        <Row icon="star" label={clubs.length === 0 ? t('matches.pickClubButton') : t('me.manageClubs')} divider={clubs.length > 0} onPress={() => router.push('/onboarding')} />
+        <Row
+          icon="star"
+          label={t('me.yourClubs')}
+          value={clubs.length === 0 ? t('me.noClubs') : t('me.clubCount', { count: clubs.length })}
+          divider={false}
+          onPress={() => router.push('/me/clubs')}
+        />
       </Section>
 
       <Section title={t('me.preferences')}>
