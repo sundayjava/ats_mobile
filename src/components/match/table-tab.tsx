@@ -28,7 +28,7 @@ export function TableTab({ leagueId, teamIds, enabled }: { leagueId: number; tea
               {group.name}
             </ThemedText>
           )}
-          <StandingTable group={group} followedIds={marked} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id) } })} />
+          <StandingTable group={group} followedIds={marked} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(leagueId) } })} />
         </View>
       ))}
     </View>

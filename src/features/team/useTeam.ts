@@ -11,18 +11,21 @@ import type { Squad, TeamInjury, TeamPage, TeamSeason, TeamStats } from './types
  */
 const MINUTE = 60_000;
 
-export const useTeamPage = (id: number) =>
+const withLeague = (league: number | null) => (league ? `?league=${league}` : '');
+
+/** `league` is the competition the club was opened from, when the app knows it. */
+export const useTeamPage = (id: number, league: number | null) =>
   useQuery<TeamPage>({
-    queryKey: ['team', id],
-    queryFn: ({ signal }) => api<TeamPage>(`/mobile/teams/${id}`, { signal }),
+    queryKey: ['team', id, league],
+    queryFn: ({ signal }) => api<TeamPage>(`/mobile/teams/${id}${withLeague(league)}`, { signal }),
     staleTime: 60 * MINUTE,
   });
 
 /** Fixtures and Results share this one list, so the second tab opens at once. */
-export const useTeamSeason = (id: number, enabled: boolean) =>
+export const useTeamSeason = (id: number, league: number | null, enabled: boolean) =>
   useQuery<TeamSeason>({
-    queryKey: ['team', id, 'season'],
-    queryFn: ({ signal }) => api<TeamSeason>(`/mobile/teams/${id}/season`, { signal }),
+    queryKey: ['team', id, 'season', league],
+    queryFn: ({ signal }) => api<TeamSeason>(`/mobile/teams/${id}/season${withLeague(league)}`, { signal }),
     enabled,
     staleTime: 5 * MINUTE,
   });

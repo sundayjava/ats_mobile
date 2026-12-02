@@ -29,10 +29,11 @@ type Tab = (typeof TABS)[number];
 export default function TeamScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { id: raw } = useLocalSearchParams<{ id: string }>();
+  const { id: raw, league: from } = useLocalSearchParams<{ id: string; league?: string }>();
   const id = Number(raw);
+  const openedFrom = Number(from) > 0 ? Number(from) : null;
 
-  const { data, isPending, isError, error, refetch } = useTeamPage(id);
+  const { data, isPending, isError, error, refetch } = useTeamPage(id, openedFrom);
   const [tab, setTab] = useState<Tab>('fixtures');
 
   const clubs = useClub((s) => s.clubs);
@@ -41,11 +42,18 @@ export default function TeamScreen() {
   const followed = clubs.some((c) => c.id === id);
   const full = !followed && clubs.length >= MAX_FOLLOWED;
 
-  const injuries = useTeamInjuries(id, tab === 'injuries');
-  const tabs = useMemo(() => TABS.map((key) => ({ key, label: t(`team.${key}`) })), [t]);
+  const injuries = useTeamInjuries(id, tab === 'injuries' && !!data?.featured);
+  // As on the website: Stats and Injuries only for the featured clubs; the table only where the competition is known.
+  const tabs = useMemo(
+    () =>
+      TABS.filter((key) => (data?.featured ? true : key !== 'stats' && key !== 'injuries') && (key !== 'table' || !!data?.league)).map((key) => ({ key, label: t(`team.${key}`) })),
+    [t, data],
+  );
+
+  const shownTab = tabs.some((x) => x.key === tab) ? tab : 'fixtures';
 
   const toggleFollow = () => {
-    if (!data) return;
+    if (!data?.league) return;
     if (followed) return unfollow(id);
     if (full) return;
     setClubs([...clubs, { id, name: data.team.name, league: data.league }]);
@@ -71,7 +79,7 @@ export default function TeamScreen() {
             <Icon name="left" size={26} color={theme.text} />
           </Pressable>
           <View style={{ flex: 1 }} />
-          {data && (
+          {data?.league && (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: followed, disabled: full }}
@@ -90,7 +98,7 @@ export default function TeamScreen() {
           <ThemedText themeColor="textSecondary" style={styles.message}>
             {t('team.unavailable')}
           </ThemedText>
-        ) : isError || !data || !team || !league ? (
+        ) : isError || !data || !team ? (
           <Retry onPress={() => void refetch()} />
         ) : (
           <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -100,13 +108,19 @@ export default function TeamScreen() {
                 <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={2}>
                   {team.name}
                 </ThemedText>
-                <View style={styles.leagueLine}>
-                  <LeagueLogo id={league.id} size={18} />
-                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {league.name}
-                    {league.country && league.country !== 'World' ? ` · ${league.country}` : ''}
+                {league ? (
+                  <View style={styles.leagueLine}>
+                    <LeagueLogo id={league.id} size={18} />
+                    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {league.name}
+                      {league.country && league.country !== 'World' ? ` · ${league.country}` : ''}
+                    </ThemedText>
+                  </View>
+                ) : team.country ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {team.country}
                   </ThemedText>
-                </View>
+                ) : null}
                 {facts.length > 0 && (
                   <ThemedText type="small" themeColor="textSecondary">
                     {facts.join(' · ')}
@@ -115,15 +129,15 @@ export default function TeamScreen() {
               </View>
             </View>
 
-            <MatchTabBar tabs={tabs} selected={tab} onSelect={setTab} />
+            <MatchTabBar tabs={tabs} selected={shownTab} onSelect={setTab} />
 
             <View style={styles.panel}>
-              {(tab === 'fixtures' || tab === 'results') && <SeasonMatches teamId={id} kind={tab} />}
-              {tab === 'table' && <TableTab leagueId={league.id} teamIds={[id]} enabled />}
-              {tab === 'stats' && <StatsTab teamId={id} />}
-              {tab === 'injuries' &&
+              {(shownTab === 'fixtures' || shownTab === 'results') && <SeasonMatches teamId={id} league={openedFrom} kind={shownTab} />}
+              {shownTab === 'table' && league ? <TableTab leagueId={league.id} teamIds={[id]} enabled /> : null}
+              {shownTab === 'stats' && <StatsTab teamId={id} />}
+              {shownTab === 'injuries' &&
                 (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
-              {tab === 'squad' && <SquadTab teamId={id} />}
+              {shownTab === 'squad' && <SquadTab teamId={id} />}
             </View>
           </ScrollView>
         )}

@@ -28,10 +28,10 @@ function groupByCompetition(matches: readonly Meeting[]) {
  * A club's fixtures or results for the season, in every competition: filtered by competition from a
  * dropdown, grouped under the competition's name, twenty at a time. Both tabs share one request.
  */
-export function SeasonMatches({ teamId, kind }: { teamId: number; kind: 'fixtures' | 'results' }) {
+export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; league: number | null; kind: 'fixtures' | 'results' }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { data, isPending, isError, refetch } = useTeamSeason(teamId, true);
+  const { data, isPending, isError, refetch } = useTeamSeason(teamId, from, true);
   const [league, setLeague] = useState<number | null>(null);
   const [all, setAll] = useState(false);
 

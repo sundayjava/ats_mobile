@@ -93,7 +93,7 @@ export default function TablesScreen() {
                   {item.group.name}
                 </ThemedText>
               )}
-              <StandingTable group={item.group} followedIds={followedIds} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id) } })} />
+              <StandingTable group={item.group} followedIds={followedIds} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(league) } })} />
             </View>
           )}
           ListEmptyComponent={

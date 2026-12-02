@@ -146,7 +146,7 @@ export default function MatchScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={home.name}
-                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(home.id) } })}
+                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(home.id), ...(league?.id ? { league: String(league.id) } : {}) } })}
                 style={styles.team}>
                 <Crest id={home.id} size={56} />
                 <ThemedText type="smallBold" numberOfLines={2} style={styles.teamName}>
@@ -168,7 +168,7 @@ export default function MatchScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={away.name}
-                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(away.id) } })}
+                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(away.id), ...(league?.id ? { league: String(league.id) } : {}) } })}
                 style={styles.team}>
                 <Crest id={away.id} size={56} />
                 <ThemedText type="smallBold" numberOfLines={2} style={styles.teamName}>

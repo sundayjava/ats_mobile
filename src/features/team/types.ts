@@ -10,9 +10,12 @@ export interface TeamPage {
     national: boolean;
     venue: { name: string | null; city: string | null; capacity: number | null };
   };
-  league: { id: number; name: string; country: string };
+  /** The competition the club was opened from, or its own league; null when neither is known. */
+  league: { id: number; name: string; country: string } | null;
   /** The provider's season: 2025 for 2025/26. */
   season: number | null;
+  /** One of the featured clubs: the only kind with Stats and Injuries. */
+  featured: boolean;
 }
 
 export interface TeamSeason {
