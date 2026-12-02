@@ -7,9 +7,9 @@ describe('country rows', () => {
     const items = countryItems([{ title: 'Popular', countries: many(2) }, { title: 'All', countries: many(3) }]);
     expect(items.map((i) => i.type)).toEqual(['head', 'country', 'country', 'head', 'country', 'country', 'country']);
   });
-  it('spaces ads: after ten, then every thirty, never last', () => {
+  it('spaces ads: after fifteen, then every forty, never last', () => {
     const types = countryItems([{ title: null, countries: many(60) }]).map((i) => i.type);
-    expect(types.indexOf('ad')).toBe(10);
+    expect(types.indexOf('ad')).toBe(15);
     expect(types.filter((t) => t === 'ad')).toHaveLength(2);
     expect(types[types.length - 1]).toBe('country');
   });

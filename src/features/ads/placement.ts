@@ -23,23 +23,23 @@ export interface AdRule {
   minAfter: number;
 }
 
-/** Matches are short rows: the first ad after 6, then gaps of 7, 6, 8 repeating to the end of the list. */
-export const MATCH_LIST_ADS: AdRule = { first: 6, gaps: [7, 6, 8], minAfter: 1 };
+/** Matches are short rows: the first ad after 8, then gaps of 10, 9, 12 repeating to the end of the list. */
+export const MATCH_LIST_ADS: AdRule = { first: 8, gaps: [10, 9, 12], minAfter: 1 };
 /**
  * The news feed is made of BLOCKS (a lead story, a row of two, a headlines list), so
- * ads sit between blocks, never inside one: after the second block, then every two or
- * three, in a pattern that repeats.
+ * ads sit between blocks, never inside one: after the third block, then every three or
+ * four, in a pattern that repeats.
  */
-export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [2, 3], minAfter: 1 };
+export const NEWS_FEED_ADS: AdRule = { first: 3, gaps: [3, 4], minAfter: 1 };
 
 /**
  * An article's body: counted in paragraphs (headings, lists, quotes and images are not), an ad after the
- * second, then after every third or second, and never after the last one.
+ * third, then after every fourth or third, and never after the last one.
  */
-export const ARTICLE_ADS: AdRule = { first: 2, gaps: [3, 2], minAfter: 1 };
+export const ARTICLE_ADS: AdRule = { first: 3, gaps: [4, 3], minAfter: 1 };
 
-/** The match summary is a long feed of cards: the first ad after six, then one every eight, never right at the end. */
-export const SUMMARY_FEED_ADS: AdRule = { first: 6, gaps: [8], minAfter: 2 };
+/** The match summary is a long feed of cards: the first ad after eight, then one every twelve, never right at the end. */
+export const SUMMARY_FEED_ADS: AdRule = { first: 8, gaps: [12], minAfter: 2 };
 
 /**
  * On a phone with little memory every ad is a whole web view, and several at once make the lists stutter:
@@ -81,10 +81,10 @@ export function insertAds<T>(rows: readonly T[], isContent: (row: T) => boolean,
 
 /**
  * A screen's list gets a second ad when it is long: more than this many rows, and the screen's own ad at
- * the foot is joined by one inside the list, after the sixth row. A short list keeps only the one at the foot.
+ * the foot is joined by one inside the list, after the eighth row. A short list keeps only the one at the foot.
  */
-export const LONG_LIST_ROWS = 7;
-export const LONG_LIST_ADS: AdRule = { first: 6, gaps: [8], minAfter: 2 };
+export const LONG_LIST_ROWS = 10;
+export const LONG_LIST_ADS: AdRule = { first: 8, gaps: [12], minAfter: 2 };
 
 /** `rows` with one ad inside them when there are more than `LONG_LIST_ROWS` content rows; unchanged otherwise. */
 export function withLongListAd<T>(rows: readonly T[], isContent: (row: T) => boolean): (T | AdRow)[] {

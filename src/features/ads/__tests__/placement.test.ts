@@ -26,16 +26,16 @@ describe('where ads go in a list', () => {
     expect(shape(insertAds(items(12), isContent, rule))).toBe('xxxAxxxxAxxxxAx');
   });
 
-  it('the matches list: first after 6, then 7, 6, 8, and the pattern repeats to the end', () => {
-    expect(MATCH_LIST_ADS.first).toBe(6);
-    expect(MATCH_LIST_ADS.gaps).toEqual([7, 6, 8]);
+  it('the matches list: first after 8, then 10, 9, 12, and the pattern repeats to the end', () => {
+    expect(MATCH_LIST_ADS.first).toBe(8);
+    expect(MATCH_LIST_ADS.gaps).toEqual([10, 9, 12]);
     const out = insertAds(items(100), isContent, MATCH_LIST_ADS);
-    expect(gapsOf(out).slice(0, 8)).toEqual([6, 7, 6, 8, 7, 6, 8, 7]);
+    expect(gapsOf(out).slice(0, 8)).toEqual([8, 10, 9, 12, 10, 9, 12, 10]);
   });
 
   it('never stops: there is no ceiling however long the list is', () => {
     const out = insertAds(items(1000), isContent, MATCH_LIST_ADS);
-    // 7 + 6 + 8 = 21 rows per three-ad cycle after the first: over forty ads in a thousand rows.
+    // 10 + 9 + 12 = 31 rows per three-ad cycle after the first: over forty ads in a thousand rows.
     expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(40);
   });
 
@@ -69,24 +69,24 @@ describe('where ads go in a list', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('puts a summary ad after six cards, then every eight, and none right at the end', () => {
-    const out = insertAds(items(40), isContent, SUMMARY_FEED_ADS);
-    expect(gapsOf(out).slice(0, 4)).toEqual([6, 8, 8, 8]);
-    expect(insertAds(items(7), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
+  it('puts a summary ad after eight cards, then every twelve, and none right at the end', () => {
+    const out = insertAds(items(60), isContent, SUMMARY_FEED_ADS);
+    expect(gapsOf(out).slice(0, 4)).toEqual([8, 12, 12, 12]);
+    expect(insertAds(items(9), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(out[out.length - 1]!.type).toBe('item');
   });
 
-  it('adds an ad inside a list only when it has more than seven rows', () => {
-    expect(withLongListAd(items(7), isContent).some((r) => r.type === 'ad')).toBe(false);
-    expect(gapsOf(withLongListAd(items(8), isContent))).toEqual([6]);
-    expect(gapsOf(withLongListAd(items(30), isContent)).slice(0, 3)).toEqual([6, 8, 8]);
+  it('adds an ad inside a list only when it has more than ten rows', () => {
+    expect(withLongListAd(items(10), isContent).some((r) => r.type === 'ad')).toBe(false);
+    expect(gapsOf(withLongListAd(items(11), isContent))).toEqual([8]);
+    expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([8, 12, 12]);
   });
 
-  it('puts news ads between blocks, after the second and then every two or three', () => {
-    expect(NEWS_FEED_ADS.first).toBe(2);
-    expect(NEWS_FEED_ADS.gaps).toEqual([2, 3]);
+  it('puts news ads between blocks, after the third and then every three or four', () => {
+    expect(NEWS_FEED_ADS.first).toBe(3);
+    expect(NEWS_FEED_ADS.gaps).toEqual([3, 4]);
     const out = insertAds(items(20), isContent, NEWS_FEED_ADS);
-    expect(gapsOf(out).slice(0, 5)).toEqual([2, 2, 3, 2, 3]);
+    expect(gapsOf(out).slice(0, 5)).toEqual([3, 3, 4, 3, 4]);
   });
 });
 
@@ -95,22 +95,23 @@ describe('article ads', () => {
   const layout = (rows: { type: string }[]) =>
     insertAds(rows, (r) => r.type === 'p', ARTICLE_ADS).map((r) => (r.type === 'ad' ? 'ad' : r.type));
 
-  it('puts an ad after the second paragraph, then every third or second', () => {
-    const out = layout(Array.from({ length: 9 }, () => ({ type: 'p' })));
-    expect(out).toEqual(['p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p', 'ad', 'p', 'p']);
+  it('puts an ad after the third paragraph, then every fourth or third', () => {
+    const out = layout(Array.from({ length: 12 }, () => ({ type: 'p' })));
+    expect(out).toEqual(['p', 'p', 'p', 'ad', 'p', 'p', 'p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p']);
   });
   it('gives a short article one ad and never ends on one', () => {
-    expect(layout(Array.from({ length: 3 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'ad', 'p']);
-    expect(layout(Array.from({ length: 2 }, () => ({ type: 'p' })))).toEqual(['p', 'p']);
+    expect(layout(Array.from({ length: 4 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'p', 'ad', 'p']);
+    expect(layout(Array.from({ length: 3 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'p']);
   });
   it('counts only paragraphs, not headings', () => {
-    expect(layout(body(4)).filter((x) => x === 'ad')).toHaveLength(1);
+    // p p p h p p: five paragraphs, so one ad, after the third.
+    expect(layout(body(6)).filter((x) => x === 'ad')).toHaveLength(1);
   });
 });
 
 describe('low-memory phones', () => {
   it('put the ads twice as far apart', () => {
-    expect(thinned(MATCH_LIST_ADS).gaps).toEqual([14, 12, 16]);
+    expect(thinned(MATCH_LIST_ADS).gaps).toEqual([20, 18, 24]);
     expect(thinned(MATCH_LIST_ADS).first).toBe(MATCH_LIST_ADS.first);
   });
   it('are told by memory', () => {
