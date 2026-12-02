@@ -6,6 +6,8 @@ import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
+import { insertAds, SUMMARY_FEED_ADS } from '@/features/ads/placement';
 import type { FeedItem, PlayerRef } from '@/features/match/feed';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -167,11 +169,10 @@ function FeedCard({ item, homeName, awayName }: { item: FeedItem; homeName: stri
 
 /** The match as a commentary feed, newest first: a card per goal, card, VAR review, substitution and missed penalty. */
 export function SummaryFeed({ items, homeName, awayName }: { items: readonly FeedItem[]; homeName: string; awayName: string }) {
+  const rows = insertAds(items, () => true, SUMMARY_FEED_ADS);
   return (
     <View style={styles.list}>
-      {items.map((item) => (
-        <FeedCard key={item.key} item={item} homeName={homeName} awayName={awayName} />
-      ))}
+      {rows.map((row) => ('type' in row ? <ListAd key={row.key} /> : <FeedCard key={row.key} item={row} homeName={homeName} awayName={awayName} />))}
     </View>
   );
 }

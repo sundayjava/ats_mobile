@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
+import { ListAd } from '@/features/ads/ListAd';
 import { Retry } from '@/components/match/h2h-tab';
 import { InjuriesTab } from '@/components/match/injuries-tab';
 import { MatchTabBar } from '@/components/match/match-tab-bar';
@@ -138,6 +139,9 @@ export default function TeamScreen() {
               {shownTab === 'injuries' &&
                 (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
               {shownTab === 'squad' && <SquadTab teamId={id} />}
+
+              {/* One ad at the foot of the open tab, once the club has loaded. */}
+              <ListAd />
             </View>
           </ScrollView>
         )}

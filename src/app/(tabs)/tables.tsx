@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LeagueChips } from '@/components/tables/league-chips';
 import { StandingTable } from '@/components/tables/standing-table';
 import { Loading } from '@/components/loading';
+import { ListAd } from '@/features/ads/ListAd';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -116,7 +117,9 @@ export default function TablesScreen() {
             )
           }
           ListFooterComponent={
-            key.length > 0 ? (
+            items.length > 0 ? (
+              <View>
+                {key.length > 0 && (
               <View style={styles.legend}>
                 {key.map((entry) => (
                   <View key={entry.kind} style={styles.legendRow}>
@@ -126,6 +129,10 @@ export default function TablesScreen() {
                     </ThemedText>
                   </View>
                 ))}
+              </View>
+                )}
+                {/* One ad under the table and its key, once there is a table above it. */}
+                <ListAd />
               </View>
             ) : undefined
           }

@@ -30,6 +30,9 @@ export const MATCH_LIST_ADS: AdRule = { first: 6, gaps: [7, 6, 8], minAfter: 1 }
  */
 export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [2, 3], minAfter: 1 };
 
+/** The match summary is a long feed of cards: the first ad after six, then one every eight, never right at the end. */
+export const SUMMARY_FEED_ADS: AdRule = { first: 6, gaps: [8], minAfter: 2 };
+
 export interface AdRow {
   type: 'ad';
   key: string;

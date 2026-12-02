@@ -8,6 +8,7 @@ import { Crest } from '@/components/matches/crest';
 import { SummaryFeed } from '@/components/match/summary-feed';
 import { H2HTab, Retry } from '@/components/match/h2h-tab';
 import { Loading } from '@/components/loading';
+import { ListAd } from '@/features/ads/ListAd';
 import { InfoTab } from '@/components/match/info-tab';
 import { InjuriesTab } from '@/components/match/injuries-tab';
 import { MatchTabBar } from '@/components/match/match-tab-bar';
@@ -228,6 +229,9 @@ export default function MatchScreen() {
           {activeTab === 'h2h' && home && away && (h2h.isPending ? <Loading /> : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} failed={h2h.isError} retry={() => void h2h.refetch()} />)}
 
           {loading && !isError && <Loading />}
+
+          {/* One ad at the foot of whichever tab is open, once there is something above it: never on a loading or empty screen. */}
+          {data && <ListAd />}
 
           {isError && !data && (
             <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
