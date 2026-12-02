@@ -92,19 +92,25 @@ describe('the statistics', () => {
       [team(42, [['Total Shots', 10], ['Ball Possession', '40%']]), team(HOME, [['Ball Possession', '60%'], ['Total Shots', 5]])],
       HOME,
     );
-    expect(rows.map((r) => r.label)).toEqual(['Possession', 'Shots']);
+    expect(rows.map((r) => r.label)).toEqual(['Possession (%)', 'Total shots']);
     expect(rows[0]).toMatchObject({ home: '60%', away: '40%' });
     expect(rows[0]!.homeShare).toBeCloseTo(0.6);
     expect(rows[1]!.homeShare).toBeCloseTo(1 / 3);
   });
 
-  it('shows a missing value as 0 and a 0-0 statistic as an even bar', () => {
-    const rows = statRows([team(HOME, [['Fouls', null]]), team(42, [['Fouls', null]])], HOME);
-    expect(rows[0]).toMatchObject({ home: '0', away: '0', homeShare: 0.5 });
+  it('shows a value one side lacks as 0, and a 0-0 statistic as an even bar', () => {
+    const rows = statRows([team(HOME, [['Fouls', 0], ['Corner Kicks', 4]]), team(42, [['Fouls', 0]])], HOME);
+    expect(rows.map((r) => r.label)).toEqual(['Corner kicks', 'Fouls']);
+    expect(rows[0]).toMatchObject({ home: '4', away: '0', homeShare: 1 });
+    expect(rows[1]).toMatchObject({ home: '0', away: '0', homeShare: 0.5 });
   });
 
-  it('leaves out what the provider did not send, and is empty without both teams', () => {
-    expect(statRows([team(HOME, [['Mystery', 1]]), team(42, [['Mystery', 2]])], HOME)).toEqual([]);
+  it('drops a statistic both sides left empty', () => {
+    expect(statRows([team(HOME, [['Fouls', null]]), team(42, [['Fouls', null]])], HOME)).toEqual([]);
+  });
+
+  it('keeps a statistic it has no label for, under the provider\'s name, and is empty without both teams', () => {
+    expect(statRows([team(HOME, [['Mystery', 1]]), team(42, [['Mystery', 2]])], HOME).map((r) => r.label)).toEqual(['Mystery']);
     expect(statRows([team(HOME, [['Fouls', 1]])], HOME)).toEqual([]);
     expect(statRows([], HOME)).toEqual([]);
   });

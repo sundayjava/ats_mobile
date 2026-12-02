@@ -104,19 +104,26 @@ export interface StatRow {
   homeShare: number;
 }
 
-/** The statistics people read first, with their labels, in this order; a statistic the provider didn't send is left out. */
+/** The order the website lists statistics in, with the labels it gives them. A type not listed here follows, under the provider's own name. */
 const STAT_LABELS: [string, string][] = [
-  ['expected_goals', 'Expected goals'],
-  ['Ball Possession', 'Possession'],
-  ['Total Shots', 'Shots'],
+  ['Ball Possession', 'Possession (%)'],
+  ['expected_goals', 'Expected goals (xG)'],
+  ['Total Shots', 'Total shots'],
   ['Shots on Goal', 'Shots on target'],
-  ['Corner Kicks', 'Corners'],
-  ['Fouls', 'Fouls'],
+  ['Shots off Goal', 'Shots off target'],
+  ['Blocked Shots', 'Blocked shots'],
+  ['Shots insidebox', 'Shots inside box'],
+  ['Shots outsidebox', 'Shots outside box'],
+  ['Corner Kicks', 'Corner kicks'],
   ['Offsides', 'Offsides'],
+  ['Fouls', 'Fouls'],
   ['Yellow Cards', 'Yellow cards'],
   ['Red Cards', 'Red cards'],
-  ['Goalkeeper Saves', 'Saves'],
-  ['Passes %', 'Pass accuracy'],
+  ['Goalkeeper Saves', 'Goalkeeper saves'],
+  ['goals_prevented', 'Goals prevented'],
+  ['Total passes', 'Total passes'],
+  ['Passes accurate', 'Accurate passes'],
+  ['Passes %', 'Pass accuracy (%)'],
 ];
 
 const numeric = (value: string | number | null | undefined): number => {
@@ -131,17 +138,33 @@ export function statRows(stats: readonly TeamStats[], homeId: number): StatRow[]
   const home = stats.find((s) => s.team.id === homeId);
   const away = stats.find((s) => s.team.id !== homeId);
   if (!home || !away) return [];
-  const find = (team: TeamStats, type: string) => team.statistics.find((s) => s.type === type);
 
-  return STAT_LABELS.flatMap(([type, label]): StatRow[] => {
-    const h = find(home, type);
-    const a = find(away, type);
-    if (!h && !a) return [];
-    const hv = numeric(h?.value);
-    const av = numeric(a?.value);
-    const total = hv + av;
-    return [{ label, home: shown(h?.value), away: shown(a?.value), homeShare: total === 0 ? 0.5 : hv / total }];
-  });
+  // Paired by type, never by position: leagues without xG coverage simply lack those rows.
+  const types = [...new Set([...home.statistics, ...away.statistics].map((s) => s.type))];
+  const value = (team: TeamStats, type: string) => team.statistics.find((s) => s.type === type)?.value ?? null;
+  const rank = (type: string) => {
+    const at = STAT_LABELS.findIndex(([t]) => t === type);
+    return at === -1 ? STAT_LABELS.length : at;
+  };
+
+  return types
+    .map((type, i) => ({ type, i }))
+    .sort((a, b) => rank(a.type) - rank(b.type) || a.i - b.i)
+    .flatMap(({ type }): StatRow[] => {
+      const h = value(home, type);
+      const a = value(away, type);
+      // A statistic neither side has a value for is not worth a row of "0 - 0".
+      if (h === null && a === null) return [];
+      const total = numeric(h) + numeric(a);
+      return [
+        {
+          label: STAT_LABELS.find(([t]) => t === type)?.[1] ?? type,
+          home: shown(h),
+          away: shown(a),
+          homeShare: total === 0 ? 0.5 : numeric(h) / total,
+        },
+      ];
+    });
 }
 
 export interface LineupView {

@@ -13,16 +13,17 @@ const NOT_STARTED = ['NS', 'TBD'];
  * head to head only in the competitions we feature.
  */
 export function availableTabs(
-  data: Pick<MatchDetail, 'events' | 'statistics' | 'lineups' | 'featured'> | undefined,
+  data: Pick<MatchDetail, 'events' | 'lineups'> | undefined,
   status: string | undefined,
   hasStats: boolean,
+  featured: boolean,
 ): MatchDetailTab[] {
   return MATCH_DETAIL_TABS.filter((tab) => {
     switch (tab) {
       case 'info':
         return true;
       case 'predictions':
-        return data?.featured === true && !!status && NOT_STARTED.includes(status);
+        return featured && !!status && NOT_STARTED.includes(status);
       case 'summary':
         return (data?.events.length ?? 0) > 0;
       case 'stats':
@@ -32,7 +33,7 @@ export function availableTabs(
       case 'injuries':
       case 'table':
       case 'h2h':
-        return data?.featured === true;
+        return featured;
     }
   });
 }

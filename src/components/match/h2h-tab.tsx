@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,73 +8,174 @@ import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import type { Meeting } from '@/features/match/types';
+import { teamFixturesQuery } from '@/features/matches/teamFixtures';
 import { useTheme } from '@/hooks/use-theme';
 
 const shown = (n: number | null) => (n === null ? '-' : String(n));
 
-/** The tally of the last meetings (each side's wins and the draws), then each one, newest first. */
-export function H2HTab({ meetings, home, away, current }: { meetings: readonly Meeting[]; home: { id: number; name: string }; away: { id: number; name: string }; current: number }) {
-  const { t, i18n } = useTranslation();
+type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
+
+const RESULT_COLOUR = { W: '#16a34a', D: '#9ca3af', L: '#dc2626' } as const;
+
+/** How one team did in a match: win, draw or loss; null before there is a score or when it wasn't playing. */
+function resultFor(m: Row, teamId: number): 'W' | 'D' | 'L' | null {
+  const { home, away } = m.goals;
+  if (home === null || away === null || (m.home.id !== teamId && m.away.id !== teamId)) return null;
+  if (home === away) return 'D';
+  return (m.home.id === teamId ? home > away : away > home) ? 'W' : 'L';
+}
+
+function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 'W' | 'D' | 'L' | null }) {
+  const { i18n } = useTranslation();
   const theme = useTheme();
-  if (meetings.length === 0) return <ThemedText themeColor="textSecondary">{t('match.noH2h')}</ThemedText>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={m.id === current}
+      onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(m.id) } })}
+      style={[styles.meeting, { borderBottomColor: theme.backgroundSelected }]}>
+      <View style={styles.meta}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {new Date(m.date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+          {m.league.name}
+        </ThemedText>
+      </View>
+      <View style={styles.teams}>
+        <View style={styles.side}>
+          <ThemedText numberOfLines={1} style={[styles.name, m.home.winner ? styles.won : null]}>
+            {m.home.name}
+          </ThemedText>
+          <Crest id={m.home.id} size={22} />
+        </View>
+        <ThemedText type="smallBold" style={[styles.score, { color: ACCENT }]}>
+          {shown(m.goals.home)} - {shown(m.goals.away)}
+        </ThemedText>
+        <View style={styles.side}>
+          <Crest id={m.away.id} size={22} />
+          <ThemedText numberOfLines={1} style={[styles.name, { textAlign: 'left' }, m.away.winner ? styles.won : null]}>
+            {m.away.name}
+          </ThemedText>
+        </View>
+        {result ? (
+          <View style={[styles.badge, { backgroundColor: RESULT_COLOUR[result] }]}>
+            <ThemedText style={styles.badgeText}>{result}</ThemedText>
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+type View_ = 'h2h' | 'home' | 'away';
+
+/** One team's own recent results, whoever they played (the clubs we cover). */
+function TeamForm({ team, current }: { team: { id: number; name: string }; current: number }) {
+  const { t } = useTranslation();
+  const { data, isPending, isError, refetch } = useQuery(teamFixturesQuery(team.id));
+  if (isPending) return null;
+  if (isError) return <Retry onPress={() => void refetch()} />;
+  const recent = [...(data?.recent ?? [])].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 10);
+  if (recent.length === 0) return <ThemedText themeColor="textSecondary">{t('match.noForm')}</ThemedText>;
+  return (
+    <View>
+      {recent.map((m) => (
+        <MeetingRow key={m.id} m={m} current={current} result={resultFor(m, team.id)} />
+      ))}
+    </View>
+  );
+}
+
+export function Retry({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.retryBox}>
+      <ThemedText themeColor="textSecondary">{t('matches.error')}</ThemedText>
+      <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}>
+        <ThemedText type="linkPrimary">{t('matches.retry')}</ThemedText>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * Three views, as on the website: the two teams' past meetings, and each team's own
+ * recent results. The tally of the meetings sits above their list.
+ */
+export function H2HTab({
+  meetings,
+  home,
+  away,
+  current,
+  failed,
+  retry,
+}: {
+  meetings: readonly Meeting[];
+  home: { id: number; name: string };
+  away: { id: number; name: string };
+  current: number;
+  failed: boolean;
+  retry: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [view, setView] = useState<View_>('h2h');
 
   const wins = (id: number) => meetings.filter((m) => (m.home.id === id && m.home.winner) || (m.away.id === id && m.away.winner)).length;
-  const draws = meetings.filter((m) => m.home.winner === null && m.away.winner === null && m.goals.home !== null).length;
-
+  const draws = meetings.filter((m) => m.goals.home !== null && m.goals.home === m.goals.away).length;
   const tally = [
     [t('match.h2hWins', { name: home.name }), wins(home.id)],
     [t('match.h2hDraws'), draws],
     [t('match.h2hWins', { name: away.name }), wins(away.id)],
   ] as const;
 
+  const pills: [View_, string][] = [['h2h', t('match.h2h')], ['home', home.name], ['away', away.name]];
+
   return (
     <View style={styles.wrap}>
-      <ThemedText type="smallBold">{t('match.h2hSummary', { count: meetings.length })}</ThemedText>
-      <View style={styles.tally}>
-        {tally.map(([label, n], i) => (
-          <View key={i} style={[styles.box, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText style={styles.big}>{n}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={2} style={styles.centre}>
+      <View style={styles.pills}>
+        {pills.map(([key, label]) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: view === key }}
+            onPress={() => setView(key)}
+            style={[styles.pill, { backgroundColor: view === key ? ACCENT : theme.backgroundElement }]}>
+            <ThemedText type="smallBold" numberOfLines={1} style={{ color: view === key ? '#fff' : theme.text }}>
               {label}
             </ThemedText>
-          </View>
+          </Pressable>
         ))}
       </View>
 
-      {meetings.map((m) => (
-        <Pressable
-          key={m.id}
-          accessibilityRole="button"
-          disabled={m.id === current}
-          onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(m.id) } })}
-          style={[styles.meeting, { borderBottomColor: theme.backgroundSelected }]}>
-          <View style={styles.meta}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {new Date(m.date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-              {m.league.name}
-            </ThemedText>
-          </View>
-          <View style={styles.teams}>
-            <View style={styles.side}>
-              <ThemedText numberOfLines={1} style={[styles.name, m.home.winner ? styles.won : null]}>
-                {m.home.name}
-              </ThemedText>
-              <Crest id={m.home.id} size={22} />
+      {view === 'h2h' &&
+        (failed ? (
+          <Retry onPress={retry} />
+        ) : meetings.length === 0 ? (
+          <ThemedText themeColor="textSecondary">{t('match.noH2h')}</ThemedText>
+        ) : (
+          <>
+            <ThemedText type="smallBold">{t('match.h2hSummary', { count: meetings.length })}</ThemedText>
+            <View style={styles.tally}>
+              {tally.map(([label, n], i) => (
+                <View key={i} style={[styles.box, { backgroundColor: theme.backgroundElement }]}>
+                  <ThemedText style={styles.big}>{n}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" numberOfLines={2} style={styles.centre}>
+                    {label}
+                  </ThemedText>
+                </View>
+              ))}
             </View>
-            <ThemedText type="smallBold" style={[styles.score, { color: ACCENT }]}>
-              {shown(m.goals.home)} - {shown(m.goals.away)}
-            </ThemedText>
-            <View style={styles.side}>
-              <Crest id={m.away.id} size={22} />
-              <ThemedText numberOfLines={1} style={[styles.name, { textAlign: 'left' }, m.away.winner ? styles.won : null]}>
-                {m.away.name}
-              </ThemedText>
+            <View>
+              {meetings.map((m) => (
+                <MeetingRow key={m.id} m={m} current={current} />
+              ))}
             </View>
-          </View>
-        </Pressable>
-      ))}
+          </>
+        ))}
+      {view === 'home' && <TeamForm team={home} current={current} />}
+      {view === 'away' && <TeamForm team={away} current={current} />}
     </View>
   );
 }
@@ -89,5 +192,11 @@ const styles = StyleSheet.create({
   side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   name: { flex: 1, textAlign: 'right' },
   won: { fontWeight: '700' },
+  pills: { flexDirection: 'row', gap: Spacing.two },
+  pill: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
+  badge: { width: 22, height: 22, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#fff', fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  retryBox: { alignItems: 'center', gap: Spacing.one },
+  retry: { minHeight: 44, justifyContent: 'center' },
   score: { minWidth: 52, textAlign: 'center' },
 });
