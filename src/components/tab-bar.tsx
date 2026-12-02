@@ -1,0 +1,69 @@
+import { Image } from 'expo-image';
+import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+
+/** Outlined when not selected, filled when selected: one pair of pictures per tab. */
+const pair = (outline: number, filled: number) => ({ default: outline, selected: filled });
+const ICONS: Record<string, { default: number; selected: number }> = {
+  matches: pair(require('../../assets/tab-icons/matches.png'), require('../../assets/tab-icons/matches-filled.png')),
+  news: pair(require('../../assets/tab-icons/news.png'), require('../../assets/tab-icons/news-filled.png')),
+  tables: pair(require('../../assets/tab-icons/tables.png'), require('../../assets/tab-icons/tables-filled.png')),
+  xi: pair(require('../../assets/tab-icons/xi.png'), require('../../assets/tab-icons/xi-filled.png')),
+  me: pair(require('../../assets/tab-icons/me.png'), require('../../assets/tab-icons/me-filled.png')),
+};
+
+/**
+ * The bottom bar. The selected tab sits in a pill that wraps its picture AND its name, filled with the
+ * opposite of the theme (white in the dark theme, black in the light one), with the picture and name drawn
+ * in the theme's own background colour so they read on it. The other tabs are plain, in the secondary colour.
+ */
+export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+
+  return (
+    <View style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected, paddingBottom: Math.max(insets.bottom, 8) }]} role="tablist">
+      {state.routes.map((route, index) => {
+        const focused = index === state.index;
+        const options = descriptors[route.key]?.options;
+        const label = typeof options?.title === 'string' ? options.title : route.name;
+        const icon = ICONS[route.name];
+        const tint = focused ? colors.background : colors.textSecondary;
+
+        const onPress = () => {
+          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+        };
+
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={label}
+            onPress={onPress}
+            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+            style={styles.item}>
+            <View style={[styles.pill, focused && { backgroundColor: colors.text }]}>
+              {icon ? <Image source={focused ? icon.selected : icon.default} style={styles.icon} tintColor={tint} contentFit="contain" /> : null}
+              <Text numberOfLines={1} style={[styles.label, { color: tint }]}>
+                {label}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
+  pill: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 64, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 18 },
+  icon: { width: 24, height: 24 },
+  label: { fontSize: 11, fontWeight: '600' },
+});
