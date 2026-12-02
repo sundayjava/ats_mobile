@@ -33,11 +33,12 @@ export const fixturesQuery = (day: string) => {
  * once. Whatever was last fetched, even from the previous visit (it is kept
  * on the phone), is shown at once while a fresh copy loads quietly.
  */
-export function useFixtures(day: string) {
+export function useFixtures(day: string, enabled = true) {
   const isToday = day === dayKey(new Date());
 
   return useQuery({
     ...fixturesQuery(day),
+    enabled,
     refetchInterval: (query) =>
       query.state.data?.some(isLive) ? LIVE_REFRESH_MS : isToday ? TODAY_REFRESH_MS : false,
     placeholderData: (previous) => previous,

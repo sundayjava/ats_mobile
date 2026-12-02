@@ -1,4 +1,5 @@
-import { buildMatchRows } from '../rows';
+import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '../rows';
+import type { TeamFixtures } from '../teamFixtures';
 import type { Fixture } from '../types';
 
 const fx = (id: number, over: Partial<Fixture> = {}): Fixture => ({
@@ -12,57 +13,61 @@ const fx = (id: number, over: Partial<Fixture> = {}): Fixture => ({
   ...over,
 });
 
-const labels = { yourClub: 'Your club', following: 'Following', liveNow: 'Live now' };
-const NONE = { primary: null, others: [] as number[] };
+const labels: RowLabels = {
+  liveNow: 'Live now',
+  following: 'Following',
+  comingUp: 'Coming up',
+  nextMatches: 'Next matches',
+  recent: 'Recent results',
+  formatDay: (iso) => iso.slice(0, 10),
+};
+const NONE = new Set<number>();
+const live = { short: '2H', elapsed: 70, extra: null };
 
-describe('the day as one list of rows', () => {
+const titles = (rows: MatchListRow[]) => rows.filter((r) => r.type === 'header').map((r) => (r as { title: string }).title);
+const ids = (rows: MatchListRow[]) => rows.filter((r) => r.type === 'match').map((r) => (r as { fixture: Fixture }).fixture.id);
+
+describe('Live: the day, live first', () => {
   it('has a heading before each group and a row per match', () => {
-    const rows = buildMatchRows([fx(1), fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } })], NONE, labels, false);
+    const rows = buildLiveRows([fx(1), fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } })], NONE, labels, false);
     expect(rows.map((r) => r.type)).toEqual(['header', 'match', 'header', 'match']);
   });
 
-  it('lists the followed club first, marked, then live, then the rest', () => {
+  it('puts what is in play first, then the rest by competition, and marks followed clubs wherever they sit', () => {
     const mine = fx(1, { home: { id: 42, name: 'Arsenal' } });
-    const live = fx(2, { status: { short: '2H', elapsed: 70, extra: null } });
-    const rows = buildMatchRows([fx(3), live, mine], { primary: 42, others: [] }, labels, false);
-    const titles = rows.filter((r) => r.type === 'header').map((r) => (r as { title: string }).title);
-    expect(titles).toEqual(['Your club', 'Live now', 'Premier League']);
-    const first = rows.find((r) => r.type === 'match') as { highlight: boolean };
-    expect(first.highlight).toBe(true);
+    const inPlay = fx(2, { status: live });
+    const rows = buildLiveRows([fx(3), inPlay, mine], new Set([42]), labels, false);
+    expect(titles(rows)).toEqual(['Live now', 'Premier League']);
+    const marked = rows.filter((r) => r.type === 'match' && r.highlight).map((r) => (r as { fixture: Fixture }).fixture.id);
+    expect(marked).toEqual([1]);
+    expect(ids(rows)).toContain(1);
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
-    expect(buildMatchRows(Array.from({ length: 6 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
+    expect(buildLiveRows(Array.from({ length: 6 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
 
-    const rows = buildMatchRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildLiveRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), NONE, labels);
     expect(rows.some((r) => r.type === 'ad')).toBe(true);
     expect(rows[0]!.type).toBe('header');
     expect(rows[rows.length - 1]!.type).toBe('match');
-    // An ad always sits right after a match, never after a heading.
     rows.forEach((row, i) => {
       if (row.type === 'ad') expect(rows[i - 1]!.type).toBe('match');
     });
   });
 
   it('gives every row a unique key', () => {
-    const rows = buildMatchRows(Array.from({ length: 40 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildLiveRows(Array.from({ length: 40 }, (_, i) => fx(i + 1)), NONE, labels);
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
   });
 
   it('draws a line under a match only when another match follows it', () => {
-    const rows = buildMatchRows(
-      [fx(1), fx(2), fx(3, { league: { id: 140, name: 'La Liga', country: 'Spain' } })],
-      NONE,
-      labels,
-      false,
-    );
+    const rows = buildLiveRows([fx(1), fx(2), fx(3, { league: { id: 140, name: 'La Liga', country: 'Spain' } })], NONE, labels, false);
     const lines = rows.filter((r) => r.type === 'match').map((r) => (r as { divider: boolean }).divider);
-    // PL: match 1 (followed by match 2: line), match 2 (followed by a heading: none); La Liga: match 3 (last: none).
     expect(lines).toEqual([true, false, false]);
   });
 
   it('takes the line away where an ad now sits between two matches', () => {
-    const rows = buildMatchRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildLiveRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), NONE, labels);
     rows.forEach((row, i) => {
       if (row.type === 'match') expect(row.divider).toBe(rows[i + 1]?.type === 'match');
     });
@@ -70,6 +75,59 @@ describe('the day as one list of rows', () => {
   });
 
   it('is empty for no matches', () => {
-    expect(buildMatchRows([], NONE, labels)).toEqual([]);
+    expect(buildLiveRows([], NONE, labels)).toEqual([]);
+  });
+});
+
+describe('Your club: now, next, then recent', () => {
+  const team: TeamFixtures = {
+    live: [fx(1, { status: live })],
+    upcoming: [fx(2, { date: '2026-12-05T15:00:00+00:00' }), fx(3, { date: '2026-12-05T18:00:00+00:00' }), fx(4, { date: '2026-12-09T15:00:00+00:00' })],
+    recent: [fx(5, { status: { short: 'FT', elapsed: 90, extra: null } })],
+  };
+
+  it('lists what is in play, the coming matches under their day, then recent results', () => {
+    const rows = buildClubRows(team, labels);
+    expect(titles(rows)).toEqual(['Live now', '2026-12-05', '2026-12-09', 'Recent results']);
+    expect(ids(rows)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('has no ads, and is empty for a club with nothing', () => {
+    expect(buildClubRows({ live: [], upcoming: [], recent: [] }, labels)).toEqual([]);
+    const many: TeamFixtures = { live: [], upcoming: Array.from({ length: 20 }, (_, i) => fx(i + 1, { date: `2026-12-${String(i + 1).padStart(2, '0')}T15:00:00+00:00` })), recent: [] };
+    expect(buildClubRows(many, labels).some((r) => r.type === 'ad')).toBe(false);
+  });
+});
+
+describe('Following: the day, then what is ahead, then the day anyway', () => {
+  const arsenal = 42;
+  const chelsea = 49;
+  const followed = new Set([arsenal, chelsea]);
+
+  it('lists every followed club\'s match that day, in play first', () => {
+    const day = [fx(1), fx(2, { home: { id: arsenal, name: 'Arsenal' }, status: live }), fx(3, { away: { id: chelsea, name: 'Chelsea' } })];
+    const { rows, kind } = buildFollowingRows(day, followed, [], labels, false);
+    expect(kind).toBe('day');
+    expect(titles(rows)).toEqual(['Live now', 'Following']);
+    expect(ids(rows)).toEqual([2, 3]);
+  });
+
+  it('when none plays that day, shows each club\'s next match by day, once if two clubs meet', () => {
+    const meet = fx(10, { home: { id: arsenal, name: 'Arsenal' }, away: { id: chelsea, name: 'Chelsea' }, date: '2026-12-06T15:00:00+00:00' });
+    const later = fx(11, { home: { id: 7, name: 'X' }, away: { id: chelsea, name: 'Chelsea' }, date: '2026-12-08T15:00:00+00:00' });
+    const { rows, kind } = buildFollowingRows([fx(1)], followed, [meet, meet, later], labels, false);
+    expect(kind).toBe('ahead');
+    expect(titles(rows)).toEqual(['2026-12-06', '2026-12-08']);
+    expect(ids(rows)).toEqual([10, 11]);
+  });
+
+  it('falls back to the day\'s matches when nothing ahead is known, so it is never empty', () => {
+    const { rows, kind } = buildFollowingRows([fx(1), fx(2)], followed, [], labels, false);
+    expect(kind).toBe('fallback');
+    expect(ids(rows)).toEqual([1, 2]);
+  });
+
+  it('is empty on a day with no matches at all and nothing ahead', () => {
+    expect(buildFollowingRows([], followed, [], labels).rows).toEqual([]);
   });
 });

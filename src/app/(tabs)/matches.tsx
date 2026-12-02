@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -7,25 +8,55 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DayStrip } from '@/components/matches/day-strip';
 import { MatchRow } from '@/components/matches/match-row';
+import { MatchTabs } from '@/components/matches/match-tabs';
 import { MatchSkeleton } from '@/components/matches/match-skeleton';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
-import { selectPrimary, useClub } from '@/features/club/store';
+import { useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
-import { buildMatchRows, type MatchListRow } from '@/features/matches/rows';
+import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
+import { DEFAULT_TAB, isMatchTab, type MatchTab, TAB_STORAGE_KEY, usesDayStrip } from '@/features/matches/tabs';
+import { useNextMatches, useTeamFixtures } from '@/features/matches/teamFixtures';
 import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches/useFixtures';
 
 export default function MatchesScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const clubs = useClub((s) => s.clubs);
-  const club = useClub(selectPrimary);
   const days = useMemo(() => dayStrip(new Date()), []);
   const [day, setDay] = useState(dayKey(new Date()));
-  const { data, isPending, isError, refetch } = useFixtures(day);
+
+  // The view last used is the one the screen opens on next time.
+  const [tab, setTab] = useState<MatchTab>(DEFAULT_TAB);
+  useEffect(() => {
+    AsyncStorage.getItem(TAB_STORAGE_KEY)
+      .then((saved) => isMatchTab(saved) && setTab(saved))
+      .catch(() => undefined);
+  }, []);
+  const chooseTab = (next: MatchTab) => {
+    setTab(next);
+    AsyncStorage.setItem(TAB_STORAGE_KEY, next).catch(() => undefined);
+  };
+
+  const primary = clubs[0] ?? null;
+  const followed = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
+
+  // Each view asks only for what it shows: the day's matches for Live and Following, the club's own
+  // matches for Your club, and each followed club's next match only on a day when none of them plays.
+  const dayQuery = useFixtures(day, usesDayStrip(tab));
+  const clubQuery = useTeamFixtures(tab === 'club' ? (primary?.id ?? null) : null);
+  const dayHasFollowed = (dayQuery.data ?? []).some((f) => followed.has(f.home.id) || followed.has(f.away.id));
+  const ahead = useNextMatches(
+    clubs.map((c) => c.id),
+    tab === 'following' && dayQuery.data !== undefined && !dayHasFollowed,
+  );
+
+  const active = tab === 'club' ? clubQuery : dayQuery;
+  const { isError, refetch } = active;
+  const isPending = tab === 'club' ? clubQuery.isPending && primary !== null : dayQuery.isPending || (tab === 'following' && !dayHasFollowed && ahead.isPending);
 
   // The pull-to-refresh spinner shows only for a pull. The quiet refreshes that
   // keep live scores moving never show one: nothing on screen should say "loading".
@@ -42,19 +73,32 @@ export default function MatchesScreen() {
   // Once a day is on screen, its neighbours are fetched quietly behind it, so
   // moving to tomorrow or yesterday is instant rather than a wait.
   useEffect(() => {
-    if (data === undefined) return;
+    if (dayQuery.data === undefined || !usesDayStrip(tab)) return;
     for (const next of neighbouringDays(day)) void queryClient.prefetchQuery(fixturesQuery(next));
-  }, [data, day, queryClient]);
+  }, [dayQuery.data, day, tab, queryClient]);
 
-  const rows = useMemo(
-    () =>
-      buildMatchRows(
-        data ?? [],
-        { primary: clubs[0]?.id ?? null, others: clubs.slice(1).map((c) => c.id) },
-        { yourClub: t('matches.yourClub'), following: t('matches.following'), liveNow: t('matches.liveNow') },
-      ),
-    [data, clubs, t],
+  const labels = useMemo<RowLabels>(
+    () => ({
+      liveNow: t('matches.liveNow'),
+      following: t('matches.following'),
+      comingUp: t('matches.comingUp'),
+      nextMatches: t('matches.nextMatches'),
+      recent: t('matches.recent'),
+      formatDay: (iso) => new Date(iso).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }),
+    }),
+    [t],
   );
+
+  const { rows, note } = useMemo((): { rows: MatchListRow[]; note: string | null } => {
+    if (tab === 'club') return { rows: clubQuery.data ? buildClubRows(clubQuery.data, labels) : [], note: null };
+    if (tab === 'live') return { rows: buildLiveRows(dayQuery.data ?? [], followed, labels), note: null };
+    if (clubs.length === 0 || dayQuery.data === undefined) return { rows: [], note: null };
+    const built = buildFollowingRows(dayQuery.data, followed, ahead.matches, labels);
+    return {
+      rows: built.rows,
+      note: built.kind === 'ahead' ? t('matches.noFollowedDay') : built.kind === 'fallback' ? t('matches.noFollowedFallback') : null,
+    };
+  }, [tab, clubQuery.data, dayQuery.data, followed, ahead.matches, clubs.length, labels, t]);
 
   const renderItem = useCallback(({ item }: { item: MatchListRow }) => {
     switch (item.type) {
@@ -81,17 +125,18 @@ export default function MatchesScreen() {
   const header = (
     <View style={styles.header}>
       <ScreenTitle>{t('tabs.matches')}</ScreenTitle>
-      <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />
-      {!club && (
-        <Link href="/onboarding" asChild>
-          <Pressable accessibilityRole="button" style={styles.cta}>
-            <ThemedText>{t('matches.pickClub')}</ThemedText>
-            <ThemedText type="linkPrimary">{t('matches.pickClubButton')}</ThemedText>
-          </Pressable>
-        </Link>
-      )}
+      <MatchTabs selected={tab} onSelect={chooseTab} labels={{ live: t('matches.tabLive'), club: t('matches.yourClub'), following: t('matches.following') }} />
+      {usesDayStrip(tab) && <DayStrip days={days} selected={day} onSelect={setDay} todayLabel={t('matches.today')} />}
+      {note ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {note}
+        </ThemedText>
+      ) : null}
     </View>
   );
+
+  // No club, no list for the tabs that are about clubs: say how to get one.
+  const needsClub = (tab === 'club' && !primary) || (tab === 'following' && clubs.length === 0);
 
   return (
     <ThemedView style={styles.root}>
@@ -102,7 +147,14 @@ export default function MatchesScreen() {
           renderItem={renderItem}
           ListHeaderComponent={header}
           ListEmptyComponent={
-            isPending ? (
+            needsClub ? (
+              <Link href="/onboarding" asChild>
+                <Pressable accessibilityRole="button" style={styles.cta}>
+                  <ThemedText>{t('matches.followClubs')}</ThemedText>
+                  <ThemedText type="linkPrimary">{t('matches.followClubsButton')}</ThemedText>
+                </Pressable>
+              </Link>
+            ) : isPending ? (
               <MatchSkeleton />
             ) : isError ? (
               <View style={styles.center}>
@@ -112,7 +164,7 @@ export default function MatchesScreen() {
                 </Pressable>
               </View>
             ) : (
-              <ThemedText themeColor="textSecondary">{t('matches.nothing')}</ThemedText>
+              <ThemedText themeColor="textSecondary">{tab === 'club' ? t('matches.noClubMatches') : t('matches.nothing')}</ThemedText>
             )
           }
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}
