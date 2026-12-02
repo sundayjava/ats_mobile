@@ -1,4 +1,4 @@
-import { type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, withLongListAd } from '../placement';
+import { ARTICLE_ADS, type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, withLongListAd } from '../placement';
 
 type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
@@ -87,5 +87,23 @@ describe('where ads go in a list', () => {
     expect(NEWS_FEED_ADS.gaps).toEqual([2, 3]);
     const out = insertAds(items(20), isContent, NEWS_FEED_ADS);
     expect(gapsOf(out).slice(0, 5)).toEqual([2, 2, 3, 2, 3]);
+  });
+});
+
+describe('article ads', () => {
+  const body = (n: number) => Array.from({ length: n }, (_, i) => ({ type: i % 4 === 3 ? 'h' : 'p', id: i }));
+  const layout = (rows: { type: string }[]) =>
+    insertAds(rows, (r) => r.type === 'p', ARTICLE_ADS).map((r) => (r.type === 'ad' ? 'ad' : r.type));
+
+  it('puts an ad after the second paragraph, then every third or second', () => {
+    const out = layout(Array.from({ length: 9 }, () => ({ type: 'p' })));
+    expect(out).toEqual(['p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p', 'ad', 'p', 'p']);
+  });
+  it('gives a short article one ad and never ends on one', () => {
+    expect(layout(Array.from({ length: 3 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'ad', 'p']);
+    expect(layout(Array.from({ length: 2 }, () => ({ type: 'p' })))).toEqual(['p', 'p']);
+  });
+  it('counts only paragraphs, not headings', () => {
+    expect(layout(body(4)).filter((x) => x === 'ad')).toHaveLength(1);
   });
 });

@@ -5,12 +5,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { ARTICLE_ADS, insertAds } from '@/features/ads/placement';
 import type { Block, Run } from '@/features/news/types';
 import { useTheme } from '@/hooks/use-theme';
-
-/** An article with at least this many blocks gets one ad inside it, after the fourth. */
-const AD_AFTER = 4;
-const MIN_BLOCKS_FOR_AD = 9;
 
 /** Words with their bold, italic and links, as one run of text. A link opens in the in-app browser. */
 function Runs({ runs, color, size = 17 }: { runs: Run[]; color: string; size?: number }) {
@@ -36,16 +33,20 @@ function Runs({ runs, color, size = 17 }: { runs: Run[]; color: string; size?: n
 /** The article's body, block by block. Nothing here interprets markup: the blocks are already plain data. */
 export function ArticleBlocks({ blocks }: { blocks: readonly Block[] }) {
   const theme = useTheme();
-  const withAd = blocks.length >= MIN_BLOCKS_FOR_AD;
+  // An ad after every second or third paragraph, so a long article carries several and a short one at least one.
+  const rows = insertAds(blocks, (b) => b.type === 'p', ARTICLE_ADS);
 
   return (
     <View style={styles.body}>
-      {blocks.map((block, i) => (
-        <View key={i}>
-          <BlockView block={block} color={theme.text} muted={theme.textSecondary} line={theme.backgroundSelected} />
-          {withAd && i === AD_AFTER - 1 && <ListAd />}
-        </View>
-      ))}
+      {rows.map((row, i) =>
+        'type' in row && row.type === 'ad' ? (
+          <ListAd key={row.key} />
+        ) : (
+          <View key={i}>
+            <BlockView block={row as Block} color={theme.text} muted={theme.textSecondary} line={theme.backgroundSelected} />
+          </View>
+        ),
+      )}
     </View>
   );
 }
