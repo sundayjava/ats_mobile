@@ -27,10 +27,10 @@ export interface AdRule {
 export const MATCH_LIST_ADS: AdRule = { first: 5, gaps: [10, 9, 12], minAfter: 1 };
 /**
  * The news feed is made of BLOCKS (a lead story, a row of two, a headlines list), so
- * ads sit between blocks, never inside one: after the third block, then every three or
- * four, in a pattern that repeats.
+ * ads sit between blocks, never inside one: after the second block, then every two or
+ * three, in a pattern that repeats.
  */
-export const NEWS_FEED_ADS: AdRule = { first: 3, gaps: [3, 4], minAfter: 1 };
+export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [2, 3], minAfter: 1 };
 
 /**
  * An article's body: counted in paragraphs (headings, lists, quotes and images are not), an ad after the

@@ -82,11 +82,11 @@ describe('where ads go in a list', () => {
     expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([5, 12, 12]);
   });
 
-  it('puts news ads between blocks, after the third and then every three or four', () => {
-    expect(NEWS_FEED_ADS.first).toBe(3);
-    expect(NEWS_FEED_ADS.gaps).toEqual([3, 4]);
+  it('puts news ads between blocks, after the second and then every two or three', () => {
+    expect(NEWS_FEED_ADS.first).toBe(2);
+    expect(NEWS_FEED_ADS.gaps).toEqual([2, 3]);
     const out = insertAds(items(20), isContent, NEWS_FEED_ADS);
-    expect(gapsOf(out).slice(0, 5)).toEqual([3, 3, 4, 3, 4]);
+    expect(gapsOf(out).slice(0, 5)).toEqual([2, 2, 3, 2, 3]);
   });
 });
 
