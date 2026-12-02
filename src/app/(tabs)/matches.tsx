@@ -81,14 +81,9 @@ export default function MatchesScreen() {
 
   const labels = useMemo<RowLabels>(
     () => ({
-      liveNow: t('matches.liveNow'),
-      following: t('matches.following'),
-      comingUp: t('matches.comingUp'),
-      nextMatches: t('matches.nextMatches'),
-      recent: t('matches.recent'),
       formatDay: (iso) => new Date(iso).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }),
     }),
-    [t],
+    [],
   );
 
   const { rows, note } = useMemo((): { rows: MatchListRow[]; note: string | null } => {

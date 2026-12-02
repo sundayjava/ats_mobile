@@ -13,14 +13,7 @@ const fx = (id: number, over: Partial<Fixture> = {}): Fixture => ({
   ...over,
 });
 
-const labels: RowLabels = {
-  liveNow: 'Live now',
-  following: 'Following',
-  comingUp: 'Coming up',
-  nextMatches: 'Next matches',
-  recent: 'Recent results',
-  formatDay: (iso) => iso.slice(0, 10),
-};
+const labels: RowLabels = { formatDay: (iso) => iso.slice(0, 10) };
 const NONE = new Set<number>();
 const live = { short: '2H', elapsed: 70, extra: null };
 
@@ -33,14 +26,20 @@ describe('Live: the day, live first', () => {
     expect(rows.map((r) => r.type)).toEqual(['header', 'match', 'header', 'match']);
   });
 
-  it('puts what is in play first, then the rest by competition, and marks followed clubs wherever they sit', () => {
+  it('groups by competition with no "live" heading: a competition with a match in play first, in play first inside it', () => {
     const mine = fx(1, { home: { id: 42, name: 'Arsenal' } });
     const inPlay = fx(2, { status: live });
-    const rows = buildLiveRows([fx(3), inPlay, mine], new Set([42]), labels, false);
-    expect(titles(rows)).toEqual(['Live now', 'Premier League']);
+    const liga = fx(4, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live });
+    const rows = buildLiveRows([fx(3), mine, inPlay, liga], new Set([42]), labels, false);
+    expect(titles(rows)).toEqual(['Premier League', 'La Liga']);
+    expect(ids(rows)).toEqual([2, 1, 3, 4]);
     const marked = rows.filter((r) => r.type === 'match' && r.highlight).map((r) => (r as { fixture: Fixture }).fixture.id);
     expect(marked).toEqual([1]);
-    expect(ids(rows)).toContain(1);
+  });
+
+  it('puts a competition with a match in play ahead of one that ranks higher', () => {
+    const rows = buildLiveRows([fx(1), fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live })], NONE, labels, false);
+    expect(titles(rows)).toEqual(['La Liga', 'Premier League']);
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
@@ -86,10 +85,11 @@ describe('Your club: now, next, then recent', () => {
     recent: [fx(5, { status: { short: 'FT', elapsed: 90, extra: null } })],
   };
 
-  it('lists what is in play, the coming matches under their day, then recent results', () => {
+  it('lists what is in play, then the coming matches under their day, then the last results; no live, recent or club heading and no marks', () => {
     const rows = buildClubRows(team, labels);
-    expect(titles(rows)).toEqual(['Live now', '2026-12-05', '2026-12-09', 'Recent results']);
+    expect(titles(rows)).toEqual(['2026-12-05', '2026-12-09', '2026-11-30']);
     expect(ids(rows)).toEqual([1, 2, 3, 4, 5]);
+    expect(rows.every((r) => r.type !== 'match' || !r.highlight)).toBe(true);
   });
 
   it('has no ads, and is empty for a club with nothing', () => {
@@ -104,12 +104,13 @@ describe('Following: the day, then what is ahead, then the day anyway', () => {
   const chelsea = 49;
   const followed = new Set([arsenal, chelsea]);
 
-  it('lists every followed club\'s match that day, in play first', () => {
+  it('lists every followed club\'s match that day, in play first, with no headings and no marks', () => {
     const day = [fx(1), fx(2, { home: { id: arsenal, name: 'Arsenal' }, status: live }), fx(3, { away: { id: chelsea, name: 'Chelsea' } })];
     const { rows, kind } = buildFollowingRows(day, followed, [], labels, false);
     expect(kind).toBe('day');
-    expect(titles(rows)).toEqual(['Live now', 'Following']);
+    expect(titles(rows)).toEqual([]);
     expect(ids(rows)).toEqual([2, 3]);
+    expect(rows.every((r) => r.type !== 'match' || !r.highlight)).toBe(true);
   });
 
   it('when none plays that day, shows each club\'s next match by day, once if two clubs meet', () => {

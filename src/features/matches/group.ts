@@ -56,3 +56,29 @@ export function groupFixtures(
 
   return { mine, following, live, leagues };
 }
+
+/**
+ * Every match grouped by competition, the order people look for first. A competition with a match
+ * in play comes first, and in play comes first inside each group, then by kick-off.
+ */
+export function groupByLeague(fixtures: readonly Fixture[]): LeagueGroup[] {
+  const groups = new Map<number, LeagueGroup>();
+  for (const fixture of fixtures) {
+    const group = groups.get(fixture.league.id) ?? { league: fixture.league, fixtures: [] };
+    group.fixtures.push(fixture);
+    groups.set(fixture.league.id, group);
+  }
+
+  const inPlay = (list: readonly Fixture[]) => list.some(isLive);
+  for (const group of groups.values()) {
+    group.fixtures.sort((a, b) => Number(isLive(b)) - Number(isLive(a)) || byKickoff(a, b));
+  }
+
+  return [...groups.values()].sort(
+    (a, b) =>
+      Number(inPlay(b.fixtures)) - Number(inPlay(a.fixtures)) ||
+      rank(a.league.id) - rank(b.league.id) ||
+      a.league.country.localeCompare(b.league.country) ||
+      a.league.name.localeCompare(b.league.name),
+  );
+}

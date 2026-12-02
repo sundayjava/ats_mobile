@@ -1,6 +1,6 @@
 import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement';
 
-import { groupFixtures } from './group';
+import { groupByLeague } from './group';
 import type { TeamFixtures } from './teamFixtures';
 import { type Fixture, isLive } from './types';
 
@@ -11,11 +11,6 @@ export type MatchListRow =
 
 /** The words the lists use, passed in so the building stays pure and testable. */
 export interface RowLabels {
-  liveNow: string;
-  following: string;
-  comingUp: string;
-  nextMatches: string;
-  recent: string;
   /** "Saturday 6 Dec" for a match's day, in the phone's language. */
   formatDay: (iso: string) => string;
 }
@@ -60,38 +55,44 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
   return withAdRows;
 }
 
-/** A day's matches as the "Live" tab shows them: what is in play first, then the rest by competition. Clubs followed are marked. */
-export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, labels: RowLabels, withAds = true): MatchListRow[] {
-  const { live, leagues } = groupFixtures(fixtures, { primary: null, others: [] });
+/**
+ * A day's matches as the "Live" tab shows them: grouped by competition, the competitions with a match
+ * in play first, and in play first inside each. There is no "live" heading: the red minute says it.
+ * Clubs followed are marked wherever they sit.
+ */
+export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
-  const mark = (list: readonly Fixture[]) => list.filter((f) => plays(f, followed));
+  const groups = groupByLeague(fixtures);
 
-  // A followed club's match is marked wherever it sits.
-  const sectionMarked = (key: string, title: string, subtitle: string | undefined, list: readonly Fixture[]) => {
-    const marked = new Set(mark(list).map((f) => f.id));
-    if (list.length === 0) return;
-    rows.push({ type: 'header', key: `h-${key}`, title, subtitle });
-    for (const fixture of list) rows.push({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight: marked.has(fixture.id), divider: false });
-  };
-
-  sectionMarked('live', labels.liveNow, undefined, live);
-  for (const { league, fixtures: list } of leagues) sectionMarked(`l${league.id}`, league.name, league.country, list);
+  for (const { league, fixtures: list } of groups) {
+    rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country });
+    for (const fixture of list) {
+      rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
+    }
+  }
   return finish(rows, withAds);
 }
 
-/** "Your club": what is in play, then what is coming day by day, then the last results. */
+/**
+ * "Your club": what is in play, then what is coming, then the last results. The only headings are
+ * the days (a match's date is information); there is no "live", "recent" or club heading, and no mark
+ * on the rows, because everything on this tab is the club's.
+ */
 export function buildClubRows(team: TeamFixtures, labels: RowLabels): MatchListRow[] {
   const { rows, section } = builder();
-  section('club-live', labels.liveNow, undefined, team.live, true);
+  const byDay = (key: string, list: readonly Fixture[]) => {
+    const days = new Map<string, Fixture[]>();
+    for (const fixture of list) days.set(dayOf(fixture.date), [...(days.get(dayOf(fixture.date)) ?? []), fixture]);
+    for (const [day, matches] of days) section(`${key}-${day}`, labels.formatDay(matches[0]!.date), undefined, matches);
+  };
 
-  const days = new Map<string, Fixture[]>();
-  for (const fixture of team.upcoming) {
-    const key = dayOf(fixture.date);
-    days.set(key, [...(days.get(key) ?? []), fixture]);
+  const live = new Map(team.live.map((f) => [f.id, f]));
+  // What is in play sits at the top with no heading of its own.
+  for (const fixture of live.values()) {
+    rows.push({ type: 'match', key: `m-club-live-${fixture.id}`, fixture, highlight: false, divider: false });
   }
-  for (const [key, list] of days) section(`club-${key}`, labels.formatDay(list[0]!.date), undefined, list, true);
-
-  section('club-recent', labels.recent, undefined, team.recent);
+  byDay('club-next', team.upcoming);
+  byDay('club-past', team.recent);
   return finish(rows, false);
 }
 
@@ -112,10 +113,12 @@ export function buildFollowingRows(
 ): { rows: MatchListRow[]; kind: FollowingKind } {
   const mine = dayFixtures.filter((f) => plays(f, followed)).sort(byKickoff);
 
+  const plain = (list: readonly Fixture[], key: string) =>
+    list.map((fixture): MatchListRow => ({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight: false, divider: false }));
+
   if (mine.length > 0) {
-    const { rows, section } = builder();
-    section('f-live', labels.liveNow, undefined, mine.filter(isLive), true);
-    section('f-day', labels.following, undefined, mine.filter((f) => !isLive(f)), true);
+    // No headings and no marks: it is all the followed clubs'. What is in play is first.
+    const rows = [...plain(mine.filter(isLive), 'f-live'), ...plain(mine.filter((f) => !isLive(f)), 'f-day')];
     return { rows: finish(rows, withAds), kind: 'day' };
   }
 
@@ -123,10 +126,10 @@ export function buildFollowingRows(
   const ahead = [...new Map(next.map((f) => [f.id, f])).values()].sort(byKickoff).slice(0, 6);
   if (ahead.length > 0) {
     const { rows, section } = builder();
-    section('a-live', labels.liveNow, undefined, ahead.filter(isLive), true);
+    for (const row of plain(ahead.filter(isLive), 'a-live')) rows.push(row);
     const days = new Map<string, Fixture[]>();
     for (const fixture of ahead.filter((f) => !isLive(f))) days.set(dayOf(fixture.date), [...(days.get(dayOf(fixture.date)) ?? []), fixture]);
-    for (const [key, list] of days) section(`a-${key}`, labels.formatDay(list[0]!.date), undefined, list, true);
+    for (const [key, list] of days) section(`a-${key}`, labels.formatDay(list[0]!.date), undefined, list);
     return { rows: finish(rows, false), kind: 'ahead' };
   }
 
