@@ -8,7 +8,7 @@ export interface LeagueGroup {
 /** The competitions people look for first, in this order; every other one follows by country then name. */
 const FIRST = [2, 39, 140, 135, 78, 61, 3, 848, 94, 88, 203, 307, 253];
 
-const rank = (leagueId: number) => {
+export const rank = (leagueId: number) => {
   const at = FIRST.indexOf(leagueId);
   return at === -1 ? FIRST.length : at;
 };

@@ -38,6 +38,14 @@ describe('Live: the day, live first', () => {
     expect(marked).toEqual([1]);
   });
 
+  it('puts live matches of featured competitions first in the live run, the others by ranking', () => {
+    const brazil = fx(1, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
+    const japan = fx(2, { league: { id: 98, name: 'J1 League', country: 'Japan' }, status: live });
+    const liga = fx(3, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live });
+    const pl = fx(4, { status: live });
+    expect(ids(buildLiveRows([japan, brazil, liga, pl], NONE, labels, false))).toEqual([4, 3, 1, 2]);
+  });
+
   it('then the featured competitions, then every other one by ranking', () => {
     const other = fx(1, { league: { id: 71, name: 'Serie A', country: 'Brazil' } });
     const liga = fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } });

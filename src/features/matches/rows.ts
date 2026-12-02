@@ -2,7 +2,7 @@ import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement'
 
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 
-import { groupByLeague } from './group';
+import { groupByLeague, rank } from './group';
 import type { TeamFixtures } from './teamFixtures';
 import { type Fixture, isLive } from './types';
 
@@ -62,14 +62,23 @@ const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
 
 /**
  * A day's matches as the "Live" tab shows them: every match in play first, in one run with no league
- * heading (the red minute says it), then the rest grouped by competition under its name: the featured
+ * heading (the red minute says it; the featured competitions' matches lead it, the others follow by
+ * ranking), then the rest grouped by competition under its name: the featured
  * competitions first, then every other one by how much people look for it. Clubs followed are marked
  * wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
 
-  for (const fixture of fixtures.filter(isLive).sort(byKickoff)) {
+  // The live run: featured competitions' matches first, the others by how much people look for their competition, then by kick-off.
+  const byImportance = (a: Fixture, b: Fixture) =>
+    Number(FEATURED.has(b.league.id)) - Number(FEATURED.has(a.league.id)) ||
+    rank(a.league.id) - rank(b.league.id) ||
+    a.league.country.localeCompare(b.league.country) ||
+    a.league.name.localeCompare(b.league.name) ||
+    byKickoff(a, b);
+
+  for (const fixture of fixtures.filter(isLive).sort(byImportance)) {
     rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
   }
 
