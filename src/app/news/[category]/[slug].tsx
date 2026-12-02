@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { RelatedBlock } from '@/components/news/related';
 import { ArticleBlocks } from '@/components/news/article-blocks';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -96,6 +97,7 @@ export default function ArticleScreen() {
                   ))}
                 </View>
               )}
+              <RelatedBlock category={category} slug={slug} />
             </>
           )}
         </ScrollView>

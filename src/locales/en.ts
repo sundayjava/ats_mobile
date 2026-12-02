@@ -90,6 +90,8 @@ export const en = {
     articleError: 'Couldn’t load this article.',
     share: 'Share this article',
     tags: 'Tags',
+    matchesToday: 'Matches today',
+    related: 'Related stories',
   },
   tables: {
     swipe: 'Swipe the numbers sideways for more.',

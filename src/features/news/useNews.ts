@@ -2,7 +2,9 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
 
-import type { ArticleDetail, NewsPage } from './types';
+import { type Fixture, isLive } from '@/features/matches/types';
+
+import type { ArticleDetail, ArticleSummary, NewsPage } from './types';
 
 const PAGE_SIZE = 12;
 
@@ -28,5 +30,17 @@ export function useArticle(category: string, slug: string) {
     queryFn: ({ signal }) =>
       api<ArticleDetail>(`/mobile/news/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`, { signal }),
     staleTime: 10 * 60_000,
+  });
+}
+
+/** What sits under an article: stories to read next, and today's matches of the clubs it is tagged with. */
+export function useRelated(category: string, slug: string) {
+  return useQuery({
+    queryKey: ['article', category, slug, 'related'],
+    queryFn: ({ signal }) =>
+      api<{ stories: ArticleSummary[]; fixtures: Fixture[] }>(`/mobile/news/${encodeURIComponent(category)}/${encodeURIComponent(slug)}/related`, { signal }),
+    staleTime: 60_000,
+    // A match in play keeps its score fresh while the article is open.
+    refetchInterval: (query) => (query.state.data?.fixtures.some(isLive) ? 30_000 : false),
   });
 }
