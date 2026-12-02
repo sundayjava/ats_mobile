@@ -121,7 +121,6 @@ export default function MatchesScreen() {
           initialNumToRender={12}
           windowSize={7}
           maxToRenderPerBatch={10}
-          removeClippedSubviews
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>

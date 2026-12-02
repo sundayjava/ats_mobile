@@ -94,7 +94,6 @@ export default function NewsScreen() {
           contentContainerStyle={styles.content}
           initialNumToRender={5}
           windowSize={7}
-          removeClippedSubviews
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
