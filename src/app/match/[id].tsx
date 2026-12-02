@@ -143,12 +143,16 @@ export default function MatchScreen() {
           <View style={styles.top}>
           {home && away && (
             <View style={styles.head}>
-              <View style={styles.team}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={home.name}
+                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(home.id) } })}
+                style={styles.team}>
                 <Crest id={home.id} size={56} />
                 <ThemedText type="smallBold" numberOfLines={2} style={styles.teamName}>
                   {home.name}
                 </ThemedText>
-              </View>
+              </Pressable>
               <View style={styles.score}>
                 <ThemedText style={styles.scoreText}>
                   {shownScore(goals?.home)}
@@ -161,12 +165,16 @@ export default function MatchScreen() {
                   </ThemedText>
                 )}
               </View>
-              <View style={styles.team}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={away.name}
+                onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(away.id) } })}
+                style={styles.team}>
                 <Crest id={away.id} size={56} />
                 <ThemedText type="smallBold" numberOfLines={2} style={styles.teamName}>
                   {away.name}
                 </ThemedText>
-              </View>
+              </Pressable>
             </View>
           )}
 

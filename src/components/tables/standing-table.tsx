@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
@@ -50,7 +50,7 @@ function Form({ form }: { form: string }) {
  * on the right. Every row is the same height, which is what keeps the three
  * parts aligned without having to measure anything.
  */
-export function StandingTable({ group, followedIds }: { group: StandingsGroup; followedIds: ReadonlySet<number> }) {
+export function StandingTable({ group, followedIds, onTeamPress }: { group: StandingsGroup; followedIds: ReadonlySet<number>; onTeamPress?: (teamId: number) => void }) {
   const theme = useTheme();
   const line = { borderBottomColor: theme.backgroundSelected };
   const tint = (row: StandingRow) => (followedIds.has(row.team.id) ? styles.followed : null);
@@ -67,10 +67,13 @@ export function StandingTable({ group, followedIds }: { group: StandingsGroup; f
         {group.rows.map((row) => {
           const kind = zoneKind(row.zone);
           return (
-            <View
+            <Pressable
               key={row.team.id}
+              disabled={!onTeamPress}
+              onPress={() => onTeamPress?.(row.team.id)}
               style={[styles.row, line, tint(row)]}
               accessible
+              accessibilityRole={onTeamPress ? 'button' : undefined}
               accessibilityLabel={`${row.rank}. ${row.team.name}, played ${row.played}, won ${row.win}, drawn ${row.draw}, lost ${row.lose}, goal difference ${signed(row.goalDiff)}, ${row.points} points`}>
               <View style={[styles.zone, { backgroundColor: kind ? ZONE_COLOUR[kind] : 'transparent' }]} />
               <ThemedText type="small" style={styles.rank}>
@@ -80,7 +83,7 @@ export function StandingTable({ group, followedIds }: { group: StandingsGroup; f
               <ThemedText numberOfLines={1} style={styles.name}>
                 {row.team.name}
               </ThemedText>
-            </View>
+            </Pressable>
           );
         })}
       </View>

@@ -15,19 +15,19 @@ import { useTheme } from '@/hooks/use-theme';
 
 const shown = (n: number | null) => (n === null ? '-' : String(n));
 
-type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { id: number; name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
+export type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { id: number; name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
 
 const RESULT_COLOUR = { W: '#16a34a', D: '#9ca3af', L: '#dc2626' } as const;
 
 /** How one team did in a match: win, draw or loss; null before there is a score or when it wasn't playing. */
-function resultFor(m: Row, teamId: number): 'W' | 'D' | 'L' | null {
+export function resultFor(m: Row, teamId: number): 'W' | 'D' | 'L' | null {
   const { home, away } = m.goals;
   if (home === null || away === null || (m.home.id !== teamId && m.away.id !== teamId)) return null;
   if (home === away) return 'D';
   return (m.home.id === teamId ? home > away : away > home) ? 'W' : 'L';
 }
 
-function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 'W' | 'D' | 'L' | null }) {
+export function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 'W' | 'D' | 'L' | null }) {
   const { i18n } = useTranslation();
   const theme = useTheme();
   return (
@@ -52,7 +52,9 @@ function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 
           <Crest id={m.home.id} size={22} />
         </View>
         <ThemedText type="smallBold" style={[styles.score, { color: ACCENT }]}>
-          {shown(m.goals.home)} - {shown(m.goals.away)}
+          {m.goals.home === null && m.goals.away === null
+            ? new Date(m.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : `${shown(m.goals.home)} - ${shown(m.goals.away)}`}
         </ThemedText>
         <View style={styles.side}>
           <Crest id={m.away.id} size={22} />
@@ -71,7 +73,7 @@ function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 
 }
 
 /** A dropdown of "All" and each competition the matches come from, so a long history can be narrowed to one of them. */
-function LeagueFilter({ matches, selected, onSelect }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void }) {
+export function LeagueFilter({ matches, selected, onSelect }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [open, setOpen] = useState(false);

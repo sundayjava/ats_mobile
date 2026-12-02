@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -27,7 +28,7 @@ export function TableTab({ leagueId, teamIds, enabled }: { leagueId: number; tea
               {group.name}
             </ThemedText>
           )}
-          <StandingTable group={group} followedIds={marked} />
+          <StandingTable group={group} followedIds={marked} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id) } })} />
         </View>
       ))}
     </View>

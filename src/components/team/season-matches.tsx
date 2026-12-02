@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Loading } from '@/components/loading';
+import { LeagueFilter, MeetingRow, resultFor, Retry } from '@/components/match/h2h-tab';
+import { LeagueLogo } from '@/components/matches/league-logo';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import type { Meeting } from '@/features/match/types';
+import { useTeamSeason } from '@/features/team/useTeam';
+import { useTheme } from '@/hooks/use-theme';
+
+const PAGE = 20;
+
+/** Matches grouped under their competition, in the order given. */
+function groupByCompetition(matches: readonly Meeting[]) {
+  const groups = new Map<number, { league: Meeting['league']; matches: Meeting[] }>();
+  for (const m of matches) {
+    const g = groups.get(m.league.id) ?? { league: m.league, matches: [] };
+    g.matches.push(m);
+    groups.set(m.league.id, g);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * A club's fixtures or results for the season, in every competition: filtered by competition from a
+ * dropdown, grouped under the competition's name, twenty at a time. Both tabs share one request.
+ */
+export function SeasonMatches({ teamId, kind }: { teamId: number; kind: 'fixtures' | 'results' }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { data, isPending, isError, refetch } = useTeamSeason(teamId, true);
+  const [league, setLeague] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
+
+  if (isPending) return <Loading />;
+  if (isError) return <Retry onPress={() => void refetch()} />;
+
+  const matches = kind === 'fixtures' ? data.upcoming : data.finished;
+  if (matches.length === 0) return <ThemedText themeColor="textSecondary">{kind === 'fixtures' ? t('team.noFixtures') : t('team.noResults')}</ThemedText>;
+
+  const chosen = league !== null && matches.some((m) => m.league.id === league) ? league : null;
+  const filtered = matches.filter((m) => chosen === null || m.league.id === chosen);
+  const limited = !all && filtered.length > PAGE;
+  const shown = limited ? filtered.slice(0, PAGE) : filtered;
+
+  return (
+    <View style={styles.wrap}>
+      <LeagueFilter matches={matches} selected={chosen} onSelect={(id) => { setLeague(id); setAll(false); }} />
+      {groupByCompetition(shown).map((group) => (
+        <View key={group.league.id}>
+          <View style={styles.head}>
+            <LeagueLogo id={group.league.id} size={18} />
+            <ThemedText type="smallBold" themeColor="textSecondary" numberOfLines={1} style={{ flex: 1 }}>
+              {group.league.name}
+            </ThemedText>
+          </View>
+          {group.matches.map((m) => (
+            <MeetingRow key={m.id} m={m} current={0} result={kind === 'results' ? resultFor(m, teamId) : undefined} />
+          ))}
+        </View>
+      ))}
+      {limited && (
+        <Pressable accessibilityRole="button" onPress={() => setAll(true)} style={[styles.more, { borderColor: theme.backgroundSelected }]}>
+          <ThemedText type="smallBold">{t('team.showMore', { count: filtered.length - PAGE })}</ThemedText>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: Spacing.three },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingBottom: Spacing.one },
+  more: { alignSelf: 'center', minHeight: 40, borderWidth: 1, borderRadius: 20, paddingHorizontal: Spacing.four, justifyContent: 'center' },
+});

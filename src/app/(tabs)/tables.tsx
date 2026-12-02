@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -92,7 +93,7 @@ export default function TablesScreen() {
                   {item.group.name}
                 </ThemedText>
               )}
-              <StandingTable group={item.group} followedIds={followedIds} />
+              <StandingTable group={item.group} followedIds={followedIds} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id) } })} />
             </View>
           )}
           ListEmptyComponent={
