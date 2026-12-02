@@ -78,8 +78,8 @@ describe('where ads go in a list', () => {
 
   it('adds an ad inside a list only when it has more than seven rows', () => {
     expect(withLongListAd(items(7), isContent).some((r) => r.type === 'ad')).toBe(false);
-    expect(gapsOf(withLongListAd(items(8), isContent))).toEqual([5]);
-    expect(gapsOf(withLongListAd(items(30), isContent)).slice(0, 3)).toEqual([5, 8, 8]);
+    expect(gapsOf(withLongListAd(items(8), isContent))).toEqual([6]);
+    expect(gapsOf(withLongListAd(items(30), isContent)).slice(0, 3)).toEqual([6, 8, 8]);
   });
 
   it('puts news ads between blocks, after the second and then every two or three', () => {
