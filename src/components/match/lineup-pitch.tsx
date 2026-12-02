@@ -94,6 +94,10 @@ function Half({ lineup, marks, ratings, away }: { lineup: Lineup; marks: Map<num
         <View style={[styles.sixYard, away ? { marginTop: 56, borderBottomWidth: 0 } : { borderTopWidth: 0 }]} />
       </View>
       <View style={{ minHeight: rows.length * ROW_HEIGHT, justifyContent: 'space-around', paddingVertical: 8 }}>
+        {/* The club's badge, large and faint, behind its own half. */}
+        <View style={styles.watermark} pointerEvents="none">
+          <Crest id={lineup.team.id} size={170} />
+        </View>
         {ordered.map((row, i) => (
           <View key={i} style={styles.row}>
             {row.map((p, j) => (
@@ -137,6 +141,7 @@ const styles = StyleSheet.create({
   boxTop: { top: 48 },
   boxBottom: { bottom: 48 },
   sixYard: { width: '36%', height: 44, borderWidth: 2, borderColor: LINE },
+  watermark: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', opacity: 0.14 },
   row: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 8 },
   player: { flex: 1, maxWidth: 80, alignItems: 'center' },
   photoWrap: { width: PHOTO, height: PHOTO },
