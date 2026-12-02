@@ -18,7 +18,7 @@ import { ListAd } from '@/features/ads/ListAd';
 import { useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
 import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
-import { DEFAULT_TAB, isMatchTab, type MatchTab, TAB_STORAGE_KEY, usesDayStrip } from '@/features/matches/tabs';
+import { DEFAULT_TAB, isMatchTab, type MatchTab, TAB_STORAGE_KEY, usesDayMatches, usesDayStrip } from '@/features/matches/tabs';
 import { useNextMatches, useTeamFixtures } from '@/features/matches/teamFixtures';
 import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches/useFixtures';
 
@@ -46,7 +46,9 @@ export default function MatchesScreen() {
 
   // Each view asks only for what it shows: the day's matches for Live and Following, the club's own
   // matches for Your club, and each followed club's next match only on a day when none of them plays.
-  const dayQuery = useFixtures(day, usesDayStrip(tab));
+  // Following is about today; only Live lets the day be changed.
+  const shownDay = usesDayStrip(tab) ? day : dayKey(new Date());
+  const dayQuery = useFixtures(shownDay, usesDayMatches(tab));
   const clubQuery = useTeamFixtures(tab === 'club' ? (primary?.id ?? null) : null);
   const dayHasFollowed = (dayQuery.data ?? []).some((f) => followed.has(f.home.id) || followed.has(f.away.id));
   const ahead = useNextMatches(
@@ -74,8 +76,8 @@ export default function MatchesScreen() {
   // moving to tomorrow or yesterday is instant rather than a wait.
   useEffect(() => {
     if (dayQuery.data === undefined || !usesDayStrip(tab)) return;
-    for (const next of neighbouringDays(day)) void queryClient.prefetchQuery(fixturesQuery(next));
-  }, [dayQuery.data, day, tab, queryClient]);
+    for (const next of neighbouringDays(shownDay)) void queryClient.prefetchQuery(fixturesQuery(next));
+  }, [dayQuery.data, shownDay, tab, queryClient]);
 
   const labels = useMemo<RowLabels>(
     () => ({

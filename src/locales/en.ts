@@ -19,8 +19,8 @@ export const en = {
     followClubs: 'Follow clubs to see their matches here.',
     followClubsButton: 'Choose your clubs',
     noClubMatches: 'No matches found for your club right now.',
-    noFollowedDay: 'None of your clubs play on this day. Here is what is coming up.',
-    noFollowedFallback: 'None of your clubs play on this day. Here are the day’s matches.',
+    noFollowedDay: 'None of your clubs play today. Here is what is coming up.',
+    noFollowedFallback: 'None of your clubs play today. Here are today’s matches.',
   },
   onboarding: {
     title: 'Pick your club',
