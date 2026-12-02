@@ -140,7 +140,7 @@ export default function MatchesScreen() {
           </ThemedText>
         ) : null}
       </View>
-    ) : null;
+    ) : undefined;
 
   // No club, no list for the tabs that are about clubs: say how to get one.
   const needsClub = (tab === 'club' && !primary) || (tab === 'following' && clubs.length === 0);
