@@ -70,7 +70,7 @@ export function LineupsTab({
               </ThemedText>
               <View style={{ flex: 1 }}>
                 <ThemedText numberOfLines={1} style={{ color: '#16a34a' }}>
-                  ↑ {s.player}
+                  ↑ {s.player || t('match.unnamed')}
                 </ThemedText>
                 {s.other ? (
                   <ThemedText type="small" numberOfLines={1} style={{ color: '#dc2626' }}>

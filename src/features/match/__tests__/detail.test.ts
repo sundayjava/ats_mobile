@@ -52,8 +52,8 @@ describe('the scorers under the scoreline', () => {
     expect(lines.map((l) => l.text)).toEqual(["🟥 B 60'", "🟥 C 70'"]);
   });
 
-  it('says Unknown when the provider has not named the scorer yet', () => {
-    expect(scorerLines(HOME, [ev(HOME, 10, 'Goal', 'Normal Goal', null)])[0]!.text).toBe("Unknown 10'");
+  it('shows just the minute when the provider has not named the scorer yet', () => {
+    expect(scorerLines(HOME, [ev(HOME, 10, 'Goal', 'Normal Goal', null)])[0]!.text).toBe("10'");
   });
 });
 

@@ -18,7 +18,7 @@ function Badge({ style, children }: { style: object; children: React.ReactNode }
 
 function PitchPlayer({ player, marks, rating }: { player: LineupPlayer['player']; marks: PlayerMarks | undefined; rating: string | undefined }) {
   const colour = rating ? ratingColour(Number(rating)) : null;
-  const name = player.name ?? 'Unknown';
+  const name = player.name ?? '';
   const said = [
     marks && marks.goals > 0 ? `${marks.goals} goal${marks.goals > 1 ? 's' : ''}` : null,
     marks && marks.assists > 0 ? `${marks.assists} assist${marks.assists > 1 ? 's' : ''}` : null,

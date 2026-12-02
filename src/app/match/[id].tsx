@@ -19,7 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { buildFeed } from '@/features/match/feed';
-import { scorerLines, statRows, timeline } from '@/features/match/detail';
+import { nameEvents, scorerLines, statRows, timeline } from '@/features/match/detail';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
 import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
@@ -70,7 +70,8 @@ export default function MatchScreen() {
     [status, date, id, home, away, goals],
   );
 
-  const events = useMemo(() => data?.events ?? [], [data]);
+  // Events the provider has not yet put a name to are named from the line-ups where they can be.
+  const events = useMemo(() => (data ? nameEvents(data.events, data.lineups) : []), [data]);
   const lines = useMemo(() => (home ? scorerLines(home.id, events) : []), [home, events]);
   const feed = useMemo(() => (home && data ? buildFeed(home.id, events, data.lineups, data.fixture.score) : []), [home, data, events]);
   const items = useMemo(() => (home ? timeline(home.id, events) : []), [home, events]);

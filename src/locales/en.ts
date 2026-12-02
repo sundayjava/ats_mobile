@@ -139,6 +139,7 @@ export const en = {
     allLeagues: 'All competitions',
     league: 'Competition',
     noForm: 'No recent results for this team.',
+    unnamed: 'Player not named yet',
     subs: 'Substitutions',
     bench: 'Substitutes',
     coaches: 'Coaches',

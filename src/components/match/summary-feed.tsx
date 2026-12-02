@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
@@ -12,10 +13,13 @@ const RED = '#dc2626';
 
 /** Name, "crest Team · Position #number", an optional note, and the photo on the right. */
 function PlayerBlock({ player, team, ring, note }: { player: PlayerRef; team: { id: number; name: string }; ring: string; note?: string | null }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.playerBlock}>
       <View style={{ flex: 1, gap: 4 }}>
-        <ThemedText style={styles.playerName}>{player.name}</ThemedText>
+        <ThemedText style={styles.playerName} themeColor={player.name ? 'text' : 'textSecondary'}>
+          {player.name || t('match.unnamed')}
+        </ThemedText>
         <View style={styles.teamLine}>
           <Crest id={team.id} size={16} />
           <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -62,6 +66,7 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function FeedCard({ item, homeName, awayName }: { item: FeedItem; homeName: string; awayName: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   switch (item.kind) {
@@ -147,10 +152,10 @@ function FeedCard({ item, homeName, awayName }: { item: FeedItem; homeName: stri
             </ThemedText>
             <View style={{ flex: 1, gap: 2 }}>
               <ThemedText numberOfLines={1} style={{ color: '#16a34a' }}>
-                ↑ {item.on.name}
+                ↑ {item.on.name || t('match.unnamed')}
               </ThemedText>
               <ThemedText type="small" numberOfLines={1} style={{ color: '#dc2626' }}>
-                ↓ {item.off.name}
+                ↓ {item.off.name || t('match.unnamed')}
               </ThemedText>
             </View>
             <Crest id={item.team.id} size={20} />

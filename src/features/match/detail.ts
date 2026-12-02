@@ -1,6 +1,25 @@
 import type { Lineup, MatchEvent, TeamStats } from './types';
 
 /**
+ * The provider often sends a goal or a card before it has named the player: the event has an id (or not)
+ * and no name. A player in either squad is named from the line-ups by id, so the name appears whenever
+ * it can; one still unnamed is left empty, and the screens say so instead of printing "Unknown".
+ */
+export function nameEvents(events: readonly MatchEvent[], lineups: readonly Lineup[]): MatchEvent[] {
+  const names = new Map<number, string>();
+  for (const l of lineups) {
+    for (const { player } of [...(l.startXI ?? []), ...(l.substitutes ?? [])]) {
+      if (player.id && player.name?.trim()) names.set(player.id, player.name.trim());
+    }
+  }
+  const named = (p: { id: number | null; name: string | null }) => ({
+    id: p.id,
+    name: p.name?.trim() || (p.id ? (names.get(p.id) ?? null) : null),
+  });
+  return events.map((e) => ({ ...e, player: named(e.player), assist: named(e.assist) }));
+}
+
+/**
  * What the match screen shows, worked out from the raw lists. Pure, so every
  * provider oddity is pinned by a test. The same ones the website handles:
  * a missed penalty arrives as a goal, an own goal is filed under the team it
@@ -41,12 +60,14 @@ export function scorerLines(homeId: number, events: readonly MatchEvent[]): Scor
     .sort(byMinute)
     .flatMap((e): ScorerLine[] => {
       const side = e.team.id === homeId ? 'home' : 'away';
-      const name = e.player.name?.trim() || 'Unknown';
+      // Unnamed (yet): just the minute, rather than a made-up name.
+      const name = e.player.name?.trim();
+      const at = name ? `${name} ${minuteLabel(e)}` : minuteLabel(e);
       if (isGoal(e)) {
         const suffix = isOwnGoal(e) ? ' (OG)' : isPenalty(e) ? ' (P)' : '';
-        return [{ side, text: `${name} ${minuteLabel(e)}${suffix}` }];
+        return [{ side, text: `${at}${suffix}` }];
       }
-      if (isSendingOff(e)) return [{ side, text: `🟥 ${name} ${minuteLabel(e)}` }];
+      if (isSendingOff(e)) return [{ side, text: `🟥 ${at}` }];
       return [];
     });
 }
@@ -83,7 +104,7 @@ export function timeline(homeId: number, events: readonly MatchEvent[]): Timelin
     const kind = kindOf(e);
     if (!kind) return [];
     const sub = kind === 'sub';
-    const player = (sub ? e.assist.name : e.player.name)?.trim() || (kind === 'var' ? e.detail : 'Unknown');
+    const player = (sub ? e.assist.name : e.player.name)?.trim() || (kind === 'var' ? e.detail : '');
     const other = (sub ? e.player.name : e.assist.name)?.trim() || null;
     return [
       {

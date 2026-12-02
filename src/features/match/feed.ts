@@ -49,7 +49,7 @@ function goalSentence(e: MatchEvent, scorer: Team, before: { home: number; away:
   const mine = side === 'home' ? after.home : after.away;
   const theirs = side === 'home' ? after.away : after.home;
   const score = scoreText(after.home, after.away);
-  const name = e.player.name ?? 'an unknown player';
+  const name = e.player.name?.trim();
   const opening = before.home + before.away === 0;
 
   const state = opening
@@ -60,9 +60,16 @@ function goalSentence(e: MatchEvent, scorer: Team, before: { home: number; away:
         ? `${scorer.name} now trail${theirs - mine <= 2 ? ' just' : ''} ${score}`
         : `${scorer.name} pull level at ${score}`;
 
-  const cause = isOwnGoal(e) ? `after an own goal from ${name}` : isPenalty(e) ? `thanks to a penalty from ${name}` : `thanks to a goal from ${name}`;
+  // The scorer is sometimes not named yet: the sentence then just leaves them out.
+  const cause = isOwnGoal(e)
+    ? `after an own goal${name ? ` from ${name}` : ''}`
+    : isPenalty(e)
+      ? `thanks to a penalty${name ? ` from ${name}` : ''}`
+      : name
+        ? `thanks to a goal from ${name}`
+        : '';
   const assist = e.assist.name ? ` Assisted by ${e.assist.name}.` : '';
-  return `Goal! ${state} ${cause}.${assist}`;
+  return `Goal! ${state}${cause ? ` ${cause}` : ''}.${assist}`;
 }
 
 export function buildFeed(
@@ -74,7 +81,7 @@ export function buildFeed(
   const roles = rolesById(lineups);
   const ref = (p: { id: number | null; name: string | null }): PlayerRef => ({
     id: p.id,
-    name: p.name ?? 'Unknown',
+    name: p.name?.trim() ?? '',
     role: p.id !== null ? (roles.get(p.id) ?? null) : null,
   });
 
@@ -95,7 +102,7 @@ export function buildFeed(
     const minute = minuteLabel(e);
     const team = e.team;
     const player = ref(e.player);
-    const who = `${player.name} (${team.name})`;
+    const who = player.name ? `${player.name} (${team.name})` : `A ${team.name} player`;
     const key = `${i}-${e.time.elapsed}-${e.type}-${e.player.id ?? ''}`;
 
     if (isMissedPenalty(e)) {
@@ -134,7 +141,7 @@ export function buildFeed(
       // In the data the player is the one leaving the pitch and the assist the one coming on.
       const on = ref(e.assist);
       const off = ref(e.player);
-      items.push({ kind: 'sub', key, minute, team, on, off, sentence: `${on.name} replaces ${off.name} for ${team.name}.` });
+      items.push({ kind: 'sub', key, minute, team, on, off, sentence: `${on.name || 'A substitute'} replaces ${off.name || 'a player'} for ${team.name}.` });
     } else if (e.type === 'Var') {
       items.push({ kind: 'var', key, minute, team, title: e.detail, sentence: `VAR review complete: ${e.detail} (${team.name}).` });
     }
