@@ -136,7 +136,7 @@ describe('the news feed as blocks', () => {
     expect(idsOf(buildNewsSections(dup, { complete: true, withAds: false }))).toEqual(['1', '2', '3']);
   });
 
-  it('puts ads between blocks, after the second and then every two or three, never first, last or inside one', () => {
+  it('puts ads between blocks, after the second and then every second block, never first, last or inside one', () => {
     const sections = buildNewsSections(many(80), { complete: true });
     const types = sections.map((s) => s.type);
     expect(types.slice(0, 7)).toEqual(['hero', 'pair', 'ad', 'pair', 'headlines', 'ad', 'hero']);
