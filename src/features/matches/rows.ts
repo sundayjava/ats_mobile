@@ -1,5 +1,7 @@
 import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement';
 
+import { TABLE_LEAGUES } from '@/features/tables/leagues';
+
 import { groupByLeague } from './group';
 import type { TeamFixtures } from './teamFixtures';
 import { type Fixture, isLive } from './types';
@@ -55,16 +57,26 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
   return withAdRows;
 }
 
+/** The competitions we feature (the ones with tables): their matches come ahead of all others. */
+const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
+
 /**
- * A day's matches as the "Live" tab shows them: grouped by competition, the competitions with a match
- * in play first, and in play first inside each. There is no "live" heading: the red minute says it.
- * Clubs followed are marked wherever they sit.
+ * A day's matches as the "Live" tab shows them: every match in play first, in one run with no heading
+ * (the red minute says it), then the featured competitions' other matches, then everything else; the
+ * rest grouped by competition under its name. Clubs followed are marked wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
-  const groups = groupByLeague(fixtures);
 
-  for (const { league, fixtures: list } of groups) {
+  for (const fixture of fixtures.filter(isLive).sort(byKickoff)) {
+    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
+  }
+
+  // groupByLeague already orders by how much people look for a competition; featured ones are lifted ahead.
+  const groups = groupByLeague(fixtures.filter((f) => !isLive(f)));
+  const ordered = [...groups.filter((g) => FEATURED.has(g.league.id)), ...groups.filter((g) => !FEATURED.has(g.league.id))];
+
+  for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
     for (const fixture of list) {
       rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });

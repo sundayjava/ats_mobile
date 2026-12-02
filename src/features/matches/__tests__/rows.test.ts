@@ -26,20 +26,30 @@ describe('Live: the day, live first', () => {
     expect(rows.map((r) => r.type)).toEqual(['header', 'match', 'header', 'match']);
   });
 
-  it('groups by competition with no "live" heading: a competition with a match in play first, in play first inside it', () => {
+  it('lists every match in play first, in one run with no heading, wherever it is from', () => {
     const mine = fx(1, { home: { id: 42, name: 'Arsenal' } });
     const inPlay = fx(2, { status: live });
-    const liga = fx(4, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live });
-    const rows = buildLiveRows([fx(3), mine, inPlay, liga], new Set([42]), labels, false);
-    expect(titles(rows)).toEqual(['Premier League', 'La Liga']);
-    expect(ids(rows)).toEqual([2, 1, 3, 4]);
+    const brazil = fx(4, { league: { id: 71, name: 'Serie A', country: 'Brazil' }, status: live });
+    const rows = buildLiveRows([fx(3), mine, inPlay, brazil], new Set([42]), labels, false);
+    expect(rows.slice(0, 2).map((r) => r.type)).toEqual(['match', 'match']);
+    expect(ids(rows)).toEqual([2, 4, 1, 3]);
+    expect(titles(rows)).toEqual(['Premier League']);
     const marked = rows.filter((r) => r.type === 'match' && r.highlight).map((r) => (r as { fixture: Fixture }).fixture.id);
     expect(marked).toEqual([1]);
   });
 
-  it('puts a competition with a match in play ahead of one that ranks higher', () => {
+  it('then the featured competitions, then every other one', () => {
+    const other = fx(1, { league: { id: 71, name: 'Serie A', country: 'Brazil' } });
+    const liga = fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } });
+    const pl = fx(3);
+    const rows = buildLiveRows([other, liga, pl], NONE, labels, false);
+    expect(titles(rows)).toEqual(['Premier League', 'La Liga', 'Serie A']);
+  });
+
+  it('keeps a competition with a match in play out of the way of the featured ones once that match is listed first', () => {
     const rows = buildLiveRows([fx(1), fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' }, status: live })], NONE, labels, false);
-    expect(titles(rows)).toEqual(['La Liga', 'Premier League']);
+    expect(ids(rows)).toEqual([2, 1]);
+    expect(titles(rows)).toEqual(['Premier League']);
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
