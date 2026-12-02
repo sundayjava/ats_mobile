@@ -96,7 +96,7 @@ function Half({ lineup, marks, ratings, away }: { lineup: Lineup; marks: Map<num
       <View style={{ minHeight: rows.length * ROW_HEIGHT, justifyContent: 'space-around', paddingVertical: 8 }}>
         {/* The club's badge, large and faint, behind its own half. */}
         <View style={styles.watermark} pointerEvents="none">
-          <Crest id={lineup.team.id} size={170} />
+          <Crest id={lineup.team.id} size={230} blur={6} />
         </View>
         {ordered.map((row, i) => (
           <View key={i} style={styles.row}>
