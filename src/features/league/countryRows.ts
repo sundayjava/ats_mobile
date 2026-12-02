@@ -4,8 +4,8 @@ import type { Country } from './useCountries';
 
 export type CountryItem = { type: 'head'; key: string; title: string } | { type: 'country'; key: string; country: Country };
 
-// A couple of hundred countries: a first ad after fifteen, then one every forty.
-export const LONG_COUNTRY_ADS = { first: 15, gaps: [40], minAfter: 5 };
+// A couple of hundred countries: a first ad early, after five, then one every forty.
+export const LONG_COUNTRY_ADS = { first: 5, gaps: [40], minAfter: 5 };
 
 /** The screen's list, flat so it can be virtualized: headings, countries, and ads among the countries. */
 export function countryItems(sections: { title: string | null; countries: readonly Country[] }[]): (CountryItem | AdRow)[] {

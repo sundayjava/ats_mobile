@@ -26,11 +26,11 @@ describe('where ads go in a list', () => {
     expect(shape(insertAds(items(12), isContent, rule))).toBe('xxxAxxxxAxxxxAx');
   });
 
-  it('the matches list: first after 8, then 10, 9, 12, and the pattern repeats to the end', () => {
-    expect(MATCH_LIST_ADS.first).toBe(8);
+  it('the matches list: first after 5, then 10, 9, 12, and the pattern repeats to the end', () => {
+    expect(MATCH_LIST_ADS.first).toBe(5);
     expect(MATCH_LIST_ADS.gaps).toEqual([10, 9, 12]);
     const out = insertAds(items(100), isContent, MATCH_LIST_ADS);
-    expect(gapsOf(out).slice(0, 8)).toEqual([8, 10, 9, 12, 10, 9, 12, 10]);
+    expect(gapsOf(out).slice(0, 8)).toEqual([5, 10, 9, 12, 10, 9, 12, 10]);
   });
 
   it('never stops: there is no ceiling however long the list is', () => {
@@ -48,7 +48,7 @@ describe('where ads go in a list', () => {
   });
 
   it('leaves a list shorter than the first gap without any ad', () => {
-    expect(insertAds(items(6), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
+    expect(insertAds(items(5), isContent, MATCH_LIST_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(insertAds([], isContent, MATCH_LIST_ADS)).toEqual([]);
   });
 
@@ -69,17 +69,17 @@ describe('where ads go in a list', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('puts a summary ad after eight cards, then every twelve, and none right at the end', () => {
+  it('puts a summary ad after five cards, then every twelve, and none right at the end', () => {
     const out = insertAds(items(60), isContent, SUMMARY_FEED_ADS);
-    expect(gapsOf(out).slice(0, 4)).toEqual([8, 12, 12, 12]);
-    expect(insertAds(items(9), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
+    expect(gapsOf(out).slice(0, 4)).toEqual([5, 12, 12, 12]);
+    expect(insertAds(items(6), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(out[out.length - 1]!.type).toBe('item');
   });
 
   it('adds an ad inside a list only when it has more than ten rows', () => {
     expect(withLongListAd(items(10), isContent).some((r) => r.type === 'ad')).toBe(false);
-    expect(gapsOf(withLongListAd(items(11), isContent))).toEqual([8]);
-    expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([8, 12, 12]);
+    expect(gapsOf(withLongListAd(items(11), isContent))).toEqual([5]);
+    expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([5, 12, 12]);
   });
 
   it('puts news ads between blocks, after the third and then every three or four', () => {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ListAd } from '@/features/ads/ListAd';
 import { RelatedBlock } from '@/components/news/related';
 import { ArticleBlocks } from '@/components/news/article-blocks';
 import { ThemedText } from '@/components/themed-text';
@@ -87,6 +88,8 @@ export default function ArticleScreen() {
                   {meta}
                 </ThemedText>
               ) : null}
+              {/* The article's first ad: straight after who wrote it and when, before the story. */}
+              <ListAd />
               <ArticleBlocks blocks={data.blocks} />
               {data.tags.length > 0 && (
                 <View style={styles.tags} accessibilityLabel={t('news.tags')}>

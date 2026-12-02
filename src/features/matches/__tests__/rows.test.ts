@@ -60,7 +60,7 @@ describe('Live: the day, live first', () => {
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
-    expect(buildLiveRows(Array.from({ length: 6 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
+    expect(buildLiveRows(Array.from({ length: 5 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
 
     const rows = buildLiveRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), NONE, labels);
     expect(rows.some((r) => r.type === 'ad')).toBe(true);
