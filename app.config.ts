@@ -67,8 +67,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-notifications',
       {
-        // The small white icon in the status bar, and the accent behind it.
-        icon: './assets/images/android-icon-monochrome.png',
+        // The small white icon in the status bar and on each notification: the ATS wordmark, white on
+        // transparent and filling its canvas (the launcher's version is padded for its own safe zone, which
+        // made this one small and muddy). The accent is the colour Android puts behind it.
+        icon: './assets/images/notification-icon.png',
         color: '#ff2d55',
         defaultChannel: 'general_v1',
         // No custom sound files: every notification uses the phone's own
