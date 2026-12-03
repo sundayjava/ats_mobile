@@ -26,6 +26,7 @@ import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extr
 import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
 import { useListedFixture, useMatch } from '@/features/match/useMatch';
 import { isClockRunning, statusLabel } from '@/features/matches/status';
+import { useLiveClock } from '@/features/matches/useLiveClock';
 import { LiveClockBar } from '@/components/matches/live-clock-bar';
 import { hasStarted } from '@/features/matches/types';
 import { enableNotifications } from '@/features/notifications/enable';
@@ -67,9 +68,10 @@ export default function MatchScreen() {
   // Whether the competition is one we feature: asked of the server, and known here too so the tabs don't wait on it.
   const featured = data?.featured ?? TABLE_LEAGUES.some((l) => l.id === league?.id);
 
+  const clock = useLiveClock({ id, status: status ?? { short: 'NS', elapsed: null, extra: null } });
   const label = useMemo(
-    () => (status && date ? statusLabel({ id, date, status, league: { id: 0, name: '', country: '' }, home: home ?? { id: 0, name: '' }, away: away ?? { id: 0, name: '' }, goals: goals ?? { home: null, away: null } }, time) : null),
-    [status, date, id, home, away, goals],
+    () => (status && date ? statusLabel({ id, date, status, league: { id: 0, name: '', country: '' }, home: home ?? { id: 0, name: '' }, away: away ?? { id: 0, name: '' }, goals: goals ?? { home: null, away: null } }, time, clock.elapsed) : null),
+    [status, date, id, home, away, goals, clock.elapsed],
   );
 
   // Events the provider has not yet put a name to are named from the line-ups where they can be.
@@ -166,7 +168,7 @@ export default function MatchScreen() {
                     <ThemedText type="smallBold" style={{ color: label.tone === 'live' ? '#e11d48' : theme.textSecondary }}>
                       {label.text}
                     </ThemedText>
-                    {status && isClockRunning(status.short) && <LiveClockBar />}
+                    {status && isClockRunning(status.short) && clock.believable && <LiveClockBar />}
                   </View>
                 )}
               </View>

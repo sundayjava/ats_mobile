@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isClockRunning, statusLabel } from '@/features/matches/status';
+import { useLiveClock } from '@/features/matches/useLiveClock';
 import { prefetchMatch } from '@/features/match/useMatch';
 import { type Fixture, hasStarted } from '@/features/matches/types';
 
@@ -20,7 +21,8 @@ const LIVE_COLOUR = '#e11d48';
 /** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
 function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolean }) {
   const theme = useTheme();
-  const status = statusLabel(fixture, time);
+  const clock = useLiveClock(fixture);
+  const status = statusLabel(fixture, time, clock.elapsed);
   const started = hasStarted(fixture);
   const score = (n: number | null) => (started ? String(n ?? 0) : '');
 
@@ -41,7 +43,7 @@ function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolea
           <ThemedText type="smallBold" style={[styles.status, status.tone === 'live' && { color: LIVE_COLOUR }]} numberOfLines={1}>
             {status.text}
           </ThemedText>
-          {isClockRunning(fixture.status.short) && <LiveClockBar />}
+          {isClockRunning(fixture.status.short) && clock.believable && <LiveClockBar />}
         </View>
       </View>
       <View style={styles.teams}>

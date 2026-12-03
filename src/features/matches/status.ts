@@ -15,8 +15,10 @@ const STOPPED: Record<string, string> = { HT: 'HT', BT: 'Break', P: 'Pens' };
  * result once it is over, the kick-off time before. `formatTime` turns an ISO
  * time into the person's local clock (injected so this stays pure and testable).
  */
-export function statusLabel(fixture: Fixture, formatTime: (iso: string) => string): StatusLabel {
-  const { short, elapsed, extra } = fixture.status;
+export function statusLabel(fixture: Fixture, formatTime: (iso: string) => string, counted?: number | null): StatusLabel {
+  const { short, extra } = fixture.status;
+  // The minute counted since the last update, when there is one; stoppage is only ever what the provider reports.
+  const elapsed = !extra && counted != null ? counted : fixture.status.elapsed;
 
   if (isLive(fixture)) {
     const stopped = STOPPED[short];
