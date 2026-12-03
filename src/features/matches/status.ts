@@ -34,3 +34,9 @@ export function statusLabel(fixture: Fixture, formatTime: (iso: string) => strin
   // Postponed, cancelled, abandoned, suspended...: the code says it.
   return { text: short, tone: 'upcoming' };
 }
+
+/** Statuses in which the match clock is actually moving: a half, or extra time (not half time, a break or a shootout). */
+const CLOCK_RUNNING = new Set(['1H', '2H', 'ET', 'LIVE']);
+
+/** Whether to show the "still running" sweep under the minute: only while the clock genuinely moves. */
+export const isClockRunning = (short: string): boolean => CLOCK_RUNNING.has(short);

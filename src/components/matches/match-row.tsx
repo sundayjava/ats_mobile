@@ -5,11 +5,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { statusLabel } from '@/features/matches/status';
+import { isClockRunning, statusLabel } from '@/features/matches/status';
 import { prefetchMatch } from '@/features/match/useMatch';
 import { type Fixture, hasStarted } from '@/features/matches/types';
 
 import { Crest } from './crest';
+import { LiveClockBar } from './live-clock-bar';
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -36,12 +37,14 @@ function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highl
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
         fixture.goals.away,
       )}, ${status.text}`}>
-      <ThemedText
-        type="smallBold"
-        style={[styles.status, status.tone === 'live' && { color: LIVE_COLOUR }]}
-        numberOfLines={1}>
-        {status.text}
-      </ThemedText>
+      <View style={styles.statusColumn}>
+        <View style={styles.statusHug}>
+          <ThemedText type="smallBold" style={[styles.status, status.tone === 'live' && { color: LIVE_COLOUR }]} numberOfLines={1}>
+            {status.text}
+          </ThemedText>
+          {isClockRunning(fixture.status.short) && <LiveClockBar />}
+        </View>
+      </View>
       <View style={styles.teams}>
         <View style={styles.team}>
           <Crest id={fixture.home.id} />
@@ -75,7 +78,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   highlight: { borderLeftWidth: 3, borderLeftColor: ACCENT, paddingLeft: Spacing.two },
-  status: { width: 52, textAlign: 'center' },
+  statusColumn: { width: 52, alignItems: 'center' },
+  // As wide as the minute, so the sweep's track is exactly that wide.
+  statusHug: { alignItems: 'center' },
+  status: { textAlign: 'center' },
   teams: { flex: 1, gap: Spacing.two },
   team: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   name: { flex: 1 },

@@ -101,3 +101,14 @@ describe('days', () => {
     expect(dayKey(parseDay('2026-11-30'))).toBe('2026-11-30');
   });
 });
+
+describe('the live clock sweep', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { isClockRunning } = require('../status');
+  it('runs only while the match clock moves', () => {
+    for (const s of ['1H', '2H', 'ET', 'LIVE']) expect(isClockRunning(s)).toBe(true);
+  });
+  it('is absent at half time, in a break, a shootout, and when not live', () => {
+    for (const s of ['HT', 'BT', 'P', 'NS', 'FT', 'PST', 'SUSP']) expect(isClockRunning(s)).toBe(false);
+  });
+});

@@ -25,7 +25,8 @@ import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
 import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
 import { useListedFixture, useMatch } from '@/features/match/useMatch';
-import { statusLabel } from '@/features/matches/status';
+import { isClockRunning, statusLabel } from '@/features/matches/status';
+import { LiveClockBar } from '@/components/matches/live-clock-bar';
 import { hasStarted } from '@/features/matches/types';
 import { enableNotifications } from '@/features/notifications/enable';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
@@ -161,9 +162,12 @@ export default function MatchScreen() {
                   {shownScore(goals?.away)}
                 </ThemedText>
                 {label && (
-                  <ThemedText type="smallBold" style={{ color: label.tone === 'live' ? '#e11d48' : theme.textSecondary }}>
-                    {label.text}
-                  </ThemedText>
+                  <View style={{ alignItems: 'center' }}>
+                    <ThemedText type="smallBold" style={{ color: label.tone === 'live' ? '#e11d48' : theme.textSecondary }}>
+                      {label.text}
+                    </ThemedText>
+                    {status && isClockRunning(status.short) && <LiveClockBar />}
+                  </View>
                 )}
               </View>
               <Pressable
