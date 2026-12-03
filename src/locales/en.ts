@@ -39,6 +39,7 @@ export const en = {
     searchError: 'Couldn’t search. Check your connection.',
   },
   xi: {
+    title: 'XI Builder',
     addPlayers: 'Add players',
     complete: 'XI complete',
     done: 'Done',

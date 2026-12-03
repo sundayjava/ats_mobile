@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
+import { ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
 
 import { LeagueLogo } from '@/components/matches/league-logo';
+import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -22,17 +23,12 @@ export function LeagueChips({ selected, onSelect }: { selected: number; onSelect
       {TABLE_LEAGUES.map((league) => {
         const active = league.id === selected;
         return (
-          <Pressable
-            key={league.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => onSelect(league.id)}
-            style={[styles.chip, { backgroundColor: active ? ACCENT : theme.backgroundElement }]}>
+          <SoftChip key={league.id} active={active} onPress={() => onSelect(league.id)} style={styles.chip}>
             <LeagueLogo id={league.id} size={20} />
-            <ThemedText type="smallBold" style={{ color: active ? '#fff' : theme.text }} numberOfLines={1}>
+            <ThemedText type="smallBold" style={{ color: active ? theme.text : theme.textSecondary }} numberOfLines={1}>
               {league.short}
             </ThemedText>
-          </Pressable>
+          </SoftChip>
         );
       })}
     </ScrollView>

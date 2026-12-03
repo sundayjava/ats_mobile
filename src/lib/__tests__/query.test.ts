@@ -1,5 +1,5 @@
-jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 import { isKept } from '../query';
+jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }));
 
 describe('what is kept on the phone', () => {
   it('keeps the lists opened first, tables and countries', () => {

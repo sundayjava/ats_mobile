@@ -10,6 +10,7 @@ import { PlayerPicker } from '@/components/xi/player-picker';
 import { type HostView, XiBoard } from '@/components/xi/xi-board';
 import { Icon } from '@/components/icon';
 import { ScreenTitle } from '@/components/screen-title';
+import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -134,23 +135,18 @@ export default function XiScreen() {
                 {board.players.length}/{MAX_PLAYERS}
               </ThemedText>
             }>
-            {t('tabs.xi')}
+            {t('xi.title')}
           </ScreenTitle>
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {FORMATIONS.map((name) => (
-              <Pressable
-                key={name}
-                accessibilityRole="button"
-                accessibilityState={{ selected: name === board.formation }}
-                onPress={() => dispatch({ type: 'formation', formation: name })}
-                style={[styles.chip, { backgroundColor: name === board.formation ? ACCENT : theme.backgroundElement }]}>
-                <ThemedText type="smallBold" style={{ color: name === board.formation ? '#fff' : theme.text }}>
+              <SoftChip key={name} active={name === board.formation} onPress={() => dispatch({ type: 'formation', formation: name })} style={styles.chip}>
+                <ThemedText type="smallBold" style={{ color: name === board.formation ? theme.text : theme.textSecondary }}>
                   {name}
                 </ThemedText>
-              </Pressable>
+              </SoftChip>
             ))}
           </ScrollView>
 

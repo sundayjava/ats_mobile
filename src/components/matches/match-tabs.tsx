@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icons/data';
+import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { MATCH_TABS, type MatchTab } from '@/features/matches/tabs';
@@ -18,30 +19,19 @@ export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; 
       {MATCH_TABS.map((tab) => {
         const active = tab === selected;
         return (
-          <Pressable
-            key={tab}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => onSelect(tab)}
-            style={[styles.tab, { backgroundColor: theme.backgroundElement }]}>
-            {/* A soft tint of the theme's opposite; kept always, only its opacity changes, so the rounding never drops on Android. */}
-            <View pointerEvents="none" style={[styles.fill, { backgroundColor: theme.text, opacity: active ? FILL_OPACITY : 0 }]} />
+          <SoftChip key={tab} role="tab" active={active} onPress={() => onSelect(tab)} style={styles.tab}>
             <Icon name={TAB_ICON[tab]} size={16} color={active ? theme.text : theme.textSecondary} solid={active} />
             <ThemedText type="smallBold" numberOfLines={1} style={{ color: active ? theme.text : theme.textSecondary, flexShrink: 1 }}>
               {labels[tab]}
             </ThemedText>
-          </Pressable>
+          </SoftChip>
         );
       })}
     </View>
   );
 }
 
-/** How strong the chosen tab's tint is: enough to read as chosen, soft enough not to shout. */
-const FILL_OPACITY = 0.14;
-
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20 },
   row: { flexDirection: 'row', gap: Spacing.two },
   tab: { flex: 1, minHeight: 34, flexDirection: 'row', gap: 6, borderRadius: 20, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
 });

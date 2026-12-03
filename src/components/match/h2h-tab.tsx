@@ -6,6 +6,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { Crest } from '@/components/matches/crest';
+import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import type { Meeting } from '@/features/match/types';
@@ -210,16 +211,11 @@ export function H2HTab({
     <View style={styles.wrap}>
       <View style={styles.pills}>
         {pills.map(([key, label]) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: view === key }}
-            onPress={() => setView(key)}
-            style={[styles.pill, { backgroundColor: view === key ? ACCENT : theme.backgroundElement }]}>
-            <ThemedText type="smallBold" numberOfLines={1} style={{ color: view === key ? '#fff' : theme.text }}>
+          <SoftChip key={key} active={view === key} onPress={() => setView(key)} style={styles.pill}>
+            <ThemedText type="smallBold" numberOfLines={1} style={{ color: view === key ? theme.text : theme.textSecondary }}>
               {label}
             </ThemedText>
-          </Pressable>
+          </SoftChip>
         ))}
       </View>
 
