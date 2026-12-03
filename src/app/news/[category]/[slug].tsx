@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ListAd } from '@/features/ads/ListAd';
 import { RelatedBlock } from '@/components/news/related';
@@ -24,14 +26,28 @@ export default function ArticleScreen() {
   const theme = useTheme();
   const { data, isPending, isError, refetch } = useArticle(category, slug);
 
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // The picture runs under the status bar: its height is the usual 16:9 plus the bar's own.
+  const coverHeight = Math.min(width, MaxContentWidth) * (9 / 16) + insets.top;
+  const hasCover = isPending || !!data?.cover;
+  // Light status-bar icons while the picture is under them; back to the theme's own once it has scrolled away.
+  const [overPicture, setOverPicture] = useState(true);
+  const onScroll = (y: number) => {
+    const over = y < coverHeight - insets.top - 24;
+    if (over !== overPicture) setOverPicture(over);
+  };
+
   const meta = data ? [data.author, timeAgo(data.publishedAt), readTime(data.readingTime)].filter(Boolean).join(' · ') : '';
 
   return (
     <ThemedView style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.bar}>
+      <StatusBar style={hasCover && overPicture ? 'light' : 'auto'} />
+      <View style={styles.safe}>
+        {/* Floats over the picture; the round shade keeps the buttons readable on any photo. */}
+        <View style={[styles.bar, { paddingTop: insets.top }]} pointerEvents="box-none">
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
-            <Icon name="left" size={26} color={theme.text} />
+            <Icon name="left" size={24} color="#fff" />
           </Pressable>
           <View style={{ flex: 1 }} />
           {data && (
@@ -40,15 +56,19 @@ export default function ArticleScreen() {
               accessibilityLabel={t('news.share')}
               onPress={() => void Share.share({ message: `${data.title}\n${SITE}/en/${data.contentType}/news/${data.category.slug}/${data.slug}` })}
               style={styles.barButton}>
-              <Icon name="share" size={22} color={theme.text} />
+              <Icon name="share" size={22} color="#fff" />
             </Pressable>
           )}
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.content, !hasCover && { paddingTop: insets.top + 64 }]}
+          showsVerticalScrollIndicator={false}
+          scrollEventThrottle={64}
+          onScroll={(e) => onScroll(e.nativeEvent.contentOffset.y)}>
           {isPending && (
             <View style={{ gap: Spacing.three }}>
-              <View style={[styles.block, { aspectRatio: 16 / 9, marginHorizontal: -Spacing.three }]} />
+              <View style={[styles.block, { height: coverHeight, marginHorizontal: -Spacing.three, borderRadius: 0 }]} />
               <View style={[styles.block, { height: 28, width: '90%' }]} />
               <View style={[styles.block, { height: 18, width: '100%' }]} />
               <View style={[styles.block, { height: 18, width: '80%' }]} />
@@ -69,7 +89,7 @@ export default function ArticleScreen() {
               {data.cover && (
                 // Edge to edge: the picture runs the full width of the screen, past the page's own side padding.
                 <View style={styles.bleed}>
-                  <Image source={{ uri: data.cover.url }} style={styles.cover} contentFit="cover" cachePolicy="disk" accessibilityLabel={data.cover.alt} />
+                  <Image source={{ uri: data.cover.url }} style={{ width: '100%', height: coverHeight, backgroundColor: 'rgba(128,128,128,0.15)' }} contentFit="cover" cachePolicy="disk" accessibilityLabel={data.cover.alt} />
                   {data.caption ? (
                     <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>
                       {data.caption}
@@ -104,7 +124,7 @@ export default function ArticleScreen() {
             </>
           )}
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </ThemedView>
   );
 }
@@ -112,12 +132,11 @@ export default function ArticleScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  bar: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.two },
-  barButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  bar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.two, paddingBottom: Spacing.one },
+  barButton: { width: 40, height: 40, borderRadius: 20, margin: Spacing.one, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
   barIcon: { fontSize: 26, lineHeight: 30 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
+  content: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.six, gap: Spacing.three },
   bleed: { marginHorizontal: -Spacing.three, gap: 6 },
-  cover: { width: '100%', aspectRatio: 16 / 9, backgroundColor: 'rgba(128,128,128,0.15)' },
   caption: { paddingHorizontal: Spacing.three },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingTop: Spacing.two },
   tag: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: 6 },
