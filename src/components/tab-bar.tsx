@@ -12,7 +12,7 @@ const ICONS: Record<string, { default: number; selected: number }> = {
   news: pair(require('../../assets/tab-icons/news.png'), require('../../assets/tab-icons/news-filled.png')),
   tables: pair(require('../../assets/tab-icons/tables.png'), require('../../assets/tab-icons/tables-filled.png')),
   xi: pair(require('../../assets/tab-icons/xi.png'), require('../../assets/tab-icons/xi-filled.png')),
-  me: pair(require('../../assets/tab-icons/me.png'), require('../../assets/tab-icons/me-filled.png')),
+  me: pair(require('../../assets/tab-icons/settings.png'), require('../../assets/tab-icons/settings-filled.png')),
 };
 
 /**
