@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
   // Snug: the title, the tabs and the days sit close together. The top stays level with the other tabs' titles.
   pinned: { gap: Spacing.half, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.one },
-  header: { gap: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.one },
+  header: { gap: Spacing.two, paddingTop: Spacing.two, paddingBottom: Spacing.one },
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
