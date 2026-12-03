@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -8,6 +8,7 @@ import { Flag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
 import { Retry } from '@/components/match/h2h-tab';
+import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { Row, Section } from '@/components/settings';
@@ -15,6 +16,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { openPlayer } from '@/features/player/open';
+import { usePlayerSearch } from '@/features/xi/api';
 import { MIN_QUERY, readRecent, saveRecent, useSearch, withRecent } from '@/features/search/useSearch';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useTheme } from '@/hooks/use-theme';
@@ -23,10 +26,16 @@ import { useTheme } from '@/hooks/use-theme';
 export default function Search() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [text, setText] = useState('');
+  // Opened from a tag with `q`, it starts with that already typed.
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [text, setText] = useState(q ?? '');
   const query = useDebounced(text.trim(), 300);
   const [recent, setRecent] = useState<string[]>([]);
   const { data, isError, refetch } = useSearch(query);
+  // Players cost a provider request each time, so they are searched only when asked for, one query at a time.
+  const [playersFor, setPlayersFor] = useState<string | null>(null);
+  const playerQuery = playersFor !== null && playersFor.toLowerCase() === query.toLowerCase() ? playersFor : '';
+  const players = usePlayerSearch(playerQuery);
 
   useEffect(() => {
     void readRecent().then(setRecent);
@@ -43,6 +52,33 @@ export default function Search() {
     remember();
     open();
   };
+
+  // Only offered from three letters, which is all the provider will search.
+  const playersSection =
+    query.length < 3 ? null : (
+        <Section title={t('search.players')}>
+          {playerQuery === '' ? (
+            <Row icon="search" label={t('search.findPlayers', { query })} divider={false} onPress={() => setPlayersFor(query)} />
+          ) : players.isError ? (
+            <Row icon="search" label={t('matches.retry')} divider={false} onPress={() => void players.refetch()} />
+          ) : !players.data ? (
+            <Loading />
+          ) : players.data.length === 0 ? (
+            <Row label={t('search.noPlayers', { query })} divider={false} />
+          ) : (
+            players.data.slice(0, 12).map((p, i) => (
+              <Row
+                key={p.id}
+                leading={<PlayerPhoto id={p.id} name={p.displayName} size={30} radius={15} />}
+                label={p.displayName}
+                note={[p.position, p.nationality].filter(Boolean).join(' · ')}
+                divider={i > 0}
+                onPress={go(() => openPlayer(p.id))}
+              />
+            ))
+          )}
+        </Section>
+    );
 
   const empty = data && data.teams.length + data.leagues.length + data.countries.length + data.news.length === 0;
 
@@ -93,7 +129,10 @@ export default function Search() {
           ) : !data ? (
             <Loading />
           ) : empty ? (
-            <ThemedText themeColor="textSecondary">{t('search.none', { query: text.trim() })}</ThemedText>
+            <>
+              <ThemedText themeColor="textSecondary">{t('search.none', { query: text.trim() })}</ThemedText>
+              {playersSection}
+            </>
           ) : (
             <>
               {data.teams.length > 0 && (
@@ -133,6 +172,7 @@ export default function Search() {
                   ))}
                 </Section>
               )}
+              {playersSection}
               {data.news.length > 0 && (
                 <Section title={t('search.news')}>
                   {data.news.map((a, i) => (

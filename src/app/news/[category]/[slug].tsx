@@ -114,9 +114,10 @@ export default function ArticleScreen() {
               {data.tags.length > 0 && (
                 <View style={styles.tags} accessibilityLabel={t('news.tags')}>
                   {data.tags.map((tag) => (
-                    <View key={tag} style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
+                    // A tag opens the search with it typed in: that article's club, competition or country, and more stories on it.
+                    <Pressable key={tag} accessibilityRole="link" accessibilityLabel={tag} onPress={() => router.push({ pathname: '/search', params: { q: tag } })} style={[styles.tag, { backgroundColor: theme.backgroundElement }]}>
                       <ThemedText type="small">{tag}</ThemedText>
-                    </View>
+                    </Pressable>
                   ))}
                 </View>
               )}

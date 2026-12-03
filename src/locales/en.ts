@@ -161,6 +161,9 @@ export const en = {
     cup: 'Cup',
     league: 'League',
     countryNote: 'Leagues and cups',
+    players: 'Players',
+    findPlayers: 'Search players for “{{query}}”',
+    noPlayers: 'No player found for “{{query}}”.',
   },
   league: {
     fixtures: 'Fixtures',
