@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { PlayerPhoto } from '@/components/match/player-photo';
@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { insertAds, SUMMARY_FEED_ADS } from '@/features/ads/placement';
+import { openPlayer } from '@/features/player/open';
 import type { FeedItem, PlayerRef } from '@/features/match/feed';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -17,7 +18,7 @@ const RED = '#dc2626';
 function PlayerBlock({ player, team, ring, note }: { player: PlayerRef; team: { id: number; name: string }; ring: string; note?: string | null }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.playerBlock}>
+    <Pressable accessibilityRole="link" onPress={() => openPlayer(player.id)} style={styles.playerBlock}>
       <View style={{ flex: 1, gap: 4 }}>
         <ThemedText style={styles.playerName} themeColor={player.name ? 'text' : 'textSecondary'}>
           {player.name || t('match.unnamed')}
@@ -36,7 +37,7 @@ function PlayerBlock({ player, team, ring, note }: { player: PlayerRef; team: { 
         ) : null}
       </View>
       <PlayerPhoto id={player.id} name={player.name} size={52} radius={26} ring={ring} />
-    </View>
+    </Pressable>
   );
 }
 

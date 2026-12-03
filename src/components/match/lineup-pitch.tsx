@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { groupByRow, type PlayerMarks, playerMarks, ratingColour } from '@/features/match/pitch';
+import { openPlayer } from '@/features/player/open';
 import type { Lineup, LineupPlayer, MatchEvent } from '@/features/match/types';
 
 const GRASS = '#45704f';
@@ -30,7 +31,7 @@ function PitchPlayer({ player, marks, rating }: { player: LineupPlayer['player']
     .join(', ');
 
   return (
-    <View style={styles.player} accessible accessibilityLabel={`${player.number ?? ''} ${name}${said ? `, ${said}` : ''}`}>
+    <Pressable accessibilityRole="link" onPress={() => openPlayer(player.id)} style={styles.player} accessibilityLabel={`${player.number ?? ''} ${name}${said ? `, ${said}` : ''}`}>
       <View style={styles.photoWrap}>
         <PlayerPhoto id={player.id} name={player.name} size={PHOTO} />
 
@@ -61,7 +62,7 @@ function PitchPlayer({ player, marks, rating }: { player: LineupPlayer['player']
         {player.number !== null ? `${player.number} ` : ''}
         {name}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

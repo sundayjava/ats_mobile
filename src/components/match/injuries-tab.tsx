@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { withLongListAd } from '@/features/ads/placement';
+import { openPlayer } from '@/features/player/open';
 import type { Injury } from '@/features/match/types';
 
 /** Who is missing from this match, by team: ruled out (red) before doubts (amber). */
@@ -38,7 +39,7 @@ export function InjuriesTab({ injuries }: { injuries: readonly Injury[] }) {
         const i = row.injury;
         const out = i.type === 'Missing Fixture';
         return (
-          <View key={row.key} style={styles.row}>
+          <Pressable key={row.key} accessibilityRole="link" onPress={() => openPlayer(i.player.id)} style={styles.row}>
             <View style={styles.who}>
               <ThemedText numberOfLines={1}>{i.player.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
@@ -48,7 +49,7 @@ export function InjuriesTab({ injuries }: { injuries: readonly Injury[] }) {
             <ThemedText type="smallBold" style={{ color: out ? '#dc2626' : '#d97706' }}>
               {out ? t('match.out') : t('match.doubt')}
             </ThemedText>
-          </View>
+          </Pressable>
         );
       })}
     </View>

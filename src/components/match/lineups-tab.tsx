@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LineupPitch } from '@/components/match/lineup-pitch';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { openPlayer } from '@/features/player/open';
 import type { TimelineItem } from '@/features/match/detail';
 import type { Lineup, MatchEvent } from '@/features/match/types';
 
@@ -21,7 +22,7 @@ function Bench({ lineup }: { lineup: Lineup }) {
         </ThemedText>
       </View>
       {lineup.substitutes.map((s, i) => (
-        <View key={`${s.player.id}-${i}`} style={styles.player}>
+        <Pressable key={`${s.player.id}-${i}`} accessibilityRole="link" onPress={() => openPlayer(s.player.id)} style={styles.player}>
           <ThemedText style={styles.number} themeColor="textSecondary">
             {s.player.number ?? ''}
           </ThemedText>
@@ -31,7 +32,7 @@ function Bench({ lineup }: { lineup: Lineup }) {
           <ThemedText type="small" themeColor="textSecondary">
             {s.player.pos ? (POSITION[s.player.pos] ?? s.player.pos) : ''}
           </ThemedText>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
