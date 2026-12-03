@@ -196,9 +196,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  // The same space between the title and the tabs as between the tabs and the days.
-  pinned: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
-  header: { gap: Spacing.three, paddingBottom: Spacing.two },
+  // Snug: the title, the tabs and the days sit close together. The top stays level with the other tabs' titles.
+  pinned: { gap: Spacing.half, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.one },
+  header: { gap: Spacing.two, paddingBottom: Spacing.one },
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
