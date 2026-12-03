@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { ACCENT, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 /** Outlined when not selected, filled when selected: one pair of pictures per tab. */
@@ -18,7 +18,7 @@ const ICONS: Record<string, { default: number; selected: number }> = {
 /**
  * The bottom bar. The selected tab sits in a pill that wraps its picture AND its name, filled with the
  * opposite of the theme (white in the dark theme, black in the light one), with the picture and name drawn
- * in the theme's own background colour so they read on it. The other tabs are plain, in the secondary colour.
+ * in the accent colour (only they are accent; the pill is not). The other tabs are plain, in the secondary colour.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const scheme = useColorScheme();
@@ -31,7 +31,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const options = descriptors[route.key]?.options;
         const label = typeof options?.title === 'string' ? options.title : route.name;
         const icon = ICONS[route.name];
-        const tint = focused ? colors.background : colors.textSecondary;
+        const tint = focused ? ACCENT : colors.textSecondary;
 
         const onPress = () => {
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
