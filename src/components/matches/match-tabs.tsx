@@ -3,14 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icons/data';
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { MATCH_TABS, type MatchTab } from '@/features/matches/tabs';
 import { useTheme } from '@/hooks/use-theme';
 
 /** One icon per view: a ball, a club crest (shield) and the follow star. Outlined when off, filled when chosen. */
 const TAB_ICON: Record<MatchTab, IconName> = { live: 'football', club: 'shield', following: 'star' };
 
-/** Live, Your club and Following, side by side; the chosen one is filled with the accent. */
+/** Live, Your club and Following, side by side; the chosen one is filled black or white, opposite to the theme. */
 export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; onSelect: (tab: MatchTab) => void; labels: Record<MatchTab, string> }) {
   const theme = useTheme();
   return (
@@ -23,9 +23,9 @@ export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(tab)}
-            style={[styles.tab, { backgroundColor: active ? ACCENT : theme.backgroundElement }]}>
-            <Icon name={TAB_ICON[tab]} size={16} color={active ? '#fff' : theme.text} solid={active} />
-            <ThemedText type="smallBold" numberOfLines={1} style={{ color: active ? '#fff' : theme.text, flexShrink: 1 }}>
+            style={[styles.tab, { backgroundColor: active ? theme.text : theme.backgroundElement }]}>
+            <Icon name={TAB_ICON[tab]} size={16} color={active ? theme.background : theme.text} solid={active} />
+            <ThemedText type="smallBold" numberOfLines={1} style={{ color: active ? theme.background : theme.text, flexShrink: 1 }}>
               {labels[tab]}
             </ThemedText>
           </Pressable>
