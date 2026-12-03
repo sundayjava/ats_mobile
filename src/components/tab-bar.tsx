@@ -47,7 +47,13 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             onPress={onPress}
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             style={styles.item}>
-            <View style={[styles.pill, focused && { backgroundColor: colors.text }]}>
+            <View style={styles.pill}>
+              {/*
+                The rounded background is always there and only its opacity changes. Adding and removing a
+                background colour on a view with rounded corners made Android drop the corners after a few
+                taps (the pill went square); a property that is never added or removed cannot be lost.
+              */}
+              <View pointerEvents="none" style={[styles.fill, { backgroundColor: colors.text, opacity: focused ? 1 : 0 }]} />
               {icon ? <Image source={focused ? icon.selected : icon.default} style={styles.icon} tintColor={tint} contentFit="contain" /> : null}
               <Text numberOfLines={1} style={[styles.label, { color: tint }]}>
                 {label}
@@ -64,6 +70,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
   pill: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 64, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 18 },
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 18 },
   icon: { width: 24, height: 24 },
   label: { fontSize: 11, fontWeight: '600' },
 });
