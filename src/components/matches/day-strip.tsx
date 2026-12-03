@@ -2,11 +2,15 @@ import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { dayKey, parseDay } from '@/features/matches/days';
 
-/** A row of days to move between. Today is marked and starts selected; the chosen day scrolls into view. */
+/**
+ * A row of days to move between. Today is marked and starts selected; the chosen day scrolls into view.
+ * The chosen day is drawn like the active tab in the bottom bar: the opposite of the theme, with the theme's
+ * background colour for its text.
+ */
 export function DayStrip({
   days,
   selected,
@@ -38,11 +42,11 @@ export function DayStrip({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(day)}
-            style={[styles.day, { backgroundColor: active ? ACCENT : theme.backgroundElement }]}>
-            <ThemedText type="small" style={{ color: active ? '#fff' : theme.textSecondary }}>
+            style={[styles.day, { backgroundColor: active ? theme.text : theme.backgroundElement }]}>
+            <ThemedText type="small" style={{ color: active ? theme.background : theme.textSecondary }}>
               {day === today ? todayLabel : date.toLocaleDateString([], { weekday: 'short' })}
             </ThemedText>
-            <ThemedText type="smallBold" style={{ color: active ? '#fff' : theme.text }}>
+            <ThemedText type="smallBold" style={{ color: active ? theme.background : theme.text }}>
               {date.toLocaleDateString([], { day: 'numeric', month: 'short' })}
             </ThemedText>
           </Pressable>
