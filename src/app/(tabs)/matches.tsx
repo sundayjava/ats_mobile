@@ -155,11 +155,6 @@ export default function MatchesScreen() {
           keyExtractor={(row) => row.key}
           renderItem={renderItem}
           ListHeaderComponent={header}
-          // Draw less at once and drop what has scrolled away: a long day of matches stays light on a low-end phone.
-          initialNumToRender={12}
-          maxToRenderPerBatch={8}
-          windowSize={7}
-          removeClippedSubviews
           ListEmptyComponent={
             needsClub ? (
               <Link href="/onboarding" asChild>
@@ -190,6 +185,7 @@ export default function MatchesScreen() {
           initialNumToRender={12}
           windowSize={7}
           maxToRenderPerBatch={10}
+          removeClippedSubviews
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
