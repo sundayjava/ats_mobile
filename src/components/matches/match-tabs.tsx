@@ -24,8 +24,8 @@ export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; 
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(tab)}
             style={[styles.tab, { backgroundColor: active ? theme.text : theme.backgroundElement }]}>
-            <Icon name={TAB_ICON[tab]} size={16} color={active ? theme.background : theme.text} solid={active} />
-            <ThemedText type="smallBold" numberOfLines={1} style={{ color: active ? theme.background : theme.text, flexShrink: 1 }}>
+            <Icon name={TAB_ICON[tab]} size={16} color={active ? theme.background : theme.textSecondary} solid={active} />
+            <ThemedText type="smallBold" numberOfLines={1} style={{ color: active ? theme.background : theme.textSecondary, flexShrink: 1 }}>
               {labels[tab]}
             </ThemedText>
           </Pressable>
