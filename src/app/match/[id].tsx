@@ -28,7 +28,7 @@ import { useListedFixture, useMatch } from '@/features/match/useMatch';
 import { isClockRunning, statusLabel } from '@/features/matches/status';
 import { useLiveClock } from '@/features/matches/useLiveClock';
 import { LiveClockBar } from '@/components/matches/live-clock-bar';
-import { hasStarted } from '@/features/matches/types';
+import { hasStarted, isFinishedStatus } from '@/features/matches/types';
 import { enableNotifications } from '@/features/notifications/enable';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { openPhoneSettings } from '@/features/notifications/setup';
@@ -229,7 +229,7 @@ export default function MatchScreen() {
               </ThemedText>
             ))}
           {activeTab === 'stats' && <StatsTab rows={stats} />}
-          {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} />}
+          {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} finished={isFinishedStatus(status?.short)} />}
           {activeTab === 'injuries' && (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
           {activeTab === 'table' && league?.id ? <TableTab leagueId={league.id} teamIds={[homeId, awayId]} enabled /> : null}
           {activeTab === 'h2h' && home && away && (h2h.isPending ? <Loading /> : <H2HTab meetings={h2h.data ?? []} home={home} away={away} current={id} failed={h2h.isError} retry={() => void h2h.refetch()} />)}

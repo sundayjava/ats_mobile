@@ -13,5 +13,6 @@ const LIVE = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
 const FINISHED = new Set(['FT', 'AET', 'PEN', 'WO', 'AWD']);
 
 export const isLive = (f: Fixture) => LIVE.has(f.status.short);
+export const isFinishedStatus = (short: string | undefined) => !!short && FINISHED.has(short);
 export const isFinished = (f: Fixture) => FINISHED.has(f.status.short);
 export const hasStarted = (f: Fixture) => isLive(f) || isFinished(f);

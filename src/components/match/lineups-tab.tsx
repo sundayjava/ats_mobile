@@ -5,6 +5,7 @@ import { LineupPitch } from '@/components/match/lineup-pitch';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { openPlayer } from '@/features/player/open';
 import type { TimelineItem } from '@/features/match/detail';
 import type { Lineup, MatchEvent } from '@/features/match/types';
@@ -45,17 +46,27 @@ export function LineupsTab({
   events,
   ratings,
   subs,
+  finished = false,
 }: {
   lineups: readonly Lineup[];
   homeId: number;
   events: readonly MatchEvent[];
   ratings: Record<number, string>;
   subs: readonly TimelineItem[];
+  /** The match is over: no line-ups then means none were published, not "not yet". */
+  finished?: boolean;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const home = lineups.find((l) => l.team.id === homeId) ?? lineups[0];
   const away = lineups.find((l) => l !== home);
-  if (!home || !away) return null;
+  if (!home || !away) {
+    return (
+      <View style={[styles.pending, { backgroundColor: theme.backgroundElement }]}>
+        <ThemedText themeColor="textSecondary">{finished ? t('match.lineupsMissing') : t('match.lineupsPending')}</ThemedText>
+      </View>
+    );
+  }
 
   return (
     <View style={{ gap: Spacing.four }}>
@@ -111,4 +122,5 @@ const styles = StyleSheet.create({
   player: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   number: { width: 28, textAlign: 'right' },
   minute: { width: 40 },
+  pending: { borderRadius: 16, paddingHorizontal: Spacing.four, paddingVertical: Spacing.four },
 });

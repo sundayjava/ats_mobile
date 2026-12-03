@@ -103,6 +103,8 @@ export const en = {
     summary: 'Summary',
     stats: 'Stats',
     lineups: 'Line-ups',
+    lineupsPending: 'Confirmed line-ups will be posted before the match starts',
+    lineupsMissing: 'Line-ups were not published for this match.',
     back: 'Back',
     follow: 'Get alerts for this match',
     unfollow: 'Stop alerts for this match',
