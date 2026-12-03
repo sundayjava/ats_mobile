@@ -1,10 +1,10 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-/** The match's tabs in one row that scrolls sideways when they don't fit; the open one is underlined in black or white, whichever stands out against the theme. */
+/** The match's tabs in one row that scrolls sideways when they don't fit; the open one is underlined. */
 export function MatchTabBar<T extends string>({
   tabs,
   selected,
@@ -29,7 +29,7 @@ export function MatchTabBar<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(tab.key)}
-            style={[styles.tab, { borderBottomColor: active ? theme.text : 'transparent' }]}>
+            style={[styles.tab, { borderBottomColor: active ? ACCENT : 'transparent' }]}>
             <ThemedText type="smallBold" style={{ color: active ? theme.text : theme.textSecondary }}>
               {tab.label}
             </ThemedText>
