@@ -6,7 +6,7 @@ import { ScreenTitle } from '@/components/screen-title';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
-/** The frame every tab screen sits in: safe areas, a title, the right bottom space, and (on list screens) a banner. */
+/** The frame every tab screen sits in: safe areas, a pinned title (at the same place as on Matches, News and Tables), the right bottom space, and (on list screens) a banner. */
 export function Screen({
   title,
   children,
@@ -20,12 +20,12 @@ export function Screen({
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.pinned}>
+          <ScreenTitle>{title}</ScreenTitle>
         </View>
         <ScrollView
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
           refreshControl={refreshControl}>
-          <ScreenTitle>{title}</ScreenTitle>
           {children}
         </ScrollView>
       </SafeAreaView>
@@ -37,5 +37,5 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   pinned: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
-  content: { padding: Spacing.three, paddingBottom: BottomTabInset + Spacing.three, gap: Spacing.three },
+  content: { paddingHorizontal: Spacing.three, paddingTop: Spacing.one, paddingBottom: BottomTabInset + Spacing.three, gap: Spacing.three },
 });
