@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isClockRunning, statusLabel } from '@/features/matches/status';
 import { prefetchMatch } from '@/features/match/useMatch';
@@ -18,7 +18,7 @@ const time = (iso: string) =>
 const LIVE_COLOUR = '#e11d48';
 
 /** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
-function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highlight?: boolean; divider?: boolean }) {
+function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolean }) {
   const theme = useTheme();
   const status = statusLabel(fixture, time);
   const started = hasStarted(fixture);
@@ -31,7 +31,6 @@ function MatchRowBase({ fixture, highlight, divider }: { fixture: Fixture; highl
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
       style={[
         styles.row,
-        highlight && styles.highlight,
         divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.backgroundSelected },
       ]}
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
@@ -77,7 +76,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingVertical: Spacing.two,
   },
-  highlight: { borderLeftWidth: 3, borderLeftColor: ACCENT, paddingLeft: Spacing.two },
   statusColumn: { width: 52, alignItems: 'center' },
   // As wide as the minute, so the sweep's track is exactly that wide.
   statusHug: { alignItems: 'center' },
