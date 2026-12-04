@@ -8,7 +8,7 @@ import { startAds } from './consent';
 import { adUnitId } from './ids';
 
 /**
- * The banner above the bottom tabs: the full-width adaptive size (as wide as the screen, about 50 to 90 tall, so it pays better than the small one), and left exactly as
+ * The banner above the bottom tabs: the small standard size (320x50), centred, and left exactly as
  * the advertiser made it (no background, corners or border of ours). All that is ours is the space
  * around it, which keeps a tap meant for a tab from landing on the ad (Google's policy asks for that).
  *
@@ -37,7 +37,7 @@ export function AdBanner() {
       importantForAccessibility="no-hide-descendants">
       <BannerAd
         unitId={adUnitId('banner')}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        size={BannerAdSize.BANNER}
         onAdLoaded={() => setLoaded(true)}
         onAdFailedToLoad={() => setFailed(true)}
       />
