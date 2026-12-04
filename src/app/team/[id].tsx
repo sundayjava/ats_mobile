@@ -17,6 +17,7 @@ import { SeasonMatches } from '@/components/team/season-matches';
 import { SquadTab } from '@/components/team/squad-tab';
 import { StatsTab } from '@/components/team/stats-tab';
 import { ThemedText } from '@/components/themed-text';
+import { ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { MAX_FOLLOWED, useClub } from '@/features/club/store';
@@ -103,7 +104,7 @@ export default function TeamScreen() {
           <Retry onPress={() => void refetch()} />
         ) : (
           <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-            <View style={styles.header}>
+            <ZigzagHeader style={styles.header}>
               <Crest id={team.id} size={72} />
               <View style={{ flex: 1, gap: 4 }}>
                 <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={2}>
@@ -128,7 +129,7 @@ export default function TeamScreen() {
                   </ThemedText>
                 )}
               </View>
-            </View>
+            </ZigzagHeader>
 
             <MatchTabBar tabs={tabs} selected={shownTab} onSelect={setTab} />
 

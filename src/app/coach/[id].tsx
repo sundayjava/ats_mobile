@@ -9,6 +9,7 @@ import { Retry } from '@/components/match/h2h-tab';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
+import { ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -47,7 +48,7 @@ export default function CoachScreen() {
           <Retry onPress={() => void refetch()} />
         ) : (
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-            <View style={styles.header}>
+            <ZigzagHeader style={styles.header}>
               <PlayerPhoto id={null} name={data.name} size={72} radius={36} />
               <View style={{ flex: 1, gap: 4 }}>
                 <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={2}>
@@ -62,7 +63,7 @@ export default function CoachScreen() {
                   </ThemedText>
                 ) : null}
               </View>
-            </View>
+            </ZigzagHeader>
 
             <View style={styles.panel}>
               <ThemedText type="smallBold">{t('player.career')}</ThemedText>

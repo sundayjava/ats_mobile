@@ -14,6 +14,7 @@ import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { TableTab } from '@/components/match/table-tab';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { ThemedText } from '@/components/themed-text';
+import { ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -55,7 +56,7 @@ export default function LeagueScreen() {
           <Retry onPress={() => void refetch()} />
         ) : (
           <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-            <View style={styles.header}>
+            <ZigzagHeader style={styles.header}>
               <LeagueLogo id={data.league.id} size={72} />
               <View style={{ flex: 1, gap: 4 }}>
                 <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={2}>
@@ -67,7 +68,7 @@ export default function LeagueScreen() {
                   </ThemedText>
                 ) : null}
               </View>
-            </View>
+            </ZigzagHeader>
 
             <MatchTabBar tabs={tabs} selected={shown} onSelect={setTab} />
 

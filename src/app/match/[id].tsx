@@ -17,6 +17,7 @@ import { TableTab } from '@/components/match/table-tab';
 import { LineupsTab } from '@/components/match/lineups-tab';
 import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
+import { ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { buildFeed } from '@/features/match/feed';
@@ -144,7 +145,7 @@ export default function MatchScreen() {
               }}
             />
           }>
-          <View style={styles.top}>
+          <ZigzagHeader style={styles.top}>
           {home && away && (
             <View style={styles.head}>
               <Pressable
@@ -206,7 +207,7 @@ export default function MatchScreen() {
             </View>
           )}
 
-          </View>
+          </ZigzagHeader>
 
           <MatchTabBar tabs={tabs} selected={activeTab} onSelect={setTab} />
 

@@ -11,6 +11,7 @@ import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { AbsencesView, StatsView, TransfersView, TrophiesView } from '@/components/player/views';
 import { ThemedText } from '@/components/themed-text';
+import { ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -60,7 +61,7 @@ export default function PlayerScreen() {
           <Retry onPress={() => void refetch()} />
         ) : (
           <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-            <View style={styles.header}>
+            <ZigzagHeader style={styles.header}>
               <PlayerPhoto id={data.id} name={data.name} size={72} radius={36} />
               <View style={{ flex: 1, gap: 4 }}>
                 <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={2}>
@@ -77,7 +78,7 @@ export default function PlayerScreen() {
                   </ThemedText>
                 ))}
               </View>
-            </View>
+            </ZigzagHeader>
 
             <MatchTabBar tabs={tabs} selected={tab} onSelect={setTab} />
 
