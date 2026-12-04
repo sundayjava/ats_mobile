@@ -9,7 +9,7 @@ import { Retry } from '@/components/match/h2h-tab';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
-import { ZigzagHeader } from '@/components/zigzag-header';
+import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -32,6 +32,7 @@ export default function CoachScreen() {
 
   return (
     <ThemedView style={styles.root}>
+      <ZigzagBand />
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>

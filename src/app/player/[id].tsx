@@ -11,7 +11,7 @@ import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { AbsencesView, StatsView, TransfersView, TrophiesView } from '@/components/player/views';
 import { ThemedText } from '@/components/themed-text';
-import { ZigzagHeader } from '@/components/zigzag-header';
+import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -45,6 +45,7 @@ export default function PlayerScreen() {
 
   return (
     <ThemedView style={styles.root}>
+      <ZigzagBand />
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>

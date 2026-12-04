@@ -17,7 +17,7 @@ import { SeasonMatches } from '@/components/team/season-matches';
 import { SquadTab } from '@/components/team/squad-tab';
 import { StatsTab } from '@/components/team/stats-tab';
 import { ThemedText } from '@/components/themed-text';
-import { ZigzagHeader } from '@/components/zigzag-header';
+import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { MAX_FOLLOWED, useClub } from '@/features/club/store';
@@ -75,6 +75,7 @@ export default function TeamScreen() {
 
   return (
     <ThemedView style={styles.root}>
+      <ZigzagBand />
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>

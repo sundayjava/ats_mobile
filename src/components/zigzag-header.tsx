@@ -1,9 +1,9 @@
 import { type ReactNode, useId } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { ClipPath, Defs, G, Mask, Path } from 'react-native-svg';
 
 import { ZIGZAG_FIRST_PATH, ZIGZAG_MASK_PATH, ZIGZAG_MASKED_PATH, ZIGZAG_REST_PATHS, ZIGZAG_VIEWBOX } from '@/constants/zigzag-paths';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -53,15 +53,34 @@ function ZigzagArt() {
   );
 }
 
+/** The height of the back bar under the status bar, which the screens draw themselves. */
+const BAR_HEIGHT = 52;
+
 /**
- * A screen's header: its content on a rounded card in the theme's own tone, with the zigzag behind it.
- * Pass the header's own layout (row, gaps, padding) as `style`.
+ * Behind the status bar and the back bar: the card's colour with the top of the zigzag, so the header
+ * seems to start at the very top of the screen. Place it first in the screen; the bar sits over it.
+ */
+export function ZigzagBand() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View pointerEvents="none" style={[styles.band, { height: insets.top + BAR_HEIGHT, backgroundColor: theme.backgroundElement }]}>
+      <ZigzagArt />
+    </View>
+  );
+}
+
+/**
+ * A screen's header, edge to edge, on the theme's card colour with the zigzag behind it. The artwork is
+ * drawn from the top of the screen (it is lifted by the height of the band above it), so the band and the
+ * header are one picture. Pass the header's own layout (row, gaps, padding) as `style`.
  */
 export function ZigzagHeader({ children, style }: { children: ReactNode; style?: ViewStyle | ViewStyle[] }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: -(insets.top + BAR_HEIGHT) }]}>
         <ZigzagArt />
       </View>
       {children}
@@ -70,5 +89,6 @@ export function ZigzagHeader({ children, style }: { children: ReactNode; style?:
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, overflow: 'hidden', marginHorizontal: Spacing.three, marginTop: Spacing.one },
+  band: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
+  card: { overflow: 'hidden' },
 });

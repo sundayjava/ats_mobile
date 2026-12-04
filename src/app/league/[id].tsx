@@ -14,7 +14,7 @@ import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { TableTab } from '@/components/match/table-tab';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { ThemedText } from '@/components/themed-text';
-import { ZigzagHeader } from '@/components/zigzag-header';
+import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
@@ -40,6 +40,7 @@ export default function LeagueScreen() {
 
   return (
     <ThemedView style={styles.root}>
+      <ZigzagBand />
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} onPress={() => router.back()} style={styles.barButton}>
