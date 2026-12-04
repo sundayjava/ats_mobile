@@ -8,7 +8,7 @@ import { type Fixture, isLive } from './types';
 
 export type MatchListRow =
   | { type: 'header'; key: string; title: string; subtitle?: string; /** A competition's heading shows its logo. */ leagueId?: number }
-  | { type: 'match'; key: string; fixture: Fixture; highlight: boolean; divider: boolean }
+  | { type: 'match'; key: string; fixture: Fixture; highlight: boolean }
   | AdRow;
 
 /** The words the lists use, passed in so the building stays pure and testable. */
@@ -32,29 +32,14 @@ function builder() {
   const section = (key: string, title: string, subtitle: string | undefined, list: readonly Fixture[], highlight = false) => {
     if (list.length === 0) return;
     rows.push({ type: 'header', key: `h-${key}`, title, subtitle });
-    for (const fixture of list) rows.push({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight, divider: false });
+    for (const fixture of list) rows.push({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight });
   };
   return { rows, section };
 }
 
-/**
- * Lines and ads, last. A line under a match only when another match follows it: between a match
- * and a heading or an ad there is space already, and a line there would be clutter.
- */
+/** Ads, last: they go between the matches, never first or last. */
 function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
-  const lines = (list: MatchListRow[]) =>
-    list.forEach((row, i) => {
-      if (row.type === 'match') row.divider = list[i + 1]?.type === 'match';
-    });
-
-  if (!withAds) {
-    lines(rows);
-    return rows;
-  }
-
-  const withAdRows = insertAds(rows, (r) => r.type === 'match', MATCH_LIST_ADS) as MatchListRow[];
-  lines(withAdRows);
-  return withAdRows;
+  return withAds ? (insertAds(rows, (r) => r.type === 'match', MATCH_LIST_ADS) as MatchListRow[]) : rows;
 }
 
 /** The competitions we feature (the ones with tables): their matches come ahead of all others. */
@@ -79,7 +64,7 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
     byKickoff(a, b);
 
   for (const fixture of fixtures.filter(isLive).sort(byImportance)) {
-    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
+    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
   }
 
   // groupByLeague orders by how much people look for a competition; the featured ones are lifted ahead.
@@ -89,7 +74,7 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
   for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
     for (const fixture of list) {
-      rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed), divider: false });
+      rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
     }
   }
   return finish(rows, withAds);
@@ -111,7 +96,7 @@ export function buildClubRows(team: TeamFixtures, labels: RowLabels): MatchListR
   const live = new Map(team.live.map((f) => [f.id, f]));
   // What is in play sits at the top with no heading of its own.
   for (const fixture of live.values()) {
-    rows.push({ type: 'match', key: `m-club-live-${fixture.id}`, fixture, highlight: false, divider: false });
+    rows.push({ type: 'match', key: `m-club-live-${fixture.id}`, fixture, highlight: false });
   }
   byDay('club-next', team.upcoming);
   byDay('club-past', team.recent);
@@ -136,7 +121,7 @@ export function buildFollowingRows(
   const mine = dayFixtures.filter((f) => plays(f, followed)).sort(byKickoff);
 
   const plain = (list: readonly Fixture[], key: string) =>
-    list.map((fixture): MatchListRow => ({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight: false, divider: false }));
+    list.map((fixture): MatchListRow => ({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight: false }));
 
   if (mine.length > 0) {
     // No headings and no marks: it is all the followed clubs'. What is in play is first.

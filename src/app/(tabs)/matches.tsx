@@ -116,7 +116,7 @@ export default function MatchesScreen() {
           </View>
         );
       case 'match':
-        return <MatchRow fixture={item.fixture} divider={item.divider} />;
+        return <MatchRow fixture={item.fixture} />;
       case 'ad':
         return <ListAd />;
     }

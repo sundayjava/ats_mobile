@@ -9,7 +9,7 @@ import { startAds } from './consent';
 import { adUnitId } from './ids';
 
 /**
- * The banner above the bottom tabs. An anchored adaptive banner, as wide as the screen.
+ * The banner above the bottom tabs: the small standard size (320x50), centred, in a softly rounded frame.
  *
  * Only the strip around the ad can be styled: it is drawn in the theme's own background, so the
  * ad sits on the same colour as the tabs under it, and it leaves a gap above the tabs so a tap
@@ -40,16 +40,19 @@ export function AdBanner() {
       style={[loaded && styles.strip, { backgroundColor: theme.background }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      <BannerAd
-        unitId={adUnitId('banner')}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        onAdLoaded={() => setLoaded(true)}
-        onAdFailedToLoad={() => setFailed(true)}
-      />
+      <View style={styles.frame}>
+        <BannerAd
+          unitId={adUnitId('banner')}
+          size={BannerAdSize.BANNER}
+          onAdLoaded={() => setLoaded(true)}
+          onAdFailedToLoad={() => setFailed(true)}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  strip: { alignItems: 'center', paddingTop: Spacing.one, paddingBottom: Spacing.two },
+  strip: { alignItems: 'center', paddingTop: Spacing.one, paddingBottom: Spacing.one },
+  frame: { borderRadius: 8, overflow: 'hidden' },
 });

@@ -26,8 +26,8 @@ export function RelatedBlock({ category, slug }: { category: string; slug: strin
           <ThemedText type="smallBold" style={styles.heading}>
             {t('news.matchesToday')}
           </ThemedText>
-          {data.fixtures.map((fixture, i) => (
-            <MatchRow key={fixture.id} fixture={fixture} divider={i < data.fixtures.length - 1} />
+          {data.fixtures.map((fixture) => (
+            <MatchRow key={fixture.id} fixture={fixture} />
           ))}
         </View>
       )}

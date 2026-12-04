@@ -19,7 +19,7 @@ const time = (iso: string) =>
 const LIVE_COLOUR = '#e11d48';
 
 /** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
-function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolean }) {
+function MatchRowBase({ fixture }: { fixture: Fixture }) {
   const theme = useTheme();
   const clock = useLiveClock(fixture);
   const status = statusLabel(fixture, time, clock.elapsed);
@@ -31,10 +31,7 @@ function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolea
       accessibilityRole="button"
       onPressIn={() => prefetchMatch(fixture.id)}
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
-      style={[
-        styles.row,
-        divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.backgroundSelected },
-      ]}
+      style={[styles.row, { backgroundColor: theme.backgroundElement }]}
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
         fixture.goals.away,
       )}, ${status.text}`}>
@@ -71,12 +68,16 @@ function MatchRowBase({ fixture, divider }: { fixture: Fixture; divider?: boolea
 export const MatchRow = memo(MatchRowBase);
 
 const styles = StyleSheet.create({
+  // Each match is a card of its own: the gap between cards, not a line, is what separates them.
   row: {
     minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
     paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    marginTop: Spacing.two,
+    borderRadius: 14,
   },
   statusColumn: { width: 52, alignItems: 'center' },
   // As wide as the minute, so the sweep's track is exactly that wide.

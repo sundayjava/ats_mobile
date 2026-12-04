@@ -76,16 +76,13 @@ describe('Live: the day, live first', () => {
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
   });
 
-  it('draws a line under a match only when another match follows it', () => {
-    const rows = buildLiveRows([fx(1), fx(2), fx(3, { league: { id: 140, name: 'La Liga', country: 'Spain' } })], NONE, labels, false);
-    const lines = rows.filter((r) => r.type === 'match').map((r) => (r as { divider: boolean }).divider);
-    expect(lines).toEqual([true, false, false]);
-  });
-
-  it('takes the line away where an ad now sits between two matches', () => {
+  it('puts ads between matches, with a match before and after each', () => {
     const rows = buildLiveRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), NONE, labels);
     rows.forEach((row, i) => {
-      if (row.type === 'match') expect(row.divider).toBe(rows[i + 1]?.type === 'match');
+      if (row.type === 'ad') {
+        expect(rows[i - 1]?.type).toBe('match');
+        expect(rows[i + 1]?.type).toBe('match');
+      }
     });
     expect(rows.some((r) => r.type === 'ad')).toBe(true);
   });

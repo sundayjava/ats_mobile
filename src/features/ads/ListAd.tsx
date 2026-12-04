@@ -59,7 +59,7 @@ function ListAdBase() {
 export const ListAd = memo(ListAdBase);
 
 const styles = StyleSheet.create({
-  wrap: { paddingVertical: Spacing.two },
+  wrap: { paddingTop: Spacing.two },
   // A soft card in the theme's own tone, so the ad reads as its own block and not as a match row.
-  slot: { height: AD_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: 12, overflow: 'hidden' },
+  slot: { height: AD_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: 14, overflow: 'hidden' },
 });

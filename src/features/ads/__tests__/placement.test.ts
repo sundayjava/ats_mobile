@@ -26,17 +26,17 @@ describe('where ads go in a list', () => {
     expect(shape(insertAds(items(12), isContent, rule))).toBe('xxxAxxxxAxxxxAx');
   });
 
-  it('the matches list: first after 5, then 10, 9, 12, and the pattern repeats to the end', () => {
+  it('the matches list: first after 5, then 14, 13, 16, and the pattern repeats to the end', () => {
     expect(MATCH_LIST_ADS.first).toBe(5);
-    expect(MATCH_LIST_ADS.gaps).toEqual([10, 9, 12]);
+    expect(MATCH_LIST_ADS.gaps).toEqual([14, 13, 16]);
     const out = insertAds(items(100), isContent, MATCH_LIST_ADS);
-    expect(gapsOf(out).slice(0, 8)).toEqual([5, 10, 9, 12, 10, 9, 12, 10]);
+    expect(gapsOf(out).slice(0, 7)).toEqual([5, 14, 13, 16, 14, 13, 16]);
   });
 
   it('never stops: there is no ceiling however long the list is', () => {
     const out = insertAds(items(1000), isContent, MATCH_LIST_ADS);
-    // 10 + 9 + 12 = 31 rows per three-ad cycle after the first: over forty ads in a thousand rows.
-    expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(40);
+    // 14 + 13 + 16 = 43 rows per three-ad cycle after the first: over sixty ads in a thousand rows.
+    expect(out.filter((r) => r.type === 'ad').length).toBeGreaterThan(60);
   });
 
   it('is never first and never last', () => {
@@ -69,9 +69,9 @@ describe('where ads go in a list', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('puts a summary ad after five cards, then every twelve, and none right at the end', () => {
+  it('puts a summary ad after five cards, then every sixteen, and none right at the end', () => {
     const out = insertAds(items(60), isContent, SUMMARY_FEED_ADS);
-    expect(gapsOf(out).slice(0, 4)).toEqual([5, 12, 12, 12]);
+    expect(gapsOf(out).slice(0, 4)).toEqual([5, 16, 16, 16]);
     expect(insertAds(items(6), isContent, SUMMARY_FEED_ADS).some((r) => r.type === 'ad')).toBe(false);
     expect(out[out.length - 1]!.type).toBe('item');
   });
@@ -79,14 +79,14 @@ describe('where ads go in a list', () => {
   it('adds an ad inside a list only when it has more than ten rows', () => {
     expect(withLongListAd(items(10), isContent).some((r) => r.type === 'ad')).toBe(false);
     expect(gapsOf(withLongListAd(items(11), isContent))).toEqual([5]);
-    expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([5, 12, 12]);
+    expect(gapsOf(withLongListAd(items(40), isContent)).slice(0, 3)).toEqual([5, 16, 16]);
   });
 
-  it('puts news ads between blocks, after the second and then every second block', () => {
+  it('puts news ads between blocks, after the second and then every third block', () => {
     expect(NEWS_FEED_ADS.first).toBe(2);
-    expect(NEWS_FEED_ADS.gaps).toEqual([2]);
+    expect(NEWS_FEED_ADS.gaps).toEqual([3]);
     const out = insertAds(items(20), isContent, NEWS_FEED_ADS);
-    expect(gapsOf(out).slice(0, 5)).toEqual([2, 2, 2, 2, 2]);
+    expect(gapsOf(out).slice(0, 5)).toEqual([2, 3, 3, 3, 3]);
   });
 });
 
@@ -95,9 +95,9 @@ describe('article ads', () => {
   const layout = (rows: { type: string }[]) =>
     insertAds(rows, (r) => r.type === 'p', ARTICLE_ADS).map((r) => (r.type === 'ad' ? 'ad' : r.type));
 
-  it('puts an ad after the third paragraph, then every fourth or third', () => {
+  it('puts an ad after the third paragraph, then every fifth or fourth', () => {
     const out = layout(Array.from({ length: 12 }, () => ({ type: 'p' })));
-    expect(out).toEqual(['p', 'p', 'p', 'ad', 'p', 'p', 'p', 'p', 'ad', 'p', 'p', 'p', 'ad', 'p', 'p']);
+    expect(out).toEqual(['p', 'p', 'p', 'ad', 'p', 'p', 'p', 'p', 'p', 'ad', 'p', 'p', 'p', 'p']);
   });
   it('gives a short article one ad and never ends on one', () => {
     expect(layout(Array.from({ length: 4 }, () => ({ type: 'p' })))).toEqual(['p', 'p', 'p', 'ad', 'p']);
@@ -111,7 +111,7 @@ describe('article ads', () => {
 
 describe('low-memory phones', () => {
   it('put the ads twice as far apart', () => {
-    expect(thinned(MATCH_LIST_ADS).gaps).toEqual([20, 18, 24]);
+    expect(thinned(MATCH_LIST_ADS).gaps).toEqual([28, 26, 32]);
     expect(thinned(MATCH_LIST_ADS).first).toBe(MATCH_LIST_ADS.first);
   });
   it('are told by memory', () => {
