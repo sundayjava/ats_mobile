@@ -199,7 +199,7 @@ export const en = {
     season: 'Season',
     alltime: 'All-time',
     allTimeBySeason: 'By season',
-    allTimeNote: 'Every competition and club, from the seasons our data holds. Older seasons can be incomplete.',
+    allTimeNote: 'Every competition and club, friendlies not counted, from the seasons our data holds. It can differ a little from official counts.',
     years: '{{count}} years',
     born: 'Born {{date}} in {{place}}',
     unavailable: 'This person’s details are not available.',

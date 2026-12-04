@@ -180,7 +180,7 @@ export function StatsView({ id }: { id: number }) {
                 ))}
               </View>
               {data.lines.map((l) => {
-                const key = `${l.league.id}-${l.team.id}`;
+                const key = `${l.league.id}-${l.league.name}-${l.team.id}`;
                 const isOpen = open === key;
                 return (
                   <View
@@ -196,7 +196,7 @@ export function StatsView({ id }: { id: number }) {
                       onPress={() => setOpen(isOpen ? null : key)}
                       style={styles.line}
                     >
-                      <LeagueLogo id={l.league.id} size={28} />
+                      {l.league.id ? <LeagueLogo id={l.league.id} size={28} /> : <View style={{ width: 28, height: 28 }} />}
                       <View style={{ flex: 1 }}>
                         <ThemedText type="smallBold" numberOfLines={1}>
                           {l.league.name}
