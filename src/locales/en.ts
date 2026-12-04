@@ -197,7 +197,7 @@ export const en = {
     trophies: 'Trophies',
     injuries: 'Injuries',
     season: 'Season',
-    alltime: 'All-time',
+    alltime: 'Career',
     allTimeBySeason: 'By season',
     allTimeVerified: 'Totals verified against {{source}}, to {{date}}. The season list is from our data.',
     allTimeNote: 'Every competition and club, friendlies not counted, from the seasons our data holds. It can differ a little from official counts.',
