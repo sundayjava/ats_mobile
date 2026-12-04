@@ -15,12 +15,18 @@ import { IS_PRODUCTION } from '@/config/env';
  * Real IDs come from the build environment (EXPO_PUBLIC_ADMOB_*), set once the
  * AdMob account and ad units exist.
  */
-export type AdSlot = 'banner' | 'native' | 'interstitial';
+export type AdSlot = 'banner' | 'inline' | 'native' | 'interstitial';
 
 const real: Record<AdSlot, string | undefined> = {
   banner: Platform.select({
     android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER,
     ios: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER,
+  }),
+  // The bigger ads inside the lists. Its own unit (when one is made in AdMob) lets the two kinds be
+  // reported, refreshed and priced separately; until then it uses the banner unit.
+  inline: Platform.select({
+    android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INLINE ?? process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER,
+    ios: process.env.EXPO_PUBLIC_ADMOB_IOS_INLINE ?? process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER,
   }),
   native: Platform.select({
     android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE,
@@ -34,6 +40,7 @@ const real: Record<AdSlot, string | undefined> = {
 
 const test: Record<AdSlot, string> = {
   banner: TestIds.ADAPTIVE_BANNER,
+  inline: TestIds.ADAPTIVE_BANNER,
   native: TestIds.NATIVE,
   interstitial: TestIds.INTERSTITIAL,
 };

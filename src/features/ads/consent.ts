@@ -20,7 +20,7 @@ let started: Promise<boolean> | null = null;
  * couple of frames and a moment more, so the first screen is drawn first and the start never competes
  * with what the person opened the app to see.
  */
-const WAIT_AFTER_FIRST_DRAW_MS = 1_500;
+const WAIT_AFTER_FIRST_DRAW_MS = 800;
 const afterFirstDraw = () =>
   new Promise<void>((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, WAIT_AFTER_FIRST_DRAW_MS)));

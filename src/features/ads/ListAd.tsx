@@ -55,7 +55,7 @@ function ListAdBase() {
   return (
     <View style={styles.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.slot}>
-        {settled && <BannerAd unitId={adUnitId('banner')} size={BannerAdSize.MEDIUM_RECTANGLE} onAdFailedToLoad={() => setFailed(true)} />}
+        {settled && <BannerAd unitId={adUnitId('inline')} size={BannerAdSize.MEDIUM_RECTANGLE} onAdFailedToLoad={() => setFailed(true)} />}
       </View>
     </View>
   );
