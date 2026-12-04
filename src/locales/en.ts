@@ -1,7 +1,6 @@
 /** English: the source language. Keys are stable; a new language copies this file and translates the values. */
 export const en = {
   tabs: { matches: 'Matches', news: 'News', tables: 'Tables', xi: 'XI', me: 'Settings' },
-  ads: { label: 'Advertisement' },
   matches: {
     yourClub: 'Your club',
     following: 'Following',

@@ -1,10 +1,9 @@
 import { memo, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 
-import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { startAds } from './consent';
 import { LOW_END } from '@/lib/low-end';
@@ -23,7 +22,7 @@ const SETTLE_MS = LOW_END ? 900 : 400;
 /**
  * An ad that is one of the list's rows. It is only created once its row has been on screen
  * for a moment (an ad is a whole web view: starting one for every row scrolled past is what
- * made the lists stutter), asks for ads only after consent, is labelled so nobody mistakes
+ * made the lists stutter), asks for ads only after consent, sits in a soft themed card so nobody mistakes
  * it for a match, and takes no space at all if there is no ad to show (no consent, no fill,
  * or ads switched off).
  *
@@ -31,7 +30,7 @@ const SETTLE_MS = LOW_END ? 900 : 400;
  * touch it and never restart the ad.
  */
 function ListAdBase() {
-  const { t } = useTranslation();
+  const theme = useTheme();
   const [allowed, setAllowed] = useState(false);
   const [settled, setSettled] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -50,10 +49,7 @@ function ListAdBase() {
 
   return (
     <View style={styles.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
-        {t('ads.label')}
-      </ThemedText>
-      <View style={styles.slot}>
+      <View style={[styles.slot, { backgroundColor: theme.backgroundElement }]}>
         {settled && <BannerAd unitId={adUnitId('banner')} size={BannerAdSize.LARGE_BANNER} onAdFailedToLoad={() => setFailed(true)} />}
       </View>
     </View>
@@ -64,6 +60,6 @@ export const ListAd = memo(ListAdBase);
 
 const styles = StyleSheet.create({
   wrap: { paddingVertical: Spacing.two },
-  label: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: Spacing.one },
-  slot: { height: AD_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  // A soft card in the theme's own tone, so the ad reads as its own block and not as a match row.
+  slot: { height: AD_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: 12, overflow: 'hidden' },
 });

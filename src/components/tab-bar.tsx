@@ -3,6 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { AdBanner } from '@/features/ads/AdBanner';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 /** Outlined when not selected, filled when selected: one pair of pictures per tab. */
@@ -25,43 +26,46 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   return (
-    <View style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected, paddingBottom: Math.max(insets.bottom, 8) }]} role="tablist">
-      {state.routes.map((route, index) => {
-        const focused = index === state.index;
-        const options = descriptors[route.key]?.options;
-        const label = typeof options?.title === 'string' ? options.title : route.name;
-        const icon = ICONS[route.name];
-        const tint = focused ? colors.background : colors.textSecondary;
+    <View>
+      <AdBanner />
+      <View style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected, paddingBottom: Math.max(insets.bottom, 8) }]} role="tablist">
+        {state.routes.map((route, index) => {
+          const focused = index === state.index;
+          const options = descriptors[route.key]?.options;
+          const label = typeof options?.title === 'string' ? options.title : route.name;
+          const icon = ICONS[route.name];
+          const tint = focused ? colors.background : colors.textSecondary;
 
-        const onPress = () => {
-          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-        };
+          const onPress = () => {
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+          };
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={label}
-            onPress={onPress}
-            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-            style={styles.item}>
-            <View style={styles.pill}>
-              {/*
-                The rounded background is always there and only its opacity changes. Adding and removing a
-                background colour on a view with rounded corners made Android drop the corners after a few
-                taps (the pill went square); a property that is never added or removed cannot be lost.
-              */}
-              <View pointerEvents="none" style={[styles.fill, { backgroundColor: colors.text, opacity: focused ? 1 : 0 }]} />
-              {icon ? <Image source={focused ? icon.selected : icon.default} style={styles.icon} tintColor={tint} contentFit="contain" /> : null}
-              <Text numberOfLines={1} style={[styles.label, { color: tint }]}>
-                {label}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      })}
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={label}
+              onPress={onPress}
+              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+              style={styles.item}>
+              <View style={styles.pill}>
+                {/*
+                  The rounded background is always there and only its opacity changes. Adding and removing a
+                  background colour on a view with rounded corners made Android drop the corners after a few
+                  taps (the pill went square); a property that is never added or removed cannot be lost.
+                */}
+                <View pointerEvents="none" style={[styles.fill, { backgroundColor: colors.text, opacity: focused ? 1 : 0 }]} />
+                {icon ? <Image source={focused ? icon.selected : icon.default} style={styles.icon} tintColor={tint} contentFit="contain" /> : null}
+                <Text numberOfLines={1} style={[styles.label, { color: tint }]}>
+                  {label}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
