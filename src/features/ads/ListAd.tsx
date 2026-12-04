@@ -8,6 +8,7 @@ import { startAds } from './consent';
 import { LOW_END } from '@/lib/low-end';
 
 import { adUnitId } from './ids';
+import { useIsScrolling } from './scrollActivity';
 
 /**
  * A fixed-size ad (the 300x250 medium rectangle, the standard size that pays most), so the row is the same height before, during and after it loads:
@@ -31,16 +32,23 @@ function ListAdBase() {
   const [allowed, setAllowed] = useState(false);
   const [settled, setSettled] = useState(false);
   const [failed, setFailed] = useState(false);
+  const scrolling = useIsScrolling();
 
   useEffect(() => {
     let alive = true;
     void startAds().then((ok) => alive && setAllowed(ok));
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
     return () => {
       alive = false;
-      clearTimeout(timer);
     };
   }, []);
+
+  // The ad is created only once the row has stayed on screen AND the list has been still for a moment:
+  // starting a web view in the middle of a scroll is a stall the finger can feel.
+  useEffect(() => {
+    if (scrolling || settled) return;
+    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [scrolling, settled]);
 
   if (!allowed || failed) return null;
 

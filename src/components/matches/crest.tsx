@@ -8,10 +8,9 @@ export function Crest({ id, size = 28, blur = 0 }: { id: number; size?: number; 
       source={{ uri: `https://media.api-sports.io/football/teams/${id}.png` }}
       style={{ width: size, height: size }}
       contentFit="contain"
-      cachePolicy="disk"
+      cachePolicy="memory-disk"
       accessibilityElementsHidden
       blurRadius={blur}
-      transition={150}
     />
   );
 }

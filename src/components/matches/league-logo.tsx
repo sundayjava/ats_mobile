@@ -12,9 +12,8 @@ export function LeagueLogo({ id, size = 24 }: { id: number; size?: number }) {
         source={{ uri: `https://media.api-sports.io/football/leagues/${id}.png` }}
         style={{ width: size * 0.78, height: size * 0.78 }}
         contentFit="contain"
-        cachePolicy="disk"
-        transition={150}
-      />
+        cachePolicy="memory-disk"
+        />
     </View>
   );
 }

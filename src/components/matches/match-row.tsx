@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -26,10 +26,23 @@ function MatchRowBase({ fixture }: { fixture: Fixture }) {
   const started = hasStarted(fixture);
   const score = (n: number | null) => (started ? String(n ?? 0) : '');
 
+  // The match is prefetched only once a finger has rested on the row for a moment. Fired on every touch,
+  // a flick through the list would start a request for each row it began on, in the middle of the scroll.
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelRest = () => {
+    if (rest.current) clearTimeout(rest.current);
+    rest.current = null;
+  };
+  useEffect(() => cancelRest, []);
+
   return (
     <Pressable
       accessibilityRole="button"
-      onPressIn={() => prefetchMatch(fixture.id)}
+      onPressIn={() => {
+        cancelRest();
+        rest.current = setTimeout(() => prefetchMatch(fixture.id), 120);
+      }}
+      onPressOut={cancelRest}
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
       style={[styles.row, { backgroundColor: theme.backgroundElement }]}
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(

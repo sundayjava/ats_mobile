@@ -32,7 +32,9 @@ export const queryClient = new QueryClient({
 export const persister = createAsyncStoragePersister({
   storage: AsyncStorage,
   key: 'ats.query-cache.v1',
-  throttleTime: 2_000,
+  // Rewriting the kept lists means turning them all into text on the same thread that scrolls, and live
+  // scores change them every 20 seconds: a copy a few seconds older on the next launch costs nothing.
+  throttleTime: 15_000,
 });
 
 /**

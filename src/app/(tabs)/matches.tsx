@@ -17,6 +17,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { scrollReporting } from '@/features/ads/scrollActivity';
 import { useClub } from '@/features/club/store';
 import { dayKey, dayStrip } from '@/features/matches/days';
 import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
@@ -181,11 +182,12 @@ export default function MatchesScreen() {
           }
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}
           contentContainerStyle={styles.content}
-          // Only what is near the screen is drawn; an ad row loads its ad when it is.
+          // Only what is near the screen is drawn; an ad row loads its ad when it is, and only once the list is still.
+          // No removeClippedSubviews: detaching and re-attaching rows (badges, ads) is itself a source of flicker on Android.
           initialNumToRender={12}
-          windowSize={7}
-          maxToRenderPerBatch={10}
-          removeClippedSubviews
+          windowSize={6}
+          maxToRenderPerBatch={8}
+          {...scrollReporting}
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
