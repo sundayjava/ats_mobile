@@ -111,7 +111,9 @@ export function CareerView({ id }: { id: number }) {
             ))}
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            {t("player.allTimeNote")}
+            {career.verified
+              ? t("player.allTimeVerified", { source: career.verified.source, date: career.verified.asOf })
+              : t("player.allTimeNote")}
           </ThemedText>
         </View>
       ) : null}

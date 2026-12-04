@@ -199,6 +199,7 @@ export const en = {
     season: 'Season',
     alltime: 'All-time',
     allTimeBySeason: 'By season',
+    allTimeVerified: 'Totals verified against {{source}}, to {{date}}. The season list is from our data.',
     allTimeNote: 'Every competition and club, friendlies not counted, from the seasons our data holds. It can differ a little from official counts.',
     years: '{{count}} years',
     born: 'Born {{date}} in {{place}}',

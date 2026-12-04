@@ -60,6 +60,8 @@ export interface Career {
   totals: { appearances: number; goals: number; assists: number; minutes: number; seasons: number };
   /** The latest first. */
   seasons: { season: number; appearances: number; goals: number; assists: number }[];
+  /** Set when the totals were checked against a published source. */
+  verified?: { source: string; asOf: string } | null;
 }
 
 export interface Transfer {
