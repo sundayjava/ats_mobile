@@ -16,7 +16,7 @@ export default function TabsLayout() {
   if (ready && clubs.length === 0 && !skipped) return <Redirect href="/onboarding" />;
 
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, freezeOnBlur: true }}>
       <Tabs.Screen name="matches" options={{ title: t('tabs.matches') }} />
       <Tabs.Screen name="news" options={{ title: t('tabs.news') }} />
       <Tabs.Screen name="tables" options={{ title: t('tabs.tables') }} />

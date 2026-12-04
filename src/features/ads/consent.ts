@@ -15,8 +15,20 @@ import mobileAds, { AdsConsent, MaxAdContentRating } from 'react-native-google-m
  */
 let started: Promise<boolean> | null = null;
 
+/**
+ * Starting the ads (the consent check, then the SDK) is real work on the phone's main thread. It waits a
+ * couple of frames and a moment more, so the first screen is drawn first and the start never competes
+ * with what the person opened the app to see.
+ */
+const WAIT_AFTER_FIRST_DRAW_MS = 1_500;
+const afterFirstDraw = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, WAIT_AFTER_FIRST_DRAW_MS)));
+  });
+
 export function startAds(): Promise<boolean> {
   started ??= (async () => {
+    await afterFirstDraw();
     try {
       const info = await AdsConsent.gatherConsent();
       if (!info.canRequestAds) return false;

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { memo, type ReactNode, useId } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { ClipPath, Defs, G, Mask, Path } from 'react-native-svg';
@@ -14,7 +14,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
  *
  * The clip and mask ids are per instance: two copies sharing an id make the second resolve to the first's.
  */
-function ZigzagArt() {
+const ZigzagArt = memo(function ZigzagArt() {
   const theme = useTheme();
   const scheme = useColorScheme();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -51,7 +51,7 @@ function ZigzagArt() {
       </G>
     </Svg>
   );
-}
+});
 
 /** The height of the back bar under the status bar, which the screens draw themselves. */
 const BAR_HEIGHT = 52;

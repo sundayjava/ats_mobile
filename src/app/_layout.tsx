@@ -68,7 +68,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ headerShown: false }}>
+        {/* A screen under another stops re-drawing until it is shown again: the Matches list does not keep updating behind an article. */}
+        <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="match/[id]" />
           <Stack.Screen name="team/[id]" />
