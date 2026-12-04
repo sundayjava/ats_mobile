@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
 
-import type { Absence, Bio, Coach, PlayerStats, Transfer, Trophy } from './types';
+import type { Absence, Bio, Career, Coach, PlayerStats, Transfer, Trophy } from './types';
 
 /** A player's screen. The header loads at once; each view only when its tab opens. */
 const HOUR = 60 * 60_000;
@@ -16,6 +16,19 @@ export const usePlayerStats = (id: number, season: number | null, enabled: boole
     queryFn: ({ signal }) => api<PlayerStats>(`/mobile/players/${id}/stats${season ? `?season=${season}` : ''}`, { signal }),
     enabled,
     staleTime: HOUR,
+  });
+
+/**
+ * The whole career: goals, assists and appearances over every season. The server reads a season at a
+ * time, so this is asked for only when the person taps for it, and kept for a day on the phone.
+ */
+export const usePlayerCareer = (id: number, enabled: boolean) =>
+  useQuery<Career>({
+    queryKey: ['player', id, 'career'],
+    queryFn: ({ signal }) => api<Career>(`/mobile/players/${id}/career`, { signal }),
+    enabled,
+    staleTime: 24 * HOUR,
+    retry: 1,
   });
 
 export const usePlayerTransfers = (id: number, enabled: boolean) =>

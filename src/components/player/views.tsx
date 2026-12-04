@@ -23,6 +23,7 @@ import {
 } from "@/features/player/format";
 import {
   usePlayerAbsences,
+  usePlayerCareer,
   usePlayerStats,
   usePlayerTransfers,
   usePlayerTrophies,
@@ -55,7 +56,96 @@ function States({
   return <>{children}</>;
 }
 
-/** Statistics: pick a season; totals, then each competition, opening to its full detail. */
+/**
+ * All-time goals, assists and appearances over every season. Reading a career takes the server one read
+ * per season, so it waits for a tap instead of loading with the screen.
+ */
+function CareerCard({ id }: { id: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [asked, setAsked] = useState(false);
+  const q = usePlayerCareer(id, asked);
+  const career = q.data;
+
+  if (!asked) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setAsked(true)}
+        style={[styles.card, styles.line, { backgroundColor: theme.backgroundElement }]}
+      >
+        <View style={{ flex: 1 }}>
+          <ThemedText type="smallBold">{t("player.allTime")}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t("player.allTimeHint")}
+          </ThemedText>
+        </View>
+        <ThemedText type="linkPrimary">{t("player.allTimeShow")}</ThemedText>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={[styles.card, styles.padded, { backgroundColor: theme.backgroundElement }]}>
+      <ThemedText type="smallBold">{t("player.allTime")}</ThemedText>
+      {q.isPending ? (
+        <Loading />
+      ) : q.isError || !career ? (
+        <Retry onPress={() => void q.refetch()} />
+      ) : career.seasons.length === 0 ? (
+        <ThemedText themeColor="textSecondary">{t("player.noStats")}</ThemedText>
+      ) : (
+        <>
+          <View style={styles.totals}>
+            {(
+              [
+                ["goals", career.totals.goals],
+                ["assists", career.totals.assists],
+                ["appearances", career.totals.appearances],
+              ] as const
+            ).map(([k, v]) => (
+              <View key={k} style={[styles.total, { backgroundColor: theme.background }]}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t(`player.s_${k}`)}
+                </ThemedText>
+                <ThemedText type="subtitle">{v.toLocaleString("en-GB")}</ThemedText>
+              </View>
+            ))}
+          </View>
+          <ThemedText type="smallBold" style={{ paddingTop: Spacing.two }}>
+            {t("player.allTimeBySeason")}
+          </ThemedText>
+          {career.seasons.map((y) => (
+            <View key={y.season} style={styles.fact}>
+              <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
+                {seasonLabel(y.season)}
+              </ThemedText>
+              {(
+                [
+                  ["apps", y.appearances],
+                  ["goals", y.goals],
+                  ["ast", y.assists],
+                ] as const
+              ).map(([k, v]) => (
+                <View key={k} style={styles.mini}>
+                  <ThemedText type="smallBold">{v}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.miniLabel}>
+                    {t(`player.m_${k}`)}
+                  </ThemedText>
+                </View>
+              ))}
+            </View>
+          ))}
+          <ThemedText type="small" themeColor="textSecondary" style={{ paddingTop: Spacing.one }}>
+            {t("player.allTimeNote")}
+          </ThemedText>
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Statistics: all-time first, then pick a season; totals, then each competition, opening to its full detail. */
 export function StatsView({ id }: { id: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -71,6 +161,7 @@ export function StatsView({ id }: { id: number }) {
     >
       {data ? (
         <View style={styles.stack}>
+          <CareerCard id={id} />
           <Select
             label={t("player.season")}
             options={[...data.seasons]

@@ -55,6 +55,13 @@ export interface PlayerStats {
   lines: StatLine[];
 }
 
+/** A player's whole career, from the seasons the data holds. */
+export interface Career {
+  totals: { appearances: number; goals: number; assists: number; minutes: number; seasons: number };
+  /** The latest first. */
+  seasons: { season: number; appearances: number; goals: number; assists: number }[];
+}
+
 export interface Transfer {
   date: string;
   type: string | null;
