@@ -57,45 +57,19 @@ function States({
 }
 
 /**
- * All-time goals, assists and appearances over every season. Reading a career takes the server one read
- * per season, so it waits for a tap instead of loading with the screen.
+ * The All-time tab: goals, assists and appearances over every season, then each season. Reading a career
+ * takes the server one read per season, so it loads only when this tab is opened (see usePlayerCareer).
  */
-function CareerCard({ id }: { id: number }) {
+export function CareerView({ id }: { id: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [asked, setAsked] = useState(false);
-  const q = usePlayerCareer(id, asked);
+  const q = usePlayerCareer(id, true);
   const career = q.data;
 
-  if (!asked) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setAsked(true)}
-        style={[styles.card, styles.line, { backgroundColor: theme.backgroundElement }]}
-      >
-        <View style={{ flex: 1 }}>
-          <ThemedText type="smallBold">{t("player.allTime")}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t("player.allTimeHint")}
-          </ThemedText>
-        </View>
-        <ThemedText type="linkPrimary">{t("player.allTimeShow")}</ThemedText>
-      </Pressable>
-    );
-  }
-
   return (
-    <View style={[styles.card, styles.padded, { backgroundColor: theme.backgroundElement }]}>
-      <ThemedText type="smallBold">{t("player.allTime")}</ThemedText>
-      {q.isPending ? (
-        <Loading />
-      ) : q.isError || !career ? (
-        <Retry onPress={() => void q.refetch()} />
-      ) : career.seasons.length === 0 ? (
-        <ThemedText themeColor="textSecondary">{t("player.noStats")}</ThemedText>
-      ) : (
-        <>
+    <States query={q} empty={career && career.seasons.length === 0 ? t("player.noStats") : null}>
+      {career ? (
+        <View style={styles.stack}>
           <View style={styles.totals}>
             {(
               [
@@ -104,7 +78,7 @@ function CareerCard({ id }: { id: number }) {
                 ["appearances", career.totals.appearances],
               ] as const
             ).map(([k, v]) => (
-              <View key={k} style={[styles.total, { backgroundColor: theme.background }]}>
+              <View key={k} style={[styles.total, { backgroundColor: theme.backgroundElement }]}>
                 <ThemedText type="small" themeColor="textSecondary">
                   {t(`player.s_${k}`)}
                 </ThemedText>
@@ -112,40 +86,40 @@ function CareerCard({ id }: { id: number }) {
               </View>
             ))}
           </View>
-          <ThemedText type="smallBold" style={{ paddingTop: Spacing.two }}>
-            {t("player.allTimeBySeason")}
-          </ThemedText>
-          {career.seasons.map((y) => (
-            <View key={y.season} style={styles.fact}>
-              <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
-                {seasonLabel(y.season)}
-              </ThemedText>
-              {(
-                [
-                  ["apps", y.appearances],
-                  ["goals", y.goals],
-                  ["ast", y.assists],
-                ] as const
-              ).map(([k, v]) => (
-                <View key={k} style={styles.mini}>
-                  <ThemedText type="smallBold">{v}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary" style={styles.miniLabel}>
-                    {t(`player.m_${k}`)}
-                  </ThemedText>
-                </View>
-              ))}
-            </View>
-          ))}
-          <ThemedText type="small" themeColor="textSecondary" style={{ paddingTop: Spacing.one }}>
+          <View style={[styles.card, styles.padded, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText type="smallBold">{t("player.allTimeBySeason")}</ThemedText>
+            {career.seasons.map((y) => (
+              <View key={y.season} style={styles.fact}>
+                <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
+                  {seasonLabel(y.season)}
+                </ThemedText>
+                {(
+                  [
+                    ["apps", y.appearances],
+                    ["goals", y.goals],
+                    ["ast", y.assists],
+                  ] as const
+                ).map(([k, v]) => (
+                  <View key={k} style={styles.mini}>
+                    <ThemedText type="smallBold">{v}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.miniLabel}>
+                      {t(`player.m_${k}`)}
+                    </ThemedText>
+                  </View>
+                ))}
+              </View>
+            ))}
+          </View>
+          <ThemedText type="small" themeColor="textSecondary">
             {t("player.allTimeNote")}
           </ThemedText>
-        </>
-      )}
-    </View>
+        </View>
+      ) : null}
+    </States>
   );
 }
 
-/** Statistics: all-time first, then pick a season; totals, then each competition, opening to its full detail. */
+/** Statistics: pick a season; totals, then each competition, opening to its full detail. */
 export function StatsView({ id }: { id: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -161,7 +135,6 @@ export function StatsView({ id }: { id: number }) {
     >
       {data ? (
         <View style={styles.stack}>
-          <CareerCard id={id} />
           <Select
             label={t("player.season")}
             options={[...data.seasons]

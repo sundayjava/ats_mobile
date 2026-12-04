@@ -9,7 +9,7 @@ import { Loading } from '@/components/loading';
 import { Retry } from '@/components/match/h2h-tab';
 import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { PlayerPhoto } from '@/components/match/player-photo';
-import { AbsencesView, StatsView, TransfersView, TrophiesView } from '@/components/player/views';
+import { AbsencesView, CareerView, StatsView, TransfersView, TrophiesView } from '@/components/player/views';
 import { ThemedText } from '@/components/themed-text';
 import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
@@ -19,10 +19,10 @@ import { dateLabel, displayName } from '@/features/player/format';
 import { usePlayer } from '@/features/player/usePlayer';
 import { useTheme } from '@/hooks/use-theme';
 
-const TABS = ['stats', 'transfers', 'trophies', 'injuries'] as const;
+const TABS = ['stats', 'alltime', 'transfers', 'trophies', 'injuries'] as const;
 type Tab = (typeof TABS)[number];
 
-/** A player: photo and facts, then Statistics, Transfers, Trophies and Injuries, as on the website. */
+/** A player: photo and facts, then Statistics, All-time, Transfers, Trophies and Injuries, as on the website. */
 export default function PlayerScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -85,6 +85,7 @@ export default function PlayerScreen() {
 
             <View style={styles.panel}>
               {tab === 'stats' && <StatsView id={id} />}
+              {tab === 'alltime' && <CareerView id={id} />}
               {tab === 'transfers' && <TransfersView id={id} />}
               {tab === 'trophies' && <TrophiesView id={id} />}
               {tab === 'injuries' && <AbsencesView id={id} />}
