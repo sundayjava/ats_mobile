@@ -10,10 +10,10 @@ import { LOW_END } from '@/lib/low-end';
 import { adUnitId } from './ids';
 
 /**
- * A fixed-size ad (320x100), so the row is the same height before, during and after it loads:
+ * A fixed-size ad (the 300x250 medium rectangle, the standard size that pays most), so the row is the same height before, during and after it loads:
  * the old "inline adaptive" ad changed height once loaded and moved everything under it.
  */
-const AD_HEIGHT = 100;
+const AD_HEIGHT = 250;
 
 /** An ad is only created once its row has stayed on screen this long, so fast scrolling past it costs nothing. */
 const SETTLE_MS = LOW_END ? 900 : 400;
@@ -47,7 +47,7 @@ function ListAdBase() {
   return (
     <View style={styles.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.slot}>
-        {settled && <BannerAd unitId={adUnitId('banner')} size={BannerAdSize.LARGE_BANNER} onAdFailedToLoad={() => setFailed(true)} />}
+        {settled && <BannerAd unitId={adUnitId('banner')} size={BannerAdSize.MEDIUM_RECTANGLE} onAdFailedToLoad={() => setFailed(true)} />}
       </View>
     </View>
   );

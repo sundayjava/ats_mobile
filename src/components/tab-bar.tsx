@@ -28,7 +28,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   return (
     <View>
       <AdBanner />
-      <View style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected, paddingBottom: Math.max(insets.bottom, 8) }]} role="tablist">
+      <View style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected, paddingBottom: Math.max(insets.bottom, 6) }]} role="tablist">
         {state.routes.map((route, index) => {
           const focused = index === state.index;
           const options = descriptors[route.key]?.options;
@@ -71,10 +71,10 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
-  pill: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 64, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 18 },
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 18 },
-  icon: { width: 24, height: 24 },
-  label: { fontSize: 11, fontWeight: '600' },
+  bar: { flexDirection: 'row', paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
+  pill: { alignItems: 'center', justifyContent: 'center', gap: 1, minWidth: 58, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16 },
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
+  icon: { width: 21, height: 21 },
+  label: { fontSize: 10, fontWeight: '600' },
 });
