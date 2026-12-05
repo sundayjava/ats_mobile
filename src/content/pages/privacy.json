@@ -1,7 +1,7 @@
 {
  "slug": "privacy",
  "title": "Privacy Policy",
- "updated": "19 November 2026",
+ "updated": "5 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -12,7 +12,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "You do not need an account to use AllTimeScores, and we do not ask for your name, your location or any payment details. We do not use advertising trackers, and we do not sell personal information."
+     "text": "You do not need an account to use AllTimeScores, and we do not ask for your name, your location or any payment details. The website uses no advertising trackers, and we do not sell personal information. Our mobile app does show ads, from Google AdMob, and it keeps a random install identifier and, if you allow notifications, a notification address, so that we can send the alerts you choose."
     }
    ]
   },
@@ -20,7 +20,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "Like any website, our servers and the network in front of them see your IP address and what you asked for. We use Google Analytics to count visits and see which pages are read, which puts cookies in your browser, and you can opt out. We also keep a record of errors and of how fast pages load, and a few of the things you tell us if you write to us. Below is each of these in detail, and how to ask us about yours."
+     "text": "Like any website, our servers and the network in front of them see your IP address and what you asked for. We use Google Analytics to count visits and see which pages are read, which puts cookies in your browser, and you can opt out. We also keep a record of errors and of how fast pages load, and a few of the things you tell us if you write to us. Below is each of these in detail, including what the app does, and how to ask us about yours."
     }
    ]
   },
@@ -200,7 +200,111 @@
   {
    "type": "h",
    "level": 2,
-   "text": "3. What we do not collect"
+   "text": "3. The mobile app"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "This policy also covers the AllTimeScores app for Android. The parts above about our servers, logs and Contact apply to it too. The app has no accounts, and it does not use cookies. Here is what is different."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "What the app sends us"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "a random identifier that the app creates when you install it. It is not linked to your name, your email address or your phone number;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "the type of phone system (Android), the app version, your language and time zone, and whether you allowed notifications;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "if you allow notifications, your phone's notification address (a push token), and the clubs and matches you follow with the kinds of alert you chose, so that we send only those."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We do not receive your name, email address, phone number, contacts or precise location through the app. The clubs you follow, your notification choices, your theme and language are kept on your phone, with saved copies of recent scores and news that make the app quicker. Only what is listed above, about notifications, is sent to us."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Notifications"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We send notifications through Google's Firebase Cloud Messaging, which delivers them to your phone and so receives your notification address and the messages. You decide what you get: goals, kick-off and full-time, red cards and line-ups for the clubs you follow, and breaking news. Breaking-news alerts are on from the moment you allow notifications, and you can switch them off, or any other kind, in the app under Settings, Notifications, or in your phone's own settings."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Ads in the app"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The app shows ads from Google AdMob, which helps keep it free. AdMob, and the advertisers and ad partners it works with, may collect and use your phone's advertising identifier, your IP address and information about your phone and how you interact with ads, to choose and show ads, to measure them and to prevent fraud. How Google uses this is explained at "
+    },
+    {
+     "text": "policies.google.com/technologies/partner-sites",
+     "href": "https://policies.google.com/technologies/partner-sites"
+    },
+    {
+     "text": ". We do not give advertisers your name or any detail from your use of the app."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Where the law requires your consent (the European Economic Area, the United Kingdom and some other places), the app shows Google's consent form first and asks for no ads until you have answered. You can change your answer later from Settings, Privacy and ads. On Android you can also reset your advertising identifier or switch off personalised ads in your phone's settings, under Google, Ads. The app asks for ads suitable for a general audience, rated no stronger than teen."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Deleting what the app holds"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Uninstalling the app stops notifications and removes what is stored on your phone. To have the install record we hold for you deleted, email us (see Your rights, and how to use them) and tell us the app version and roughly when you installed it, so that we can find it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "4. What we do not collect"
   },
   {
    "type": "li",
@@ -222,7 +326,7 @@
    "type": "li",
    "runs": [
     {
-     "text": "We do not ask for your precise location, contacts, photos or anything else on your device."
+     "text": "We do not ask for your precise location, contacts, photos or anything else on your device, on the website or in the app."
     }
    ]
   },
@@ -230,7 +334,7 @@
    "type": "li",
    "runs": [
     {
-     "text": "We do not use advertising trackers or build advertising profiles, and we do not sell or rent personal information. We use Google Analytics to measure the site, not to advertise."
+     "text": "The website uses no advertising trackers and builds no advertising profiles, and we do not sell or rent personal information. We use Google Analytics to measure the website, not to advertise. The app shows ads from Google AdMob, which is described under “The mobile app”."
     }
    ]
   },
@@ -245,7 +349,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "4. How we use it, and why that is allowed"
+   "text": "5. How we use it, and why that is allowed"
   },
   {
    "type": "p",
@@ -299,6 +403,14 @@
    "type": "li",
    "runs": [
     {
+     "text": "send the notifications you asked for, and show ads in the app, which help pay for it;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
      "text": "meet legal obligations."
     }
    ]
@@ -314,7 +426,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "5. Who we share it with"
+   "text": "6. Who we share it with"
   },
   {
    "type": "p",
@@ -364,6 +476,30 @@
    "type": "li",
    "runs": [
     {
+     "text": "Google, for the app's notifications",
+     "bold": true
+    },
+    {
+     "text": " (Firebase Cloud Messaging), which delivers them and receives your notification address and the messages."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Google AdMob",
+     "bold": true
+    },
+    {
+     "text": ", and the ad partners it works with, which receive what is described under “The mobile app” to show and measure ads."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
      "text": "Our email provider",
      "bold": true
     },
@@ -391,7 +527,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "6. Your choices about analytics"
+   "text": "7. Your choices about analytics"
   },
   {
    "type": "p",
@@ -457,7 +593,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "7. Where it is processed"
+   "text": "8. Where it is processed"
   },
   {
    "type": "p",
@@ -470,7 +606,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "8. How long we keep it"
+   "text": "9. How long we keep it"
   },
   {
    "type": "li",
@@ -500,6 +636,18 @@
    "type": "li",
    "runs": [
     {
+     "text": "The app's install record",
+     "bold": true
+    },
+    {
+     "text": " (the identifier, your notification address and what you follow) is kept while you use the app, and deleted when you ask us to."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
      "text": "Emails you send us",
      "bold": true
     },
@@ -511,7 +659,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "9. How we protect it"
+   "text": "10. How we protect it"
   },
   {
    "type": "p",
@@ -524,7 +672,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "10. Children"
+   "text": "11. Children"
   },
   {
    "type": "p",
@@ -537,7 +685,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "11. Your rights, and how to use them"
+   "text": "12. Your rights, and how to use them"
   },
   {
    "type": "p",
@@ -555,7 +703,7 @@
     },
     {
      "text": "alltimescores@gmail.com",
-     "href": "mailto:alltimescores@gmail.com"
+     "href": "mailto:alltimescores@gmail.com?subject=Privacy%20request%3A%20"
     },
     {
      "text": " with “Privacy request” in the subject and say what you want. We may need to check it is you before acting on it, and we will reply within 30 days. Because we hold so little, and most of it is not linked to a name, we may not be able to find information about you unless you give us your IP address and the dates you are asking about."
@@ -580,7 +728,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "12. Do Not Track"
+   "text": "13. Do Not Track"
   },
   {
    "type": "p",
@@ -593,7 +741,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "13. Other websites"
+   "text": "14. Other websites"
   },
   {
    "type": "p",
@@ -606,20 +754,20 @@
   {
    "type": "h",
    "level": 2,
-   "text": "14. Changes to this policy"
+   "text": "15. Changes to this policy"
   },
   {
    "type": "p",
    "runs": [
     {
-     "text": "We will change this policy when what we do changes, and the date at the top will move when we do. If a change matters to you, such as the newsletter starting to store addresses, we will say so on the site, not leave it to this page alone."
+     "text": "We will change this policy when what we do changes, and the date at the top will move when we do. If a change matters to you, such as the newsletter starting to store addresses, we will say so on the site and in the app, not leave it to this page alone."
     }
    ]
   },
   {
    "type": "h",
    "level": 2,
-   "text": "15. Contact us"
+   "text": "16. Contact us"
   },
   {
    "type": "p",

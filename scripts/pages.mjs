@@ -1,4 +1,4 @@
-// Rebuilds src/content/pages from the website's own pages. Needs `npm i --no-save cheerio`. Run: node scripts/pages.mjs
+// Rebuilds src/content/pages from the website's own pages. Needs `npm i --no-save cheerio`. Run: node scripts/pages.mjs (PAGES_BASE=http://localhost:3000 to read a local copy of the site)
 import * as cheerio from "cheerio";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -47,7 +47,7 @@ function runsOf($, el) {
 }
 
 async function convert(slug) {
-  const html = await (await fetch(`https://www.alltimescores.com/en/${slug}`)).text();
+  const html = await (await fetch(`${process.env.PAGES_BASE ?? "https://www.alltimescores.com"}/en/${slug}`)).text();
   const $ = cheerio.load(html);
   const main = $("main").first();
   const page = { slug, title: "", updated: null, blocks: [] };

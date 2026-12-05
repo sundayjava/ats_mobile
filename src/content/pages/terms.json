@@ -1,7 +1,7 @@
 {
  "slug": "terms",
  "title": "Terms of Service",
- "updated": "19 November 2026",
+ "updated": "5 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -25,7 +25,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "By using AllTimeScores (the “site”) you agree to these terms and to our "
+     "text": "By using AllTimeScores, on the web or in our mobile app (together, the “site”), you agree to these terms and to our "
     },
     {
      "text": "Privacy Policy",
@@ -59,7 +59,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "AllTimeScores is an information service about football: scores, fixtures, results, tables, statistics, team and player pages and news. It is free to use and does not need an account."
+     "text": "AllTimeScores is an information service about football: scores, fixtures, results, tables, statistics, team and player pages and news. It is free to use and does not need an account. The app shows ads, which help pay for it."
     }
    ]
   },

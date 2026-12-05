@@ -1,7 +1,7 @@
 {
  "slug": "cookies",
  "title": "Cookie Policy",
- "updated": "19 November 2026",
+ "updated": "5 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -12,7 +12,14 @@
    "type": "p",
    "runs": [
     {
-     "text": "AllTimeScores does not set any cookies of its own. It remembers your light or dark theme in your browser, Google Analytics puts cookies in your browser to count visits, and the network service that protects the site may set short-lived security cookies. We use no advertising cookies. There is no cookie banner, but you can opt out of analytics at any time, as explained below."
+     "text": "AllTimeScores does not set any cookies of its own. It remembers your light or dark theme in your browser, Google Analytics puts cookies in your browser to count visits, and the network service that protects the site may set short-lived security cookies. We use no advertising cookies. There is no cookie banner, but you can opt out of analytics at any time, as explained below. The mobile app does not use cookies; what it stores and sends is described in the "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": "."
     }
    ]
   },
