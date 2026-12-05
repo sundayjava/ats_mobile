@@ -17,8 +17,10 @@ export default function TabsLayout() {
 
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, freezeOnBlur: true }}>
-      <Tabs.Screen name="matches" options={{ title: t('tabs.matches') }} />
-      <Tabs.Screen name="news" options={{ title: t('tabs.news') }} />
+      {/* The two long lists are not frozen when their tab is left: a list frozen at a far scroll position shook
+          when it came back (its rows are drawn again at once, and the offset is corrected over and over). */}
+      <Tabs.Screen name="matches" options={{ title: t('tabs.matches'), freezeOnBlur: false }} />
+      <Tabs.Screen name="news" options={{ title: t('tabs.news'), freezeOnBlur: false }} />
       <Tabs.Screen name="tables" options={{ title: t('tabs.tables') }} />
       <Tabs.Screen name="xi" options={{ title: t('tabs.xi') }} />
       <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />

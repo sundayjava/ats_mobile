@@ -87,6 +87,8 @@ export default function NewsScreen() {
               <ThemedText themeColor="textSecondary">{t('news.none')}</ThemedText>
             )
           }
+          // Off explicitly (FlatList turns it on by default on Android): re-attaching rows of different heights made a list shake.
+          removeClippedSubviews={false}
           // More is fetched while the last few are still on screen, so the end of the list is never a wait.
           onEndReached={() => hasNextPage && !isFetchingNextPage && void fetchNextPage()}
           onEndReachedThreshold={1.5}

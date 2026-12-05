@@ -183,7 +183,10 @@ export default function MatchesScreen() {
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}
           contentContainerStyle={styles.content}
           // Only what is near the screen is drawn; an ad row loads its ad when it is, and only once the list is still.
-          // No removeClippedSubviews: detaching and re-attaching rows (badges, ads) is itself a source of flicker on Android.
+          // removeClippedSubviews is OFF, explicitly: FlatList turns it on by default on Android, and detaching and
+          // re-attaching rows of different heights (an ad row is 250 tall) made the list shake after its tab was left
+          // and returned to.
+          removeClippedSubviews={false}
           initialNumToRender={12}
           windowSize={6}
           maxToRenderPerBatch={8}
