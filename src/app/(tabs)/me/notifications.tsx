@@ -19,6 +19,7 @@ const COPY: Record<AlertKind, { title: string; hint: string }> = {
   cards: { title: 'alerts.cards', hint: 'alerts.cardsHint' },
   lineups: { title: 'alerts.lineups', hint: 'alerts.lineupsHint' },
   subs: { title: 'alerts.subs', hint: 'alerts.subsHint' },
+  yellows: { title: 'alerts.yellows', hint: 'alerts.yellowsHint' },
 };
 
 /**

@@ -4,7 +4,7 @@ describe('notification channels', () => {
   it('has a channel per kind of alert, each id unique', () => {
     expect(new Set(CHANNEL_IDS).size).toBe(CHANNEL_IDS.length);
     expect(Object.keys(CHANNELS).sort()).toEqual(
-      ['cards', 'general', 'goalUpdates', 'goals', 'lineups', 'matchStatus', 'news', 'subs'],
+      ['cards', 'general', 'goalUpdates', 'goals', 'lineups', 'matchStatus', 'news', 'subs', 'yellows'],
     );
   });
 

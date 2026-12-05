@@ -12,10 +12,10 @@ import type { Club } from '@/features/club/store';
  * also why a muted club or a switched-off kind costs the server nothing: the
  * phone leaves those topics and is never sent the message at all.
  */
-export type AlertKind = 'goals' | 'status' | 'cards' | 'lineups' | 'subs';
+export type AlertKind = 'goals' | 'status' | 'cards' | 'lineups' | 'subs' | 'yellows';
 
 /** In the order they are listed on screen. */
-export const ALERT_KINDS: readonly AlertKind[] = ['goals', 'status', 'cards', 'lineups', 'subs'];
+export const ALERT_KINDS: readonly AlertKind[] = ['goals', 'status', 'cards', 'lineups', 'subs', 'yellows'];
 
 export interface Prefs {
   kinds: Record<AlertKind, boolean>;
@@ -31,8 +31,8 @@ export interface Prefs {
 export const MAX_FOLLOWED_MATCHES = 20;
 
 export const DEFAULT_PREFS: Prefs = {
-  // Line-ups and substitutions are opt-in: they are frequent (up to ten substitutions in a match), and not everyone wants them.
-  kinds: { goals: true, status: true, cards: true, lineups: false, subs: false },
+  // Line-ups, substitutions and yellow cards are opt-in: they are frequent (up to ten substitutions and several yellows in a match), and not everyone wants them.
+  kinds: { goals: true, status: true, cards: true, lineups: false, subs: false, yellows: false },
   mutedClubs: [],
   matches: [],
   breakingNews: true,
