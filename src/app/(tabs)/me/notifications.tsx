@@ -18,6 +18,7 @@ const COPY: Record<AlertKind, { title: string; hint: string }> = {
   status: { title: 'alerts.statusKind', hint: 'alerts.statusHint' },
   cards: { title: 'alerts.cards', hint: 'alerts.cardsHint' },
   lineups: { title: 'alerts.lineups', hint: 'alerts.lineupsHint' },
+  subs: { title: 'alerts.subs', hint: 'alerts.subsHint' },
 };
 
 /**
