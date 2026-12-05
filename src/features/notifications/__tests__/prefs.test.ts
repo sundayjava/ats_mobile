@@ -54,8 +54,15 @@ describe('which alerts the phone asks for', () => {
 
 describe('reading saved settings back', () => {
   it('reads good ones', () => {
-    const saved = { kinds: { goals: false, status: true, cards: true, lineups: true }, mutedClubs: [33, 49], matches: [1550212] };
+    const saved = { kinds: { goals: false, status: true, cards: true, lineups: true }, mutedClubs: [33, 49], matches: [1550212], breakingNews: false };
     expect(parsePrefs(JSON.stringify(saved))).toEqual(saved);
+  });
+
+  it('has breaking news on, for settings saved before it existed and for a new phone', () => {
+    expect(DEFAULT_PREFS.breakingNews).toBe(true);
+    const old = { kinds: { goals: true, status: true, cards: true, lineups: false }, mutedClubs: [], matches: [] };
+    expect(parsePrefs(JSON.stringify(old)).breakingNews).toBe(true);
+    expect(parsePrefs(JSON.stringify({ ...old, breakingNews: 'no' })).breakingNews).toBe(true);
   });
 
   it('falls back to the defaults for nothing, rubbish or damage, field by field', () => {

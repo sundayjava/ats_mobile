@@ -1,7 +1,8 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -11,6 +12,7 @@ import { useThemeChoice } from '@/features/theme/store';
 import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
+import { routeForLink } from '@/features/notifications/open';
 import { syncDeviceInBackground } from '@/features/device/background';
 import { dayKey } from '@/features/matches/days';
 import { fixturesQuery } from '@/features/matches/useFixtures';
@@ -28,6 +30,18 @@ export default function RootLayout() {
   const loadClub = useClub((s) => s.load);
   const loadPrefs = useNotifyPrefs((s) => s.load);
   const loadTheme = useThemeChoice((s) => s.load);
+  const router = useRouter();
+
+  // A tap on a notification opens what it is about, also when the app was closed.
+  const tapped = Notifications.useLastNotificationResponse();
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    const id = tapped?.notification.request.identifier ?? null;
+    if (!tapped || id === handled.current) return;
+    handled.current = id;
+    const route = routeForLink(tapped.notification.request.content.data?.link);
+    if (route) router.push(route as never);
+  }, [tapped, router]);
 
   useEffect(() => {
     // The saved language is applied before the first screen is shown.
@@ -52,7 +66,7 @@ export default function RootLayout() {
       timer = setTimeout(syncDeviceInBackground, 800);
     };
     const stopPrefs = useNotifyPrefs.subscribe((state, previous) => {
-      if (state.kinds !== previous.kinds || state.mutedClubs !== previous.mutedClubs || state.matches !== previous.matches) later();
+      if (state.kinds !== previous.kinds || state.mutedClubs !== previous.mutedClubs || state.matches !== previous.matches || state.breakingNews !== previous.breakingNews) later();
     });
     const stopClubs = useClub.subscribe((state, previous) => {
       if (state.ready && previous.ready && state.clubs !== previous.clubs) later();

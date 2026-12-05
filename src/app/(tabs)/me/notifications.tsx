@@ -32,6 +32,8 @@ export default function NotificationSettings() {
   const mutedClubs = useNotifyPrefs((s) => s.mutedClubs);
   const setKind = useNotifyPrefs((s) => s.setKind);
   const setMuted = useNotifyPrefs((s) => s.setMuted);
+  const breakingNews = useNotifyPrefs((s) => s.breakingNews);
+  const setBreakingNews = useNotifyPrefs((s) => s.setBreakingNews);
 
   const [permission, setPermission] = useState<PermissionState | null>(null);
   const refresh = useCallback(() => {
@@ -83,6 +85,15 @@ export default function NotificationSettings() {
             trailing={toggle(t(COPY[kind].title), kinds[kind], (on) => setKind(kind, on))}
           />
         ))}
+      </Section>
+
+      <Section title={t('alerts.newsTitle')}>
+        <Row
+          label={t('alerts.breaking')}
+          note={t('alerts.breakingHint')}
+          divider={false}
+          trailing={toggle(t('alerts.breaking'), breakingNews, setBreakingNews)}
+        />
       </Section>
 
       <Section title={t('alerts.clubsTitle')} note={clubs.length === 0 ? t('alerts.noClubs') : t('alerts.clubsHint')}>

@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { getLocales, getCalendars } from 'expo-localization';
 import { Platform } from 'react-native';
 
+import { useNotifyPrefs } from '@/features/notifications/prefs';
 import { api } from '@/lib/api';
 
 import { getIdentity } from './identity';
@@ -38,6 +39,7 @@ export async function registerDevice(permission: 'UNDETERMINED' | 'GRANTED' | 'D
       pushToken,
       locale: (getLocales()[0]?.languageCode ?? 'en').toLowerCase(),
       timezone: getCalendars()[0]?.timeZone ?? null,
+      breakingNews: useNotifyPrefs.getState().breakingNews,
     },
   });
   return { synced: result.synced === true };
