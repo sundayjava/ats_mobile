@@ -34,7 +34,8 @@
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1",
         "ADMOB_ANDROID_APP_ID": "ca-app-pub-3297491381835880~8674220330",
-        "EXPO_PUBLIC_ADMOB_ANDROID_BANNER": "ca-app-pub-3297491381835880/7446180400"
+        "EXPO_PUBLIC_ADMOB_ANDROID_BANNER": "ca-app-pub-3297491381835880/7446180400",
+        "EXPO_PUBLIC_ADMOB_ANDROID_INLINE": "ca-app-pub-3297491381835880/3023713491"
       },
       "android": {
         "buildType": "app-bundle"
