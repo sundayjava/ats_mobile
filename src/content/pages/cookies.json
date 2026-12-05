@@ -1,0 +1,171 @@
+{
+ "slug": "cookies",
+ "title": "Cookie Policy",
+ "updated": "19 November 2026",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 2,
+   "text": "The short version"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores does not set any cookies of its own. It remembers your light or dark theme in your browser, Google Analytics puts cookies in your browser to count visits, and the network service that protects the site may set short-lived security cookies. We use no advertising cookies. There is no cookie banner, but you can opt out of analytics at any time, as explained below."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "1. What cookies and similar storage are"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Cookies are small files a website asks your browser to keep. Your browser has other ways of remembering things for a site too, such as local storage. We call all of them storage here. They can keep a preference, or tell a site that a request is from a person and not a robot; they can also be used to follow people across websites, which we do not do."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "2. What the site stores"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "That is the complete list. The theme choice and the security cookies are needed for the site to work as you expect and to stay available and safe. The Analytics cookies are not needed for the site to work: they are there so that we can measure it, and you can refuse them."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "3. What we do not use"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "No advertising or social-media tracking cookies or pixels."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "No cookies that follow you from this site to others."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Our error-monitoring service (Sentry) does not use cookies; what it receives is described in the "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "4. Controlling storage"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You can block or delete cookies and site data in your browser settings. Doing so is safe here: the site works without any of it, though you would lose your theme choice and might be asked to pass a security check again. Each browser has its own steps; its help pages explain them, for example for "
+    },
+    {
+     "text": "Chrome",
+     "href": "https://support.google.com/chrome/answer/95647"
+    },
+    {
+     "text": ", "
+    },
+    {
+     "text": "Firefox",
+     "href": "https://support.mozilla.org/kb/clear-cookies-and-site-data-firefox"
+    },
+    {
+     "text": " and "
+    },
+    {
+     "text": "Safari",
+     "href": "https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "To stop Google Analytics, install Google's "
+    },
+    {
+     "text": "Analytics opt-out browser add-on",
+     "href": "https://tools.google.com/dlpage/gaoptout"
+    },
+    {
+     "text": ", or block analytics in your browser or with an extension. If you do, the site works exactly the same."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. If this changes"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If we ever add anything beyond the above (advertising, for example) we will update this page first, say so on the site, and ask for your consent where the law requires it before using it. The date at the top says when this page last changed."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "6. Questions"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Email "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": ". How we handle personal information in general is in the "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": "."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "slug": "disclaimer",
+ "title": "Disclaimer",
+ "updated": "19 November 2026",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 2,
+   "text": "The short version"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Use AllTimeScores as a guide, not as the final word. Live scores can be a little behind or wrong, predictions are not promises, and nothing on the site is betting or any other kind of advice. We are not connected to any club, league or governing body."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "1. Information only"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Everything on AllTimeScores (scores, fixtures, tables, statistics, line-ups, predictions, injuries, transfers, articles) is provided for general information and entertainment. It is not professional, financial, legal or medical advice, and you should not act on it as if it were."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "2. Accuracy and timing of the data"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Live and historical data comes from a third-party provider, and we show it as we receive it. We take care in how we present it, but we cannot guarantee that it is correct, complete or current."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Live scores arrive in intervals.",
+     "bold": true
+    },
+    {
+     "text": " The provider's feed reaches the site about every couple of minutes, and the match clock counts forward in between, so a goal or a result can appear a little after it happens. Do not rely on the site for anything that depends on the second."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Smaller competitions are less reliable.",
+     "bold": true
+    },
+    {
+     "text": " Reporting there is slower and more often wrong."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Line-ups, injuries and transfers change.",
+     "bold": true
+    },
+    {
+     "text": " A line-up or an injury list is the information available when we last received it, and a club can change it up to kickoff."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Times are in West Africa Time",
+     "bold": true
+    },
+    {
+     "text": " (Lagos, UTC+1), wherever you read from. Check the local time of a match you plan to watch or attend."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If you see a mistake, please "
+    },
+    {
+     "text": "tell us",
+     "href": "/en/contact"
+    },
+    {
+     "text": "; we will check it against the source."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "3. Predictions and statistics"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Match predictions and percentages are produced by the data provider from past results and statistics. They estimate what is likely, and football is full of results nobody predicted. They are not tips, promises or guarantees of any outcome."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "4. No betting or gambling advice"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We do not take bets, offer odds, or recommend that anyone gamble, and nothing on the site is a tip or a recommendation to bet. Please do not base a bet on what you read here."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Gambling is for adults only, can be harmful, and is illegal or restricted in some places. If you gamble, do it within your means and your local law. If it is causing you or someone you know problems, help is available from your country's support organisations."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. No affiliation"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores is an independent website. We are not affiliated with, endorsed by or sponsored by any football club, league, association or governing body (including FIFA, UEFA, the national and domestic leagues, and their members), or by any player. Their names, crests, badges, flags and photos are the property of their owners and are shown only to say which team, competition or player the information is about. If you are an owner and want something changed or removed, email us and we will deal with it promptly."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "6. Articles and opinion"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Articles are written by their authors and express their views. Where we change a published article in a way that matters (a fact, a name, a number) we say so on the article. Reports of what clubs or players are said to be planning are what they say, not something we can confirm."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "7. Links and other sites"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We link to other websites for convenience and are not responsible for what they say or do. A link does not mean we endorse them."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "8. Your responsibility"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You use the site and anything on it at your own risk, and are responsible for what you decide to do after reading it. To the fullest extent the law allows we are not liable for loss or damage from relying on it; the full limits are in our "
+    },
+    {
+     "text": "Terms of Service",
+     "href": "/en/terms"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "9. Contact"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Questions or corrections: "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": "."
+    }
+   ]
+  }
+ ]
+}

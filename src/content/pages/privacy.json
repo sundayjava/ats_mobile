@@ -1,0 +1,647 @@
+{
+ "slug": "privacy",
+ "title": "Privacy Policy",
+ "updated": "19 November 2026",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 2,
+   "text": "The short version"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You do not need an account to use AllTimeScores, and we do not ask for your name, your location or any payment details. We do not use advertising trackers, and we do not sell personal information."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Like any website, our servers and the network in front of them see your IP address and what you asked for. We use Google Analytics to count visits and see which pages are read, which puts cookies in your browser, and you can opt out. We also keep a record of errors and of how fast pages load, and a few of the things you tell us if you write to us. Below is each of these in detail, and how to ask us about yours."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "1. Who we are and what this covers"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores (“we”, “us”) is a football scores website run by a small team in Lekki, Lagos 532103, Nigeria. We decide why and how the personal information described here is used, which makes us the controller of it."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "This policy covers this website. It does not cover the sites we link to, such as our social media accounts, which have their own policies. It should be read with our "
+    },
+    {
+     "text": "Cookie Policy",
+     "href": "/en/cookies"
+    },
+    {
+     "text": ", which describes the small amount of storage the site uses."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "2. What we collect"
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "What you choose to send us"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If you email us, we receive your email address, your name if it is in the message, and what you write. The "
+    },
+    {
+     "text": "Contact page",
+     "href": "/en/contact"
+    },
+    {
+     "text": " has no form: its buttons open your own email app, so nothing is sent to us until you send it from there."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "There is no newsletter sign-up on the site yet, so we collect no addresses for one. If we add it we will update this policy before it is switched on."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "What our servers and network see when you visit"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Every request to a website reveals some information, and ours are no different:"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "your IP address;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "the page or file you asked for, and the time;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "your browser and device type, as your browser reports them;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "the page you came from, if your browser says so."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "This is held in the logs of our servers and of the network service in front of them. We use the IP address to limit how often one address can ask for pages, which keeps the site available for everyone and stops automated abuse."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "How the site is used (Google Analytics)"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We use Google Analytics, a service of Google, to count visits and understand which pages are read and for how long. It uses cookies in your browser to tell one visit from another, and reports to us, in aggregate, things like the pages viewed, how you reached the site, the kind of device and browser you use and roughly where in the world you are (worked out from your IP address, which Google does not store in full for us). It does not tell us who you are. See "
+    },
+    {
+     "text": "the Cookie Policy",
+     "href": "/en/cookies"
+    },
+    {
+     "text": " for the cookies, and “Your choices about analytics” below to opt out."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "How fast the site is for you"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Your browser sends our server measurements of how quickly each page loaded and responded (the standard Core Web Vitals: loading, layout stability and responsiveness), with the page address and a random identifier for that one measurement. It carries no name, no email and no account, and we use it only to find and fix slow pages."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Errors"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We use an error-monitoring service (Sentry) so we find out when something breaks. When a page fails, it receives a report of the error, the page address, and technical details of your browser and device. For a small share of visits (about one in ten) it also receives timing details of how the page loaded. These reports are used to fix faults."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Your preferences"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If you choose the dark or light theme, your browser remembers it on your device. That choice is stored in your browser and is not sent to us."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "3. What we do not collect"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "There are no accounts, passwords or sign-ins."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "We do not ask for payment details, because nothing on the site is sold."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "We do not ask for your precise location, contacts, photos or anything else on your device."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "We do not use advertising trackers or build advertising profiles, and we do not sell or rent personal information. We use Google Analytics to measure the site, not to advertise."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "We do not knowingly collect information from children (see below)."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "4. How we use it, and why that is allowed"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We use the information above to:"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "show you the site, and keep it running and secure;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "limit abusive or automated traffic;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "find and fix errors and slow pages;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "understand which pages are read, so we can improve them;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "reply to you when you write to us, and act on what you tell us;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "meet legal obligations."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Where the law asks for a legal basis, ours are: our legitimate interest in running, securing and improving a free website (which we balance against your privacy, and which is why we keep what we collect to a minimum, and why you can opt out of analytics); taking steps you ask for, when you write to us and we answer; and legal obligation where it applies. We aim to follow the Nigeria Data Protection Act 2023 and, for readers elsewhere, the data protection laws that apply to them, such as the GDPR for readers in the European Economic Area and the United Kingdom."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. Who we share it with"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We share information only with the services that help us run the site, who may use it only for that purpose:"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Our hosting and network provider",
+     "bold": true
+    },
+    {
+     "text": " (Cloudflare), which delivers the site, protects it from attacks and may record your IP address and requests as part of that."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Google",
+     "bold": true
+    },
+    {
+     "text": ", through Google Analytics, which receives the visit information described above and processes it under its own privacy policy."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Our error-monitoring service",
+     "bold": true
+    },
+    {
+     "text": " (Sentry), which receives the error and timing reports described above."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Our email provider",
+     "bold": true
+    },
+    {
+     "text": ", which holds the messages you send us."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Our football data provider and our content system are asked for information by our servers, not by your browser, so they do not receive your IP address or anything else about you. The team crests, flags and photos you see are fetched through our own servers for the same reason."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We may also disclose information when the law requires it, to protect the site and its readers from harm, or in a sale or restructuring of the business, in which case this policy would continue to apply to it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "6. Your choices about analytics"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We do not show a cookie banner. Instead, you can stop Google Analytics counting you at any time, and we will honour the choice:"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "install Google's "
+    },
+    {
+     "text": "Analytics opt-out browser add-on",
+     "href": "https://tools.google.com/dlpage/gaoptout"
+    },
+    {
+     "text": ", which stops it on every site;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "block or delete cookies in your browser settings (see the "
+    },
+    {
+     "text": "Cookie Policy",
+     "href": "/en/cookies"
+    },
+    {
+     "text": "), or use a browser or extension that blocks analytics; or"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "email us and ask us to delete what Analytics holds about your visits, if you can tell us the cookie identifier (the value of the _ga cookie) so that we can find it."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "How Google uses data from sites that use its services is explained at "
+    },
+    {
+     "text": "policies.google.com/technologies/partner-sites",
+     "href": "https://policies.google.com/technologies/partner-sites"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "7. Where it is processed"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Our team is in Nigeria, and the services above run in several countries, so information about your visit may be processed outside the country you are in. Where the law requires safeguards for that, we rely on the providers' own contractual protections and choose providers that offer them."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "8. How long we keep it"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Server and network logs",
+     "bold": true
+    },
+    {
+     "text": " are kept only for as long as needed for security and fixing faults, and are then deleted or overwritten."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Performance measurements and error reports",
+     "bold": true
+    },
+    {
+     "text": " are kept by us and our monitoring service only while they are useful for finding faults."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Emails you send us",
+     "bold": true
+    },
+    {
+     "text": " are kept while we deal with them and for a reasonable time afterwards in case you write again, then deleted. We keep a record of a deletion request for as long as the law requires."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "9. How we protect it"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site is served over an encrypted connection, access to our systems is restricted to the people who need it, and we collect little to begin with. No system is perfectly secure, and we cannot promise that none ever will be breached. If a breach puts your rights at risk we will tell you and the regulator as the law requires."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "10. Children"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site is for a general audience and is not aimed at children under 13 (or 16 where your country sets that age). We do not knowingly collect their information. If you believe a child has written to us, email us and we will delete it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "11. Your rights, and how to use them"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Depending on where you live, you can ask us to tell you what we hold about you and give you a copy, to correct it, to delete it, to limit or stop how we use it, and to move it to another service; and you can withdraw any consent you gave. You can also object to our use of your information based on our legitimate interests."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "To use any of these, email "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": " with “Privacy request” in the subject and say what you want. We may need to check it is you before acting on it, and we will reply within 30 days. Because we hold so little, and most of it is not linked to a name, we may not be able to find information about you unless you give us your IP address and the dates you are asking about."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If you are unhappy with how we handled your request, you can complain to the data protection authority where you live. In Nigeria that is the "
+    },
+    {
+     "text": "Nigeria Data Protection Commission",
+     "href": "https://ndpc.gov.ng"
+    },
+    {
+     "text": ". We would like the chance to put it right first."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "12. Do Not Track"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Some browsers send a “Do Not Track” signal. We do not track you across other websites or build a profile of you, so there is nothing for the signal to switch off."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "13. Other websites"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site links to other places, including our pages on Facebook, TikTok and Instagram. When you follow a link you leave our site, and what that site does with your information is governed by its own policy, not this one."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "14. Changes to this policy"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We will change this policy when what we do changes, and the date at the top will move when we do. If a change matters to you, such as the newsletter starting to store addresses, we will say so on the site, not leave it to this page alone."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "15. Contact us"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Questions about this policy or about your information: "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": ", or write to AllTimeScores, Lekki, Lagos 532103, Nigeria. There is more on the "
+    },
+    {
+     "text": "Contact page",
+     "href": "/en/contact"
+    },
+    {
+     "text": "."
+    }
+   ]
+  }
+ ]
+}

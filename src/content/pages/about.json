@@ -1,0 +1,381 @@
+{
+ "slug": "about",
+ "title": "About AllTimeScores",
+ "updated": null,
+ "blocks": [
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We are football fans who got tired of switching between five websites just to check a score. So we built AllTimeScores: scores, fixtures, tables, statistics and news in one place, free."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Our story"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "It started with a frustration we wanted to fix for ourselves. Following one match meant one app for the score, another for the statistics and a third for the line-ups, and none of them had everything in one place."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "So we built AllTimeScores, first as a side project and then something fans began to use and come back to. That told us the problem was real, and we kept going: more competitions, more detail on every match, faster updates."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We are a small team of developers and football fans based in Lagos, Nigeria. We are not a large company; we are people who wanted something better and built it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "What you'll find here"
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Live scores"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Open any match for its score and running minute, the timeline of goals and cards, team statistics, line-ups, the head-to-head record and, before kickoff, a prediction. A page you have open keeps updating by itself."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Fixtures and results"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Every match of a day, grouped by competition, and every competition's season by date or matchday, with a page for each match."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Tables and statistics"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "League tables with form, top scorers, assists and cards, every team ranked by goals and wins, and each player's season figures, down to duels, passing and tackles."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Teams and players"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "A page for each team with its fixtures, results, table position, season statistics, squad and injuries, and for each player with statistics by season, transfers, trophies and injury history."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Football news"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Stories from our newsroom sit beside the scores, and the news that mentions a team, a player or a competition appears on its page."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Coverage"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "12 competitions across 10 countries and regions get everything above: the Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League. We add a competition to that list only when we can cover it properly, and we would rather do fewer well than list many half empty."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Many other leagues and cups have their fixtures, results and tables here too. The "
+    },
+    {
+     "text": "Competitions page",
+     "href": "/en/football/competitions"
+    },
+    {
+     "text": " lists ours, and you can search any country for the rest."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Where the data comes from, and how to read it"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Scores, fixtures, tables, statistics and line-ups come from a professional football data provider that works from official sources. Mistakes can still happen, especially in smaller competitions where reporting is slower. When one is reported we check it against the source and correct it, and we say so on an article we change in a way that matters."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Live matches update on their own: the provider's feed reaches the site every couple of minutes and the match clock counts forward in between. Every time on the site is shown in West Africa Time (Lagos, UTC+1), whichever country you read from."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "What we're about"
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Getting it right"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Bad data makes for bad conversations. Everything comes from a professional football data provider, and when a mistake is reported we check it against the source and fix it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Football is for everyone"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Nothing is behind a paywall and nothing needs an account. A fan in Lagos, London or Lima sees the same thing."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Always improving"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site changes often: new pages, faster updates, fixes. Each change aims to make it a little better for the people who use it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Built around fans"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Much of what is here began as a reader's message. If something is missing or gets in your way, tell us."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Frequently asked questions"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "What is AllTimeScores?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores is a free football website: live scores, fixtures and results, league tables, team and player pages, statistics and news in one place, so you can check a result, see where a team stands and read what happened without opening five tabs."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Is AllTimeScores free?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Yes. You don't need an account or a subscription to see anything on the site, and nothing is kept behind a paywall."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "How quickly do live scores update?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Scores and match minutes update on their own while a match is on, so you don't need to refresh. Our data provider's live feed reaches the site about every couple of minutes, and the match clock counts forward in between so it keeps moving. A goal can therefore take a short while to appear, so it is not a replacement for the stadium or the broadcast."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Which competitions do you cover?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "12 competitions get the full treatment: fixtures, results, the table, top scorers and other statistics, team statistics and injuries. They are Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League. Fixtures, results and tables are also available for many other leagues and cups; search a country on the Competitions page to see its competitions."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Can I look up old results?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You can look back through this season's results by date and by matchday, and open any of those matches for its score, timeline, statistics and line-ups. Earlier seasons' results are not available yet, though a match page lists the previous meetings of the two teams."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "What time zone are the kickoff times in?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Every time on the site is shown in West Africa Time (Lagos, UTC+1), whichever country you are reading from, so a match is on the same day and at the same time for everyone."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Is there a mobile app, or push notifications?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Not at the moment. The site works in any browser on a phone, tablet or computer, and a page you have open updates by itself. We do not send alerts to your phone or email."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "How do I report a wrong score or another mistake?",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Email us with the page address and what is wrong. Live data comes from our provider, so an error is often upstream, but we want to know and will check it against the source."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Say hello"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Spotted an error, or want to suggest something? We read every message. We are in Lekki, Lagos 532103, Nigeria. "
+    },
+    {
+     "text": "Contact us",
+     "href": "/en/contact"
+    },
+    {
+     "text": "."
+    }
+   ]
+  }
+ ]
+}

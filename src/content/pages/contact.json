@@ -1,0 +1,267 @@
+{
+ "slug": "contact",
+ "title": "Contact Us",
+ "updated": null,
+ "blocks": [
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Spotted a wrong score, want to advertise, or need help with something on the site? This page says how to reach us and what to include, so we can act on it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Email us"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "One inbox handles everything: "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": ". Choose what you are writing about and your email app opens with the subject and the questions that matter already in it."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Report a wrong score or other error",
+     "href": "mailto:alltimescores@gmail.com?subject=Correction%3A%20&body=Page%20address%3A%0A%0AWhat%20is%20wrong%3A%0A%0AWhat%20it%20should%20say%20%28match%20and%20date%2C%20if%20it%20is%20a%20score%29%3A%0A"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Report a problem with the site",
+     "href": "mailto:alltimescores@gmail.com?subject=Problem%20with%20the%20site%3A%20&body=Page%20address%3A%0A%0AWhat%20happened%3A%0A%0AYour%20browser%2C%20and%20whether%20it%20was%20a%20phone%20or%20a%20computer%3A%0A"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Suggest something or give feedback",
+     "href": "mailto:alltimescores@gmail.com?subject=Feedback%3A%20&body=What%20would%20make%20the%20site%20better%20for%20you%3A%0A"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Advertising or partnerships",
+     "href": "mailto:alltimescores@gmail.com?subject=Partnership%3A%20&body=Who%20you%20are%3A%0A%0AWhat%20you%20have%20in%20mind%2C%20and%20roughly%20what%20scale%3A%0A"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "A privacy request",
+     "href": "mailto:alltimescores@gmail.com?subject=Privacy%20request%3A%20&body=What%20you%20would%20like%20to%20know%2C%20or%20have%20deleted%3A%0A"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "What to include"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "A line about what you are writing about gets your message to the right place faster."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Report a wrong score or other error",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Send the page address and what is wrong. For a wrong score, line-up or kick-off time, name the match and the date, so we can check it against the source and not guess which game you mean."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Report a problem with the site",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The page address, your browser, and whether it happens on a phone or a computer are usually enough for us to reproduce it."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Suggest something or give feedback",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Most of what the site does came from a reader asking. Tell us what is missing or what gets in the way."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Advertising or partnerships",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Tell us what you have in mind and roughly what scale, so we can answer without a round of questions first."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "A privacy request",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "To ask what data we hold, or to have it deleted, say so plainly in the subject line."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "What we collect, why, and how to ask us to delete it is in the "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Corrections"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Live scores, fixtures and tables come from a third-party data provider and update automatically, so an error is usually upstream and not something we typed. We still want to know. Tell us and we will check it against the source, then correct what we can and report the fault to the provider."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Where we change an article after it is published and the change matters (a fact, a name, a number), we say so on the article and do not edit it silently."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Find us elsewhere"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Facebook",
+     "href": "https://www.facebook.com/share/18qhpTEq5L/?mibextid=wwXIfr"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "TikTok",
+     "href": "https://www.tiktok.com/@alltimescores411?_r=1&_t=ZP-96MIl5MOgqV"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Instagram",
+     "href": "https://www.instagram.com/alltimescores_411?igsh=MWczMXF3cWQ5a2lyZg%3D%3D&utm_source=qr"
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We are a small team based in Lekki, Lagos 532103, Nigeria. We do not take visitors, so please write instead."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Response time"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We aim to reply within 48 hours on business days. Corrections to live data are usually quicker, because we check those as soon as we see them."
+    }
+   ]
+  }
+ ]
+}

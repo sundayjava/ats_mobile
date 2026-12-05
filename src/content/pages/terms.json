@@ -1,0 +1,290 @@
+{
+ "slug": "terms",
+ "title": "Terms of Service",
+ "updated": "19 November 2026",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 2,
+   "text": "The short version"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores is free to read and use. In return, please use it fairly: do not overload it, copy it wholesale or use it to break the law. The football data and news on it are for information, can contain mistakes, and are not advice of any kind, including betting advice. Our responsibility for what happens if you rely on it is limited, as set out below."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "1. Agreeing to these terms"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "By using AllTimeScores (the “site”) you agree to these terms and to our "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": ", "
+    },
+    {
+     "text": "Cookie Policy",
+     "href": "/en/cookies"
+    },
+    {
+     "text": " and "
+    },
+    {
+     "text": "Disclaimer",
+     "href": "/en/disclaimer"
+    },
+    {
+     "text": ", which form part of them. If you do not agree, please do not use the site. If you are under 18, please use it with a parent or guardian's knowledge."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "2. What the site is"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores is an information service about football: scores, fixtures, results, tables, statistics, team and player pages and news. It is free to use and does not need an account."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We may change, suspend or stop any part of the site at any time, for any reason, including to keep it available or to fix a fault. We do not promise that it will always be available, complete, or free of errors, and we will not owe you anything if a feature changes or goes away."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "3. Using the site fairly"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You agree not to:"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "send automated requests at a rate or volume that could slow or disrupt the site for others, or try to get around the limits we apply to how often one address can ask for pages;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "copy, scrape or republish the site's content or data in bulk, or build a competing service from it, without our written permission;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "try to gain access to anything not meant to be public, probe the site for weaknesses without our agreement, or introduce malicious code;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "use the site to break the law, to harass anyone, or to mislead others about who you are or where our content comes from;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "present our scores or statistics as your own, or as official results."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Reading the site, sharing a link to it, and quoting a small part with credit are welcome. We may block access from an address or a service that breaks these rules, without warning."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "4. Who owns what"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The articles, text, design, code and layout of the site belong to us or are used with permission, and are protected by copyright and other laws. You may view them and share links to them for your own non-commercial use."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The football data on the site comes from a third-party provider and remains theirs and their sources'. Team names, crests, competition badges, flags and player photos belong to their owners, including the clubs, leagues, associations and governing bodies they represent. We show them only to identify the teams, competitions and players the information is about. We are not owned by, partnered with or endorsed by any of them."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. What you send us"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "If you send us feedback, a correction or a suggestion, you give us the right to use it to improve the site without paying you or crediting you. Do not send anything you do not have the right to share. How we handle your information is in the "
+    },
+    {
+     "text": "Privacy Policy",
+     "href": "/en/privacy"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "6. Accuracy, and not advice"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Live data can be delayed or wrong, especially in smaller competitions, and predictions and statistics are no guarantee of anything. Treat the site as a guide and check anything that matters with an official source. In particular, nothing on the site is betting, financial, legal or any other professional advice. Please read our "
+    },
+    {
+     "text": "Disclaimer",
+     "href": "/en/disclaimer"
+    },
+    {
+     "text": ", which says this in full."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "7. Links to other sites"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site links to other websites. We do not control them, we are not responsible for what they contain or do, and a link is not an endorsement. Use them at your own risk and read their terms."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "8. No warranties"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The site and everything on it is provided “as is” and “as available”. To the fullest extent the law allows, we give no warranty of any kind, express or implied, including that the site is accurate, complete, current, uninterrupted, secure, or fit for any particular purpose."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "9. Limits on our responsibility"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "To the fullest extent the law allows, we and the people who run the site are not liable for any loss or damage, whether direct or indirect, arising from your use of the site or from being unable to use it, including loss from relying on a score, fixture, statistic, prediction or article, or from a decision you made about gambling, travel or anything else after reading it."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Nothing in these terms limits liability that cannot be limited by law, such as for fraud or for death or personal injury caused by negligence. You agree to cover our reasonable losses from a claim that arises because you broke these terms."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "10. Changes to these terms"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We may change these terms. The date at the top says when they last changed, and using the site after a change means you accept it. For a change that matters we will say so on the site as well."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "11. Governing law"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of Lagos State have jurisdiction over any dispute about them, though this does not remove any right you have under the consumer-protection law of the country you live in. Before any claim we would like the chance to put things right: please write to us first."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "12. Contact"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Questions about these terms: "
+    },
+    {
+     "text": "alltimescores@gmail.com",
+     "href": "mailto:alltimescores@gmail.com"
+    },
+    {
+     "text": ", or AllTimeScores, Lekki, Lagos 532103, Nigeria."
+    }
+   ]
+  }
+ ]
+}

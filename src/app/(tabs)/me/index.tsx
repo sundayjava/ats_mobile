@@ -62,11 +62,11 @@ export default function MeScreen() {
       </Section>
 
       <Section title={t('me.about')}>
-        <Row icon="info" label={t('me.aboutUs')} divider={false} onPress={() => open('/about')} />
+        <Row icon="info" label={t('me.aboutUs')} divider={false} onPress={() => router.push('/info/about' as never)} />
         <Row icon="globe" label={t('me.website')} value="alltimescores.com" onPress={() => open('')} />
-        <Row icon="info" label={t('me.privacyPolicy')} onPress={() => open('/privacy')} />
-        <Row icon="info" label={t('me.terms')} onPress={() => open('/terms')} />
-        <Row icon="info" label={t('me.contact')} onPress={() => open('/contact')} />
+        <Row icon="info" label={t('me.privacyPolicy')} onPress={() => router.push('/info/privacy' as never)} />
+        <Row icon="info" label={t('me.terms')} onPress={() => router.push('/info/terms' as never)} />
+        <Row icon="info" label={t('me.contact')} onPress={() => router.push('/info/contact' as never)} />
         <Row label={t('me.version')} value={Constants.expoConfig?.version ?? ''} />
       </Section>
 
