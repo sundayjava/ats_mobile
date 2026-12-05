@@ -59,7 +59,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         backgroundColor: '#000000',
         image: './assets/images/splash-icon.png',
-        imageWidth: 180,
+        // The image holds the logo and the tagline, kept inside the circle Android 12+ crops the splash icon to.
+        imageWidth: 300,
       },
     ],
     'expo-secure-store',
@@ -69,9 +70,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         // The small white icon in the status bar and on each notification: the ATS wordmark, white on
         // transparent and filling its canvas (the launcher's version is padded for its own safe zone, which
-        // made this one small and muddy). The accent is the colour Android puts behind it.
+        // made this one small and muddy). Black: Android lightens it by itself where the shade is dark, so the
+        // logo reads black and white in both themes instead of being tinted pink.
         icon: './assets/images/notification-icon.png',
-        color: '#ff2d55',
+        color: '#000000',
         defaultChannel: 'general_v1',
         // No custom sound files: every notification uses the phone's own
         // notification sound, which each person already chose.
