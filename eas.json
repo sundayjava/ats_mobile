@@ -46,6 +46,16 @@
       "env": {
         "ANDROID_MINIFY": "1"
       }
+    },
+    "production-apk": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "ANDROID_ARCHS": "arm64-v8a"
+      }
     }
   },
   "submit": {
