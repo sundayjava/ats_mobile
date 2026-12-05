@@ -74,6 +74,7 @@ describe('reading saved settings back', () => {
       kinds: { goals: false, status: true, cards: true, lineups: false },
       mutedClubs: [1],
       matches: [],
+      breakingNews: true,
     });
   });
 });
