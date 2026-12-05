@@ -3,11 +3,11 @@ import { DEFAULT_PREFS, MAX_FOLLOWED_MATCHES, parsePrefs, subscriptionsFor, useN
 const clubs = [{ id: 42 }, { id: 33 }, { id: 49 }];
 
 describe('which alerts the phone asks for', () => {
-  it('asks for goals, match status and red cards for every followed club by default', () => {
+  it('asks for every kind of alert for every followed club by default', () => {
     expect(subscriptionsFor(clubs, DEFAULT_PREFS)).toEqual([
-      { kind: 'TEAM', targetId: 42, events: ['goals', 'status', 'cards'] },
-      { kind: 'TEAM', targetId: 33, events: ['goals', 'status', 'cards'] },
-      { kind: 'TEAM', targetId: 49, events: ['goals', 'status', 'cards'] },
+      { kind: 'TEAM', targetId: 42, events: ['goals', 'status', 'cards', 'lineups', 'subs', 'yellows'] },
+      { kind: 'TEAM', targetId: 33, events: ['goals', 'status', 'cards', 'lineups', 'subs', 'yellows'] },
+      { kind: 'TEAM', targetId: 49, events: ['goals', 'status', 'cards', 'lineups', 'subs', 'yellows'] },
     ]);
   });
 
@@ -21,14 +21,11 @@ describe('which alerts the phone asks for', () => {
     expect(subscriptionsFor(clubs, prefs).map((s) => s.targetId)).toEqual([42, 49]);
   });
 
-  it('adds line-ups for every club once the switch is on, and not before', () => {
-    expect(subscriptionsFor([{ id: 42 }], DEFAULT_PREFS)[0]!.events).not.toContain('lineups');
-    const on = { ...DEFAULT_PREFS, kinds: { ...DEFAULT_PREFS.kinds, lineups: true, subs: false, yellows: false } };
-    expect(subscriptionsFor([{ id: 42 }], on)[0]!.events).toEqual(['goals', 'status', 'cards', 'lineups']);
-    const subs = { ...DEFAULT_PREFS, kinds: { ...DEFAULT_PREFS.kinds, subs: true } };
-    expect(subscriptionsFor([{ id: 42 }], subs)[0]!.events).toEqual(['goals', 'status', 'cards', 'subs']);
-    const yellows = { ...DEFAULT_PREFS, kinds: { ...DEFAULT_PREFS.kinds, yellows: true } };
-    expect(subscriptionsFor([{ id: 42 }], yellows)[0]!.events).toEqual(['goals', 'status', 'cards', 'yellows']);
+  it('leaves out line-ups, substitutions or yellow cards when each is switched off', () => {
+    const off = (kind: 'lineups' | 'subs' | 'yellows') => ({ ...DEFAULT_PREFS, kinds: { ...DEFAULT_PREFS.kinds, [kind]: false } });
+    expect(subscriptionsFor([{ id: 42 }], off('lineups'))[0]!.events).toEqual(['goals', 'status', 'cards', 'subs', 'yellows']);
+    expect(subscriptionsFor([{ id: 42 }], off('subs'))[0]!.events).toEqual(['goals', 'status', 'cards', 'lineups', 'yellows']);
+    expect(subscriptionsFor([{ id: 42 }], off('yellows'))[0]!.events).toEqual(['goals', 'status', 'cards', 'lineups', 'subs']);
   });
 
   it('subscribes to nothing when every kind is off, so the phone leaves every topic', () => {
@@ -39,7 +36,7 @@ describe('which alerts the phone asks for', () => {
   it('adds a match followed on its own, even when its clubs are muted or not followed', () => {
     const prefs = { ...DEFAULT_PREFS, mutedClubs: [42], matches: [1550212] };
     const subs = subscriptionsFor([{ id: 42 }], prefs);
-    expect(subs).toEqual([{ kind: 'MATCH', targetId: 1550212, events: ['goals', 'status', 'cards'] }]);
+    expect(subs).toEqual([{ kind: 'MATCH', targetId: 1550212, events: ['goals', 'status', 'cards', 'lineups', 'subs', 'yellows'] }]);
   });
 
   it('is empty for no followed clubs', () => {
@@ -75,7 +72,7 @@ describe('reading saved settings back', () => {
     expect(parsePrefs('{"kinds":{"goals":"yes"},"mutedClubs":"x"}')).toEqual(DEFAULT_PREFS);
     // One good field survives a bad neighbour.
     expect(parsePrefs('{"kinds":{"goals":false,"status":7},"mutedClubs":[1,-2,"a",1]}')).toEqual({
-      kinds: { goals: false, status: true, cards: true, lineups: false, subs: false, yellows: false },
+      kinds: { goals: false, status: true, cards: true, lineups: true, subs: true, yellows: true },
       mutedClubs: [1],
       matches: [],
       breakingNews: true,
@@ -88,7 +85,7 @@ describe('changing settings', () => {
 
   it('switches a kind off and on', () => {
     useNotifyPrefs.getState().setKind('cards', false);
-    expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false, lineups: false, subs: false, yellows: false });
+    expect(useNotifyPrefs.getState().kinds).toEqual({ goals: true, status: true, cards: false, lineups: true, subs: true, yellows: true });
     useNotifyPrefs.getState().setKind('cards', true);
     expect(useNotifyPrefs.getState().kinds.cards).toBe(true);
   });

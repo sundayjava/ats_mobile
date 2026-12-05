@@ -31,8 +31,8 @@ export interface Prefs {
 export const MAX_FOLLOWED_MATCHES = 20;
 
 export const DEFAULT_PREFS: Prefs = {
-  // Line-ups, substitutions and yellow cards are opt-in: they are frequent (up to ten substitutions and several yellows in a match), and not everyone wants them.
-  kinds: { goals: true, status: true, cards: true, lineups: false, subs: false, yellows: false },
+  // Everything is on until the person turns it off. They choose which clubs and matches, and can switch any kind off.
+  kinds: { goals: true, status: true, cards: true, lineups: true, subs: true, yellows: true },
   mutedClubs: [],
   matches: [],
   breakingNews: true,
