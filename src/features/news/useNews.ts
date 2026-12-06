@@ -11,7 +11,8 @@ const PAGE_SIZE = 12;
 /**
  * The latest articles, a page at a time as the reader scrolls. The first page
  * is kept on the phone (see lib/query.ts) so the tab has something to show the
- * moment it opens, and is refreshed quietly every few minutes.
+ * moment it opens, and is refreshed whenever it is opened more than half a minute after it was last fetched,
+ * so a story an editor has just published appears within about a minute.
  */
 export function useNews() {
   return useInfiniteQuery({
@@ -19,7 +20,7 @@ export function useNews() {
     queryFn: ({ pageParam, signal }) => api<NewsPage>(`/mobile/news?page=${pageParam}&limit=${PAGE_SIZE}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
-    staleTime: 3 * 60_000,
+    staleTime: 30_000,
   });
 }
 
