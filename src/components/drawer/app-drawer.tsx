@@ -19,7 +19,7 @@ interface Item {
 }
 
 /**
- * The side drawer, from the right: everything that is not one of the five tabs.
+ * The side drawer, from the right: everything that is not one of the five tabs (competitions, countries and the XI builder).
  * It slides in over the screen, closes on a tap outside it or the back button, and
  * closes itself on choosing something. It is mounted once, at the app's root.
  */
@@ -41,6 +41,7 @@ export function AppDrawer() {
   const items: Item[] = [
     { icon: 'trophy', label: t('explore.competitions'), note: t('explore.competitionsNote'), href: '/competitions' },
     { icon: 'globe', label: t('explore.countries'), note: t('explore.countriesNote'), href: '/countries' },
+    { icon: 'shirt', label: t('explore.xi'), note: t('explore.xiNote'), href: '/xi' },
   ];
 
   const go = (href: string) => {

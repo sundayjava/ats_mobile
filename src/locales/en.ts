@@ -1,6 +1,6 @@
 /** English: the source language. Keys are stable; a new language copies this file and translates the values. */
 export const en = {
-  tabs: { matches: 'Matches', news: 'News', tables: 'Tables', xi: 'XI', me: 'Settings' },
+  tabs: { matches: 'Matches', news: 'News', tables: 'Tables', teams: 'Teams', xi: 'XI', me: 'Settings' },
   matches: {
     yourClub: 'Your club',
     following: 'Following',
@@ -355,8 +355,21 @@ export const en = {
     allOff: 'Everything is off, so no alerts will be sent.',
     soundNote: 'Sounds and vibration are set by your phone, for each kind of alert, in its Settings.',
   },
+  teams: {
+    yours: 'Your clubs',
+    count: '{{count}} clubs',
+    follow: 'Follow {{name}}',
+    unfollow: 'Stop following {{name}}',
+    full: 'You can follow up to {{max}} clubs. Unfollow one to add another.',
+    error: 'Couldn’t load the clubs.',
+    none: 'No clubs to show for this league yet.',
+    filter: 'Search these clubs',
+    noMatch: 'No club matches that.',
+  },
   explore: {
     title: 'Explore',
+    xi: 'XI builder',
+    xiNote: 'Pick your best eleven and share it',
     competitions: 'Competitions',
     countries: 'Countries',
     competitionsNote: 'Tables for every league and cup',

@@ -63,4 +63,15 @@ describe('changing who is followed', () => {
     useClub.getState().setClubs([club(1)]);
     expect(useClub.getState().skipped).toBe(false);
   });
+
+  it('follows one more club at the end, once, and refuses past the limit', () => {
+    useClub.getState().setClubs([club(1)]);
+    expect(useClub.getState().follow(club(2))).toBe(true);
+    expect(useClub.getState().follow(club(2))).toBe(true);
+    expect(useClub.getState().clubs.map((c) => c.id)).toEqual([1, 2]);
+
+    useClub.getState().setClubs(Array.from({ length: MAX_FOLLOWED }, (_, i) => club(i + 1)));
+    expect(useClub.getState().follow(club(99))).toBe(false);
+    expect(useClub.getState().clubs).toHaveLength(MAX_FOLLOWED);
+  });
 });

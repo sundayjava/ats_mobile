@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,11 +10,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlayerPicker } from '@/components/xi/player-picker';
 import { type HostView, XiBoard } from '@/components/xi/xi-board';
 import { Icon } from '@/components/icon';
-import { ScreenTitle } from '@/components/screen-title';
 import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { boardReducer, type BoardPlayer, initialBoard, MAX_PLAYERS } from '@/features/xi/lib/board';
 import { FORMATIONS, type Role, slotsOf } from '@/features/xi/lib/formations';
@@ -127,16 +127,18 @@ export default function XiScreen() {
 
   return (
     <ThemedView style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top']}>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        {/* Opened from the drawer, on top of the tabs: a back button, the title, and how many are picked. */}
         <View style={styles.pinned}>
-          <ScreenTitle
-            trailing={
-              <ThemedText themeColor="textSecondary">
-                {board.players.length}/{MAX_PLAYERS}
-              </ThemedText>
-            }>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} hitSlop={8} style={styles.back}>
+            <Icon name="left" size={26} color={theme.text} />
+          </Pressable>
+          <ThemedText type="title" accessibilityRole="header" style={{ flex: 1 }}>
             {t('xi.title')}
-          </ScreenTitle>
+          </ThemedText>
+          <ThemedText themeColor="textSecondary">
+            {board.players.length}/{MAX_PLAYERS}
+          </ThemedText>
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
@@ -282,8 +284,9 @@ export default function XiScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  pinned: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
-  content: { paddingHorizontal: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.five },
+  pinned: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.two },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   titleRow: { flexDirection: 'row', alignItems: 'baseline' },
   chips: { gap: Spacing.two },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center' },

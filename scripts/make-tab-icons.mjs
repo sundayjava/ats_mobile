@@ -30,7 +30,7 @@ function svg(shape, solid) {
   return shape.nodes.map((n) => el(n, solid && n[2] ? stroke(color, color) : stroke(color))).join('');
 }
 
-const TABS = { matches: 'football', news: 'news', tables: 'table', xi: 'shirt', me: 'user' };
+const TABS = { matches: 'football', news: 'news', tables: 'table', teams: 'shield', me: 'user' };
 const out = path.join(root, 'assets/tab-icons');
 mkdirSync(out, { recursive: true });
 for (const [tab, icon] of Object.entries(TABS)) {

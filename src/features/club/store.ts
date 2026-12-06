@@ -81,6 +81,8 @@ interface ClubState extends Saved {
   load: () => Promise<void>;
   /** Replaces everything followed: the first is "your club". */
   setClubs: (clubs: readonly Club[]) => void;
+  /** Adds a club to those followed, last. False (and nothing changes) when the limit is reached. */
+  follow: (club: Club) => boolean;
   unfollow: (id: number) => void;
   /** Makes this followed club "your club". */
   makePrimary: (id: number) => void;
@@ -110,6 +112,15 @@ export const useClub = create<ClubState>((set, get) => ({
     const next = { clubs: cleanClubs(clubs), skipped: false };
     set(next);
     persist(next);
+  },
+  follow: (club) => {
+    const { clubs, skipped } = get();
+    if (clubs.some((c) => c.id === club.id)) return true;
+    if (clubs.length >= MAX_FOLLOWED) return false;
+    const next = { clubs: cleanClubs([...clubs, club]), skipped };
+    set(next);
+    persist(next);
+    return true;
   },
   unfollow: (id) => {
     const next = { clubs: get().clubs.filter((c) => c.id !== id), skipped: get().skipped };

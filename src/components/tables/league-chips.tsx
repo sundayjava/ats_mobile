@@ -5,22 +5,22 @@ import { LeagueLogo } from '@/components/matches/league-logo';
 import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { TABLE_LEAGUES } from '@/features/tables/leagues';
+import { TABLE_LEAGUES, type TableLeague } from '@/features/tables/leagues';
 import { useTheme } from '@/hooks/use-theme';
 
 /** The competitions to choose between; the chosen one scrolls into view. */
-export function LeagueChips({ selected, onSelect }: { selected: number; onSelect: (id: number) => void }) {
+export function LeagueChips({ selected, onSelect, leagues = TABLE_LEAGUES }: { selected: number; onSelect: (id: number) => void; leagues?: readonly TableLeague[] }) {
   const theme = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
-    const at = TABLE_LEAGUES.findIndex((l) => l.id === selected);
+    const at = leagues.findIndex((l) => l.id === selected);
     if (at > 1) scroll.current?.scrollTo({ x: (at - 1) * 150, animated: true });
-  }, [selected]);
+  }, [selected, leagues]);
 
   return (
     <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-      {TABLE_LEAGUES.map((league) => {
+      {leagues.map((league) => {
         const active = league.id === selected;
         return (
           <SoftChip key={league.id} active={active} onPress={() => onSelect(league.id)} style={styles.chip}>
