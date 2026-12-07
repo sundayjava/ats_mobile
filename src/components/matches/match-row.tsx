@@ -71,8 +71,8 @@ function MatchRowBase({ fixture }: { fixture: Fixture }) {
         </View>
       </View>
       <View style={styles.score}>
-        <ThemedText type="smallBold">{score(fixture.goals.home)}</ThemedText>
-        <ThemedText type="smallBold">{score(fixture.goals.away)}</ThemedText>
+        <ThemedText type="smallBold" style={styles.digits}>{score(fixture.goals.home)}</ThemedText>
+        <ThemedText type="smallBold" style={styles.digits}>{score(fixture.goals.away)}</ThemedText>
       </View>
     </Pressable>
   );
@@ -99,5 +99,7 @@ const styles = StyleSheet.create({
   teams: { flex: 1, gap: Spacing.two },
   team: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   name: { flex: 1 },
+  // Digits of one width, so a score changing from 1 to 10 does not shift its neighbours.
+  digits: { fontVariant: ['tabular-nums'] },
   score: { width: 24, gap: Spacing.two + 6, alignItems: 'center' },
 });

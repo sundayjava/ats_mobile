@@ -1,10 +1,10 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { ACCENT, Fonts, ThemeColor } from '@/constants/theme';
+import { ACCENT, Fonts, Heading, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'headline' | 'link' | 'linkPrimary' | 'code';
   themeColor?: ThemeColor;
 };
 
@@ -30,15 +30,25 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontWeight: 500,
   },
+  // The headline face is a single weight per file: asking for bold on top would make Android draw it twice.
   title: {
+    fontFamily: Heading.extra,
     fontSize: 34,
-    fontWeight: 600,
+    fontWeight: 400,
     lineHeight: 40,
   },
   subtitle: {
+    fontFamily: Heading.extra,
     fontSize: 32,
     lineHeight: 44,
-    fontWeight: 600,
+    fontWeight: 400,
+  },
+  /** A story's headline: callers set the size. */
+  headline: {
+    fontFamily: Heading.bold,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: 400,
   },
   link: {
     lineHeight: 30,

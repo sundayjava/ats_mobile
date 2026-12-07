@@ -34,7 +34,7 @@ function GridCard({ article }: { article: ArticleSummary }) {
         {article.isBreaking ? 'BREAKING · ' : ''}
         {article.category.name}
       </ThemedText>
-      <ThemedText type="smallBold" numberOfLines={3} style={styles.title}>
+      <ThemedText type="headline" numberOfLines={3} style={styles.title}>
         {article.title}
       </ThemedText>
       {ago ? (

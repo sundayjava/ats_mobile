@@ -11,7 +11,7 @@ import { RelatedBlock } from '@/components/news/related';
 import { ArticleBlocks } from '@/components/news/article-blocks';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ACCENT, Heading, MaxContentWidth, Spacing } from '@/constants/theme';
 import { readTime, timeAgo } from '@/features/news/time';
 import { useArticle } from '@/features/news/useNews';
 import { Icon } from '@/components/icon';
@@ -135,7 +135,7 @@ export default function ArticleScreen() {
               <ThemedText type="small" style={styles.category}>
                 {data.category.name}
               </ThemedText>
-              <ThemedText accessibilityRole="header" style={styles.headline}>
+              <ThemedText type="headline" accessibilityRole="header" style={styles.headline}>
                 {data.title}
               </ThemedText>
               {meta ? (
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingTop: Spacing.two },
   tag: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: 6 },
   category: { color: ACCENT, fontWeight: '700', textTransform: 'uppercase', fontSize: 12 },
-  headline: { fontSize: 28, lineHeight: 34, fontWeight: '800' },
+  headline: { fontFamily: Heading.extra, fontSize: 28, lineHeight: 34 },
   block: { backgroundColor: 'rgba(128,128,128,0.12)', borderRadius: 8 },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },

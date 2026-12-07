@@ -29,7 +29,7 @@ export function HeadlinesBlock({ articles, title }: { articles: readonly Article
             router.push({ pathname: '/news/[category]/[slug]', params: { category: article.category.slug, slug: article.slug } })
           }
           style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.backgroundSelected }]}>
-          <ThemedText type="smallBold" numberOfLines={2} style={styles.headline}>
+          <ThemedText type="headline" numberOfLines={2} style={styles.headline}>
             {article.title}
           </ThemedText>
           {article.publishedAt ? (

@@ -36,7 +36,7 @@ function ArticleCardBase({ article }: { article: ArticleSummary }) {
           {article.category.name}
         </ThemedText>
       </View>
-      <ThemedText type="smallBold" style={styles.title} numberOfLines={3}>
+      <ThemedText type="headline" style={styles.title} numberOfLines={3}>
         {article.title}
       </ThemedText>
       {article.excerpt ? (

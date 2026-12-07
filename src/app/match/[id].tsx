@@ -19,7 +19,7 @@ import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
 import { ZigzagBand, ZigzagHeader } from '@/components/zigzag-header';
 import { ThemedView } from '@/components/themed-view';
-import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ACCENT, Heading, MaxContentWidth, Spacing } from '@/constants/theme';
 import { buildFeed } from '@/features/match/feed';
 import { nameEvents, scorerLines, statRows, timeline } from '@/features/match/detail';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   team: { flex: 1, alignItems: 'center', gap: Spacing.two },
   teamName: { textAlign: 'center' },
   score: { alignItems: 'center', gap: 2, minWidth: 96 },
-  scoreText: { fontSize: 38, lineHeight: 44, fontWeight: '700' },
+  scoreText: { fontFamily: Heading.extra, fontSize: 38, lineHeight: 44, fontWeight: '400', fontVariant: ['tabular-nums'] },
   scorers: { flexDirection: 'row', gap: Spacing.three },
   scorerCol: { flex: 1, gap: 2 },
   scorerColAway: { alignItems: 'flex-end' },

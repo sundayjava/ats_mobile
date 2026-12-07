@@ -30,6 +30,12 @@ export const ACCENT = '#ff2d55';
 /** The accent as a faint wash behind a card. */
 export const ACCENT_SOFT = 'rgba(255, 45, 85, 0.12)';
 
+/** The headline typeface: Archivo, the one the website's headings use. Names as registered by `loadAsync` in the root layout. */
+export const Heading = {
+  bold: 'Archivo_700Bold',
+  extra: 'Archivo_800ExtraBold',
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
