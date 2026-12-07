@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icons/data';
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Wordmark } from '@/components/wordmark';
+import { Spacing } from '@/constants/theme';
 import { useDrawer } from '@/features/drawer/store';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -56,9 +57,9 @@ export function AppDrawer() {
         <Animated.View style={[styles.panel, { width: panelWidth, backgroundColor: theme.background, transform: [{ translateX: slide }] }]}>
           <SafeAreaView style={{ flex: 1 }}>
             <View style={styles.head}>
-              <ThemedText type="subtitle" style={{ flex: 1 }}>
-                All<ThemedText type="subtitle" style={{ color: ACCENT }}>Time</ThemedText>Scores
-              </ThemedText>
+              <View style={{ flex: 1 }}>
+                <Wordmark />
+              </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={hide} hitSlop={8} style={styles.close}>
                 <Icon name="close" size={22} color={theme.text} />
               </Pressable>

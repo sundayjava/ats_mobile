@@ -1,5 +1,7 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import * as Notifications from 'expo-notifications';
+import { PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
+import { loadAsync } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
@@ -14,6 +16,7 @@ import { useLanguage } from '@/features/language/i18n';
 import { configureForeground, ensureChannels } from '@/features/notifications/setup';
 import { routeForLink } from '@/features/notifications/open';
 import { syncDeviceInBackground } from '@/features/device/background';
+import { WORDMARK_FONT } from '@/components/wordmark';
 import { dayKey } from '@/features/matches/days';
 import { fixturesQuery } from '@/features/matches/useFixtures';
 import { persistOptions, queryClient } from '@/lib/query';
@@ -48,7 +51,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     // The saved language is applied before the first screen is shown.
-    void Promise.all([load(), loadClub(), loadPrefs(), loadTheme()]).finally(() => {
+    // The wordmark's font is loaded with the rest, but never holds the app back if it cannot be.
+    const fonts = loadAsync({ [WORDMARK_FONT]: PressStart2P_400Regular }).catch(() => undefined);
+    void Promise.all([load(), loadClub(), loadPrefs(), loadTheme(), fonts]).finally(() => {
       void SplashScreen.hideAsync();
     });
     // Channels exist from the first launch, so the system prompt can appear later.
