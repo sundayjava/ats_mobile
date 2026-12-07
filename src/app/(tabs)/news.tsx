@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { scrollReporting } from '@/features/ads/scrollActivity';
 import { buildNewsSections, type NewsSection } from '@/features/news/rows';
 import { useNews } from '@/features/news/useNews';
 
@@ -88,6 +89,7 @@ export default function NewsScreen() {
             )
           }
           // Off explicitly (FlatList turns it on by default on Android): re-attaching rows of different heights made a list shake.
+          {...scrollReporting}
           removeClippedSubviews={false}
           // More is fetched while the last few are still on screen, so the end of the list is never a wait.
           onEndReached={() => hasNextPage && !isFetchingNextPage && void fetchNextPage()}

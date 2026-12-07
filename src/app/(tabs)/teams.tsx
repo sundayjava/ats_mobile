@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { scrollReporting } from '@/features/ads/scrollActivity';
 import { type Club, MAX_FOLLOWED, useClub } from '@/features/club/store';
 import { syncDeviceInBackground } from '@/features/device/background';
 import { DEFAULT_TABLE_LEAGUE, TABLE_LEAGUES } from '@/features/tables/leagues';
@@ -191,6 +192,7 @@ export default function TeamsScreen() {
               }}
             />
           }
+          {...scrollReporting}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}

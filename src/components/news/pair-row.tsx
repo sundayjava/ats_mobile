@@ -30,10 +30,11 @@ function GridCard({ article }: { article: ArticleSummary }) {
       ) : (
         <View style={styles.cover} />
       )}
-      <ThemedText type="small" style={styles.category} numberOfLines={1}>
-        {article.isBreaking ? 'BREAKING · ' : ''}
-        {article.category.name}
-      </ThemedText>
+      {article.isBreaking && (
+        <ThemedText type="small" style={styles.breaking}>
+          BREAKING
+        </ThemedText>
+      )}
       <ThemedText type="headline" numberOfLines={3} style={styles.title}>
         {article.title}
       </ThemedText>
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.three, paddingVertical: Spacing.two },
   card: { flex: 1, gap: 4 },
   cover: { width: '100%', aspectRatio: 4 / 3, borderRadius: 10, backgroundColor: 'rgba(128,128,128,0.15)' },
-  category: { color: ACCENT, fontWeight: '700', textTransform: 'uppercase', fontSize: 11, marginTop: 4 },
+  breaking: { color: ACCENT, fontWeight: '800', fontSize: 11, marginTop: 4 },
   title: { fontSize: 15, lineHeight: 20 },
   time: { fontSize: 12 },
 });

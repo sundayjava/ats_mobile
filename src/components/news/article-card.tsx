@@ -4,11 +4,11 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ACCENT, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { readTime, timeAgo } from '@/features/news/time';
 import type { ArticleSummary } from '@/features/news/types';
 
-/** One article in the list: its picture, category, headline, a short excerpt, and how fresh it is. */
+/** One article in the list: its picture, a BREAKING tag when it is, headline, a short excerpt, and how fresh it is. */
 function ArticleCardBase({ article }: { article: ArticleSummary }) {
   const meta = [timeAgo(article.publishedAt), readTime(article.readingTime)].filter(Boolean).join(' · ');
 
@@ -30,12 +30,11 @@ function ArticleCardBase({ article }: { article: ArticleSummary }) {
           accessibilityLabel={article.cover.alt}
         />
       )}
-      <View style={styles.labels}>
-        {article.isBreaking && <ThemedText style={styles.breaking}>BREAKING</ThemedText>}
-        <ThemedText type="small" style={styles.category}>
-          {article.category.name}
-        </ThemedText>
-      </View>
+      {article.isBreaking && (
+        <View style={styles.labels}>
+          <ThemedText style={styles.breaking}>BREAKING</ThemedText>
+        </View>
+      )}
       <ThemedText type="headline" style={styles.title} numberOfLines={3}>
         {article.title}
       </ThemedText>
@@ -60,6 +59,5 @@ const styles = StyleSheet.create({
   cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.15)' },
   labels: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.one },
   breaking: { backgroundColor: '#e11d48', color: '#fff', fontSize: 10, lineHeight: 14, fontWeight: '800', paddingHorizontal: 6, borderRadius: 4, overflow: 'hidden' },
-  category: { color: ACCENT, fontWeight: '700', textTransform: 'uppercase', fontSize: 12 },
   title: { fontSize: 19, lineHeight: 25 },
 });
