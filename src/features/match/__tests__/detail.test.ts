@@ -101,8 +101,8 @@ describe('the statistics', () => {
   it('shows a value one side lacks as 0, and a 0-0 statistic as an even bar', () => {
     const rows = statRows([team(HOME, [['Fouls', 0], ['Corner Kicks', 4]]), team(42, [['Fouls', 0]])], HOME);
     expect(rows.map((r) => r.label)).toEqual(['Corner kicks', 'Fouls']);
-    expect(rows[0]).toMatchObject({ home: '4', away: '0', homeShare: 1 });
-    expect(rows[1]).toMatchObject({ home: '0', away: '0', homeShare: 0.5 });
+    expect(rows[0]).toMatchObject({ home: '4', away: '0', homeShare: 1, awayShare: 0 });
+    expect(rows[1]).toMatchObject({ home: '0', away: '0', homeShare: 0, awayShare: 0 });
   });
 
   it('drops a statistic both sides left empty', () => {

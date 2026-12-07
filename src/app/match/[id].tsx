@@ -230,7 +230,7 @@ export default function MatchScreen() {
                 {isError && !data ? t('matches.error') : data ? t('match.noEvents') : ''}
               </ThemedText>
             ))}
-          {activeTab === 'stats' && <StatsTab rows={stats} />}
+          {activeTab === 'stats' && <StatsTab rows={stats} home={home ? { id: home.id, name: home.name } : null} away={away ? { id: away.id, name: away.name } : null} />}
           {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} finished={isFinishedStatus(status?.short)} />}
           {activeTab === 'injuries' && (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
           {activeTab === 'table' && league?.id ? <TableTab leagueId={league.id} teamIds={[homeId, awayId]} enabled /> : null}

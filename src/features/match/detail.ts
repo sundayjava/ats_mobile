@@ -123,8 +123,9 @@ export interface StatRow {
   label: string;
   home: string;
   away: string;
-  /** Home's share of the two, 0 to 1, for the bar. */
+  /** Each side's share of the two, 0 to 1, for its half of the bar. Both 0 when neither has anything, as on the website. */
   homeShare: number;
+  awayShare: number;
 }
 
 /** The order the website lists statistics in, with the labels it gives them. A type not listed here follows, under the provider's own name. */
@@ -184,7 +185,8 @@ export function statRows(stats: readonly TeamStats[], homeId: number): StatRow[]
           label: STAT_LABELS.find(([t]) => t === type)?.[1] ?? type,
           home: shown(h),
           away: shown(a),
-          homeShare: total === 0 ? 0.5 : numeric(h) / total,
+          homeShare: total === 0 ? 0 : numeric(h) / total,
+          awayShare: total === 0 ? 0 : numeric(a) / total,
         },
       ];
     });
