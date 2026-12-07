@@ -100,4 +100,12 @@ describe('naming events from the line-ups', () => {
     const lines = scorerLines(HOME, [ev({ type: 'Goal', detail: 'Normal Goal', player: { id: null, name: null } }, 5)]);
     expect(lines).toEqual([{ side: 'home', text: "5'" }]);
   });
+
+  it('draws a VAR check the provider gave no outcome for, instead of failing (Atlético v Betis closed the app)', () => {
+    const feed = buildFeed(HOME, [ev({ type: 'Var', detail: null }, 81), ev({ type: 'Var', detail: 'Goal confirmed' }, 82)], [], undefined);
+    const vars = feed.filter((i) => i.kind === 'var');
+    expect(vars).toHaveLength(2);
+    expect(vars.every((i) => i.kind === 'var' && i.title.length > 0 && !i.sentence.includes('null'))).toBe(true);
+    expect(vars.map((i) => (i.kind === 'var' ? i.title : '')).sort()).toEqual(['Goal confirmed', 'VAR check']);
+  });
 });

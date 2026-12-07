@@ -5,7 +5,8 @@ export interface MatchEvent {
   player: { id: number | null; name: string | null };
   assist: { id: number | null; name: string | null };
   type: string;
-  detail: string;
+  /** The provider sometimes sends none (a VAR check with no stated outcome). */
+  detail: string | null;
   comments: string | null;
 }
 

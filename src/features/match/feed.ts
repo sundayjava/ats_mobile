@@ -143,7 +143,16 @@ export function buildFeed(
       const off = ref(e.player);
       items.push({ kind: 'sub', key, minute, team, on, off, sentence: `${on.name || 'A substitute'} replaces ${off.name || 'a player'} for ${team.name}.` });
     } else if (e.type === 'Var') {
-      items.push({ kind: 'var', key, minute, team, title: e.detail, sentence: `VAR review complete: ${e.detail} (${team.name}).` });
+      // A check can come with no outcome stated: it is still shown, just without one.
+      const outcome = e.detail?.trim() ?? '';
+      items.push({
+        kind: 'var',
+        key,
+        minute,
+        team,
+        title: outcome || 'VAR check',
+        sentence: outcome ? `VAR review complete: ${outcome} (${team.name}).` : `VAR checked a decision (${team.name}).`,
+      });
     }
   });
 

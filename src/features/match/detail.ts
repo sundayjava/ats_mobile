@@ -104,7 +104,7 @@ export function timeline(homeId: number, events: readonly MatchEvent[]): Timelin
     const kind = kindOf(e);
     if (!kind) return [];
     const sub = kind === 'sub';
-    const player = (sub ? e.assist.name : e.player.name)?.trim() || (kind === 'var' ? e.detail : '');
+    const player = (sub ? e.assist.name : e.player.name)?.trim() || (kind === 'var' ? (e.detail ?? '') : '');
     const other = (sub ? e.player.name : e.assist.name)?.trim() || null;
     return [
       {

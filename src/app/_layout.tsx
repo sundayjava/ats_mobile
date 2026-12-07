@@ -18,6 +18,9 @@ import { dayKey } from '@/features/matches/days';
 import { fixturesQuery } from '@/features/matches/useFixtures';
 import { persistOptions, queryClient } from '@/lib/query';
 
+// A screen that fails to draw shows expo-router's "something went wrong" card with a retry button, not a closed app.
+export { ErrorBoundary } from 'expo-router';
+
 /** The tabs are always underneath: a screen shown over them (the club picker) is a true modal, and closing it lands on the tabs. */
 export const unstable_settings = { anchor: '(tabs)' };
 
