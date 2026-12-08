@@ -100,7 +100,7 @@ export const en = {
   },
   lineups: {
     title: 'Line-ups',
-    none: 'No line-ups are out yet. They appear about an hour before kick-off.',
+    none: 'Confirmed line-ups will be posted before the match starts',
     error: 'Couldn’t load the line-ups.',
   },
   highlights: {

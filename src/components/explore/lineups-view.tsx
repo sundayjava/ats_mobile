@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
 import { Crest } from '@/components/matches/crest';
 import { LeagueLogo } from '@/components/matches/league-logo';
@@ -52,6 +53,7 @@ function Row({ match }: { match: LineupMatch }) {
 /** The matches whose starting elevens are out. Choosing one opens that match on its Line-ups tab. */
 export function LineupsView() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const { data, isPending, isError, refetch } = useLineups();
   const [pulling, setPulling] = useState(false);
 
@@ -71,9 +73,12 @@ export function LineupsView() {
             </Pressable>
           </View>
         ) : (
-          <ThemedText themeColor="textSecondary" style={styles.none}>
-            {t('lineups.none')}
-          </ThemedText>
+          <View style={[styles.notice, { backgroundColor: theme.backgroundElement }]}>
+            <Icon name="users" size={26} color={theme.textSecondary} />
+            <ThemedText type="small" style={styles.noticeText}>
+              {t('lineups.none')}
+            </ThemedText>
+          </View>
         )
       }
       refreshControl={
@@ -98,7 +103,8 @@ const styles = StyleSheet.create({
   teams: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   team: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   name: { flex: 1 },
-  none: { textAlign: 'center', paddingVertical: Spacing.five },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, borderRadius: 20, paddingHorizontal: Spacing.three, paddingVertical: Spacing.four },
+  noticeText: { flex: 1 },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
 });
