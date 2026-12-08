@@ -26,7 +26,7 @@ import { buildFeed } from '@/features/match/feed';
 import { nameEvents, scorerLines, statRows, timeline } from '@/features/match/detail';
 import { TABLE_LEAGUES } from '@/features/tables/leagues';
 import { useHeadToHead, useInjuries, usePrediction } from '@/features/match/extras';
-import { availableTabs, type MatchDetailTab } from '@/features/match/tabs';
+import { availableTabs, MATCH_DETAIL_TABS, type MatchDetailTab } from '@/features/match/tabs';
 import { useListedFixture, useMatch } from '@/features/match/useMatch';
 import { isClockRunning, statusLabel } from '@/features/matches/status';
 import { useLiveClock } from '@/features/matches/useLiveClock';
@@ -49,12 +49,12 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-di
 export default function MatchScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { id: idParam } = useLocalSearchParams<{ id: string }>();
+  const { id: idParam, tab: wantedTab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const id = Number(idParam);
 
   const listed = useListedFixture(id);
   const { data, isError, isPending: loading, refetch } = useMatch(id);
-  const [tab, setTab] = useState<MatchDetailTab>('info');
+  const [tab, setTab] = useState<MatchDetailTab>(() => (MATCH_DETAIL_TABS as readonly string[]).includes(wantedTab ?? '') ? (wantedTab as MatchDetailTab) : 'info');
   const [pulling, setPulling] = useState(false);
 
   const following = useNotifyPrefs((s) => s.matches.includes(id));

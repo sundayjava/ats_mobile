@@ -6,22 +6,24 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CompetitionsView } from '@/components/explore/competitions-view';
 import { HighlightsView } from '@/components/explore/highlights-view';
+import { LineupsView } from '@/components/explore/lineups-view';
 import { TeamsView } from '@/components/explore/teams-view';
 import { MatchTabBar } from '@/components/match/match-tab-bar';
 import { ScreenTitle } from '@/components/screen-title';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth } from '@/constants/theme';
 
-const SECTIONS = ['highlights', 'teams', 'competitions'] as const;
+const SECTIONS = ['lineups', 'highlights', 'teams', 'competitions'] as const;
 type Section = (typeof SECTIONS)[number];
 
 /** One tab for the places to look around in: match highlights, every club, and every competition. */
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const { section: wanted } = useLocalSearchParams<{ section?: string }>();
-  const [section, setSection] = useState<Section>(SECTIONS.includes(wanted as Section) ? (wanted as Section) : 'highlights');
+  const [section, setSection] = useState<Section>(SECTIONS.includes(wanted as Section) ? (wanted as Section) : 'lineups');
 
   const tabs = [
+    { key: 'lineups' as const, label: t('lineups.title') },
     { key: 'highlights' as const, label: t('highlights.title') },
     { key: 'teams' as const, label: t('tabs.teams') },
     { key: 'competitions' as const, label: t('explore.competitions') },
@@ -37,6 +39,7 @@ export default function ExploreScreen() {
         <View style={styles.sections}>
           <MatchTabBar tabs={tabs} selected={section} onSelect={setSection} />
         </View>
+        {section === 'lineups' && <LineupsView />}
         {section === 'highlights' && <HighlightsView />}
         {section === 'teams' && <TeamsView />}
         {section === 'competitions' && <CompetitionsView />}

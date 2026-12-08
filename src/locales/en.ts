@@ -98,6 +98,11 @@ export const en = {
     error: 'Couldn’t load the table.',
     none: 'No table for this competition yet.',
   },
+  lineups: {
+    title: 'Line-ups',
+    none: 'No line-ups are out yet. They appear about an hour before kick-off.',
+    error: 'Couldn’t load the line-ups.',
+  },
   highlights: {
     title: 'Highlights',
     none: 'No highlights yet. They appear after the match, once the channel posts them.',
