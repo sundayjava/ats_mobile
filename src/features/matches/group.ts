@@ -6,7 +6,7 @@ export interface LeagueGroup {
 }
 
 /** The competitions people look for first, in this order; every other one follows by country then name. */
-const FIRST = [2, 39, 140, 135, 78, 61, 3, 848, 94, 88, 203, 307, 40, 144, 399, 253];
+const FIRST = [2, 39, 140, 135, 78, 61, 3, 848, 94, 88, 203, 307, 40, 144, 179, 253];
 
 export const rank = (leagueId: number) => {
   const at = FIRST.indexOf(leagueId);
