@@ -33,7 +33,10 @@ export default function ExploreScreen() {
         <View style={styles.title}>
           <ScreenTitle>{t('explore.title')}</ScreenTitle>
         </View>
-        <MatchTabBar tabs={tabs} selected={section} onSelect={setSection} />
+        {/* A sideways scroller grows to share the height with what is under it unless it is told not to. */}
+        <View style={styles.sections}>
+          <MatchTabBar tabs={tabs} selected={section} onSelect={setSection} />
+        </View>
         {section === 'highlights' && <HighlightsView />}
         {section === 'teams' && <TeamsView />}
         {section === 'competitions' && <CompetitionsView />}
@@ -45,5 +48,6 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  sections: { flexGrow: 0, flexShrink: 0 },
   title: { paddingHorizontal: 16, paddingTop: 8 },
 });
