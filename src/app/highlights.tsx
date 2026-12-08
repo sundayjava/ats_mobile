@@ -7,13 +7,21 @@ import { Loading } from '@/components/loading';
 import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import type { Highlight } from '@/features/highlights/types';
 import { askForFreshHighlights, useHighlights } from '@/features/highlights/useHighlights';
+
+const VIEWABILITY = { itemVisiblePercentThreshold: 70, minimumViewTime: 400 };
 
 /** The newest match highlights from the official channels. Choosing one plays it. */
 export default function HighlightsScreen() {
   const { t } = useTranslation();
   const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useHighlights();
   const [pulling, setPulling] = useState(false);
+  // The video playing in place is the one most in view; only one plays at a time.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Highlight; isViewable: boolean }[] }) => {
+    setActiveId(viewableItems.find((v) => v.isViewable)?.item.videoId ?? null);
+  }, []);
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   const pull = useCallback(async () => {
@@ -31,7 +39,10 @@ export default function HighlightsScreen() {
       <FlatList
         data={items}
         keyExtractor={(h) => h.videoId}
-        renderItem={({ item }) => <HighlightCard highlight={item} />}
+        extraData={activeId}
+        onViewableItemsChanged={onViewable}
+        viewabilityConfig={VIEWABILITY}
+        renderItem={({ item }) => <HighlightCard highlight={item} active={item.videoId === activeId} />}
         ListEmptyComponent={
           isPending ? (
             <Loading />
