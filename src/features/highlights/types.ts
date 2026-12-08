@@ -8,8 +8,10 @@ export interface Highlight {
   kind: 'match' | 'roundup';
   leagueId: number | null;
   fixtureId: number | null;
-  /** Limited in some countries: the player may refuse it there, and the screen then offers YouTube. */
+  /** Limited in some countries. */
   restricted: boolean;
+  /** Which countries it is limited to: only `allowed`, or everywhere but `blocked`. Null or missing: no limit known. */
+  regions?: { allowed?: string[]; blocked?: string[] } | null;
 }
 
 export interface HighlightsPage {

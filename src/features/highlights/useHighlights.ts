@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { askForFresh, freshParam } from '@/lib/fresh';
 
+import { deviceRegion, playableIn } from './region';
 import type { Highlight, HighlightsPage } from './types';
 
 const PAGE_SIZE = 15;
@@ -20,6 +21,11 @@ export function useHighlights() {
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
     staleTime: 2 * 60_000,
+    // Videos that cannot play in the person's country are not shown at all.
+    select: (data) => {
+      const region = deviceRegion();
+      return { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.filter((h) => playableIn(h, region)) })) };
+    },
   });
 }
 
@@ -33,5 +39,6 @@ export function useMatchHighlight(fixtureId: number, finished: boolean) {
     queryFn: ({ signal }) => api<Highlight | null>(`/mobile/matches/${fixtureId}/highlight`, { signal }),
     enabled: finished,
     staleTime: 5 * 60_000,
+    select: (highlight) => (highlight && playableIn(highlight, deviceRegion()) ? highlight : null),
   });
 }
