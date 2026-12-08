@@ -42,6 +42,7 @@ export function AppDrawer() {
   const items: Item[] = [
     { icon: 'trophy', label: t('explore.competitions'), note: t('explore.competitionsNote'), href: '/competitions' },
     { icon: 'globe', label: t('explore.countries'), note: t('explore.countriesNote'), href: '/countries' },
+    { icon: 'play', label: t('explore.highlights'), note: t('explore.highlightsNote'), href: '/highlights' },
     { icon: 'shirt', label: t('explore.xi'), note: t('explore.xiNote'), href: '/xi' },
   ];
 

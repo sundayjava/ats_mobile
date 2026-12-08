@@ -20,4 +20,10 @@ describe('which tabs a match has', () => {
   it('always offers line-ups, with one squad or none', () => {
     expect(availableTabs({ ...base, lineups: [{} as never] }, 'FT', false, false)).toEqual(['info', 'lineups', 'h2h']);
   });
+
+  it('adds Highlights after the summary only once the match has a highlight video', () => {
+    const played = { events: [{} as never], lineups: [] };
+    expect(availableTabs(played, 'FT', true, false, false)).toEqual(['info', 'summary', 'stats', 'lineups', 'h2h']);
+    expect(availableTabs(played, 'FT', true, false, true)).toEqual(['info', 'summary', 'highlights', 'stats', 'lineups', 'h2h']);
+  });
 });

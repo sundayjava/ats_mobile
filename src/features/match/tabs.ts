@@ -1,7 +1,7 @@
 import type { MatchDetail } from './types';
 
 /** The tabs of a match, in the order the website shows them. */
-export const MATCH_DETAIL_TABS = ['info', 'predictions', 'summary', 'stats', 'lineups', 'injuries', 'table', 'h2h'] as const;
+export const MATCH_DETAIL_TABS = ['info', 'predictions', 'summary', 'highlights', 'stats', 'lineups', 'injuries', 'table', 'h2h'] as const;
 export type MatchDetailTab = (typeof MATCH_DETAIL_TABS)[number];
 
 const NOT_STARTED = ['NS', 'TBD'];
@@ -16,6 +16,7 @@ export function availableTabs(
   status: string | undefined,
   hasStats: boolean,
   featured: boolean,
+  hasHighlight = false,
 ): MatchDetailTab[] {
   return MATCH_DETAIL_TABS.filter((tab) => {
     switch (tab) {
@@ -26,6 +27,8 @@ export function availableTabs(
         return !!status && NOT_STARTED.includes(status);
       case 'summary':
         return (data?.events.length ?? 0) > 0;
+      case 'highlights':
+        return hasHighlight;
       case 'stats':
         return hasStats;
       case 'h2h':

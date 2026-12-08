@@ -1,0 +1,37 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+
+import { api } from '@/lib/api';
+import { askForFresh, freshParam } from '@/lib/fresh';
+
+import type { Highlight, HighlightsPage } from './types';
+
+const PAGE_SIZE = 15;
+const FRESH = 'highlights';
+
+/** A pull-to-refresh: the next read of the first page skips the shared copy (see lib/fresh.ts). */
+export const askForFreshHighlights = () => askForFresh(FRESH);
+
+/** The newest highlights from the official channels, a page at a time. */
+export function useHighlights() {
+  return useInfiniteQuery({
+    queryKey: ['highlights'],
+    queryFn: ({ pageParam, signal }) =>
+      api<HighlightsPage>(`/mobile/highlights?page=${pageParam}&limit=${PAGE_SIZE}${pageParam === 1 ? freshParam(FRESH) : ''}`, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
+    staleTime: 2 * 60_000,
+  });
+}
+
+/**
+ * The highlight of one match, or null when there is none. Only asked for once the match is over; a match that
+ * has none yet is asked again after a few minutes, since a video can appear an hour or more after the whistle.
+ */
+export function useMatchHighlight(fixtureId: number, finished: boolean) {
+  return useQuery<Highlight | null>({
+    queryKey: ['highlight', fixtureId],
+    queryFn: ({ signal }) => api<Highlight | null>(`/mobile/matches/${fixtureId}/highlight`, { signal }),
+    enabled: finished,
+    staleTime: 5 * 60_000,
+  });
+}

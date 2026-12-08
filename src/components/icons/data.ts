@@ -56,6 +56,10 @@ export const ICONS = {
     nodes: [['circle', { cx: 12, cy: 12, r: 10 }, true], ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }], ['path', { d: 'M2 12h20' }]],
     cut: [['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }], ['path', { d: 'M2 12h20' }]],
   },
+  play: {
+    nodes: [['circle', { cx: 12, cy: 12, r: 10 }, true], ['path', { d: 'm10 8 6 4-6 4z' }]],
+    cut: [['path', { d: 'm10 8 6 4-6 4z', fill: 'black' }]],
+  },
   trophy: {
     nodes: [
       ['path', { d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6' }],

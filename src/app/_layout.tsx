@@ -102,6 +102,8 @@ export default function RootLayout() {
           <Stack.Screen name="news/[category]/[slug]" />
           <Stack.Screen name="competitions" />
           <Stack.Screen name="countries" />
+          <Stack.Screen name="highlights" />
+          <Stack.Screen name="highlight/[id]" />
           <Stack.Screen name="xi" />
           <Stack.Screen name="search" />
           <Stack.Screen name="info/[slug]" />
