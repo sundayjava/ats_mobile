@@ -6,7 +6,7 @@ import { askForFresh, freshParam } from '@/lib/fresh';
 import { deviceRegion, playableIn } from './region';
 import type { Highlight, HighlightsPage } from './types';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 20;
 const FRESH = 'highlights';
 
 /** A pull-to-refresh: the next read of the first page skips the shared copy (see lib/fresh.ts). */
