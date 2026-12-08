@@ -5,7 +5,7 @@ import { useClub } from '@/features/club/store';
 
 /**
  * The five places, in the order of how often they are opened: today's matches,
- * news, tables, explore (highlights, teams, competitions), and the person's own settings. The XI builder is in the drawer. Search sits in
+ * news, explore (highlights, teams, competitions), tables, and the person's own settings. The XI builder is in the drawer. Search sits in
  * every screen's header rather than taking a tab.
  */
 export default function TabsLayout() {
@@ -21,8 +21,8 @@ export default function TabsLayout() {
           when it came back (its rows are drawn again at once, and the offset is corrected over and over). */}
       <Tabs.Screen name="matches" options={{ title: t('tabs.matches'), freezeOnBlur: false }} />
       <Tabs.Screen name="news" options={{ title: t('tabs.news'), freezeOnBlur: false }} />
-      <Tabs.Screen name="tables" options={{ title: t('tabs.tables') }} />
       <Tabs.Screen name="explore" options={{ title: t('explore.title') }} />
+      <Tabs.Screen name="tables" options={{ title: t('tabs.tables') }} />
       <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />
     </Tabs>
   );
