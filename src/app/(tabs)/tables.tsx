@@ -16,7 +16,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useClub } from '@/features/club/store';
 import { DEFAULT_TABLE_LEAGUE, isTableLeague } from '@/features/tables/leagues';
 import type { StandingsGroup } from '@/features/tables/types';
-import { useStandings } from '@/features/tables/useStandings';
+import { askForFreshStandings, useStandings } from '@/features/tables/useStandings';
 import { useTableRequest } from '@/features/tables/selection';
 import { legend, ZONE_COLOUR } from '@/features/tables/zones';
 
@@ -141,6 +141,7 @@ export default function TablesScreen() {
               refreshing={pulling}
               onRefresh={() => {
                 setPulling(true);
+                askForFreshStandings(league);
                 void refetch().finally(() => setPulling(false));
               }}
             />

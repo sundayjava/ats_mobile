@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
+import { askForFresh, freshParam } from '@/lib/fresh';
 
 import { type Fixture, isLive } from '@/features/matches/types';
 
@@ -8,16 +9,10 @@ import type { ArticleDetail, ArticleSummary, NewsPage } from './types';
 
 const PAGE_SIZE = 12;
 
-/**
- * Set by a pull-to-refresh: the next read of the list carries a one-off value the server ignores, which makes it a
- * different address to the edge cache, so a pull always reaches the server instead of being handed a copy kept
- * for the other readers.
- */
-let skipCacheOnce = false;
+const NEWS_FRESH = 'news';
 
-export const askForFreshNews = () => {
-  skipCacheOnce = true;
-};
+/** A pull-to-refresh: the next read of the first page skips the shared copy (see lib/fresh.ts). */
+export const askForFreshNews = () => askForFresh(NEWS_FRESH);
 
 /**
  * The latest articles, a page at a time as the reader scrolls. The first page
@@ -29,8 +24,7 @@ export function useNews() {
   return useInfiniteQuery({
     queryKey: ['news'],
     queryFn: ({ pageParam, signal }) => {
-      const fresh = skipCacheOnce && pageParam === 1 ? `&fresh=${Date.now()}` : '';
-      if (pageParam === 1) skipCacheOnce = false;
+      const fresh = pageParam === 1 ? freshParam(NEWS_FRESH) : '';
       return api<NewsPage>(`/mobile/news?page=${pageParam}&limit=${PAGE_SIZE}${fresh}`, { signal });
     },
     initialPageParam: 1,

@@ -18,7 +18,7 @@ import { scrollReporting } from '@/features/ads/scrollActivity';
 import { type Club, MAX_FOLLOWED, useClub } from '@/features/club/store';
 import { syncDeviceInBackground } from '@/features/device/background';
 import { DEFAULT_TABLE_LEAGUE, TABLE_LEAGUES } from '@/features/tables/leagues';
-import { useStandings } from '@/features/tables/useStandings';
+import { askForFreshStandings, useStandings } from '@/features/tables/useStandings';
 import { type ClubTile, clubsOf, matching, padToRows } from '@/features/teams/clubs';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -188,6 +188,7 @@ export default function TeamsScreen() {
               refreshing={pulling}
               onRefresh={() => {
                 setPulling(true);
+                askForFreshStandings(league);
                 void refetch().finally(() => setPulling(false));
               }}
             />
