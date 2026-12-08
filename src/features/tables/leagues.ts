@@ -24,6 +24,9 @@ export const TABLE_LEAGUES: readonly TableLeague[] = [
   { id: 88, name: 'Eredivisie', short: 'Eredivisie', country: 'Netherlands' },
   { id: 203, name: 'Süper Lig', short: 'Süper Lig', country: 'Turkey' },
   { id: 307, name: 'Pro League', short: 'Saudi Pro League', country: 'Saudi Arabia' },
+  { id: 40, name: 'Championship', short: 'Championship', country: 'England' },
+  { id: 144, name: 'Jupiler Pro League', short: 'Belgian Pro League', country: 'Belgium' },
+  { id: 399, name: 'NPFL', short: 'NPFL', country: 'Nigeria' },
 ];
 
 export const DEFAULT_TABLE_LEAGUE = TABLE_LEAGUES[0]!.id;
