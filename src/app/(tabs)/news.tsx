@@ -15,7 +15,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { scrollReporting } from '@/features/ads/scrollActivity';
 import { buildNewsSections, type NewsSection } from '@/features/news/rows';
-import { useNews } from '@/features/news/useNews';
+import { askForFreshNews, useNews } from '@/features/news/useNews';
 
 export default function NewsScreen() {
   const { t } = useTranslation();
@@ -49,6 +49,7 @@ export default function NewsScreen() {
     try {
       // Only the first page again: the rest are fetched as they are scrolled to.
       queryClient.setQueryData(['news'], (old: typeof data) => (old ? { pages: old.pages.slice(0, 1), pageParams: old.pageParams.slice(0, 1) } : old));
+      askForFreshNews();
       await refetch();
     } finally {
       setPulling(false);
