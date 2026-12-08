@@ -3,15 +3,12 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
 import { Crest } from '@/components/matches/crest';
-import { ScreenTitle } from '@/components/screen-title';
 import { LeagueChips } from '@/components/tables/league-chips';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { scrollReporting } from '@/features/ads/scrollActivity';
@@ -33,7 +30,7 @@ const isTeamsLeague = (id: unknown): id is number => typeof id === 'number' && L
  * Every club of the big leagues, as badges to tap. A club opens its page; the star beside it follows it
  * (and the matches, alerts and "your club" views follow with it). Clubs already followed sit at the top.
  */
-export default function TeamsScreen() {
+export function TeamsView() {
   const { t } = useTranslation();
   const theme = useTheme();
   const followed = useClub((s) => s.clubs);
@@ -118,10 +115,9 @@ export default function TeamsScreen() {
   );
 
   return (
-    <ThemedView style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={styles.root}>
+      <View style={styles.safe}>
         <View style={styles.pinned}>
-          <ScreenTitle>{t('tabs.teams')}</ScreenTitle>
           <LeagueChips selected={league} onSelect={choose} leagues={LEAGUES} />
           <TextInput
             value={text}
@@ -198,8 +194,8 @@ export default function TeamsScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         />
-      </SafeAreaView>
-    </ThemedView>
+      </View>
+    </View>
   );
 }
 
