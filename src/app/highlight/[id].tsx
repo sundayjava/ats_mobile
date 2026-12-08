@@ -33,5 +33,5 @@ export default function HighlightScreen() {
 
 const styles = StyleSheet.create({
   text: { gap: Spacing.one },
-  title: { fontSize: 20, lineHeight: 26 },
+  title: { fontSize: 16, lineHeight: 22 },
 });
