@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
 
+import type { Highlight } from '@/features/highlights/types';
 import type { Country } from '@/features/league/useCountries';
 import type { ArticleSummary } from '@/features/news/types';
 import { api } from '@/lib/api';
@@ -11,6 +12,8 @@ export interface SearchResults {
   leagues: { id: number; name: string; type: 'league' | 'cup'; country: string }[];
   countries: Country[];
   news: ArticleSummary[];
+  /** Missing from a server that has not been updated yet. */
+  highlights?: Highlight[];
 }
 
 export const MIN_QUERY = 2;

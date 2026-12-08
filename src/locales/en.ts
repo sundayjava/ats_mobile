@@ -165,11 +165,12 @@ export const en = {
     coaches: 'Coaches',
   },
   search: {
-    placeholder: 'Search clubs, competitions, countries, news',
+    placeholder: 'Search clubs, competitions, highlights, news',
     clear: 'Clear',
     hint: 'Type at least two letters.',
     recent: 'Recent searches',
     none: 'Nothing matches “{{query}}”.',
+    highlights: 'Highlights',
     teams: 'Clubs',
     competitions: 'Competitions',
     countries: 'Countries',

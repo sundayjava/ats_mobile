@@ -16,6 +16,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { deviceRegion, playableIn } from '@/features/highlights/region';
 import { openPlayer } from '@/features/player/open';
 import { usePlayerSearch } from '@/features/xi/api';
 import { MIN_QUERY, readRecent, saveRecent, useSearch, withRecent } from '@/features/search/useSearch';
@@ -80,7 +81,10 @@ export default function Search() {
         </Section>
     );
 
-  const empty = data && data.teams.length + data.leagues.length + data.countries.length + data.news.length === 0;
+  // Videos that cannot play in the person's country are left out, as everywhere else.
+  const region = deviceRegion();
+  const videos = (data?.highlights ?? []).filter((h) => playableIn(h, region));
+  const empty = data && data.teams.length + data.leagues.length + data.countries.length + data.news.length + videos.length === 0;
 
   return (
     <ThemedView style={styles.root}>
@@ -159,6 +163,20 @@ export default function Search() {
                       note={`${l.type === 'cup' ? t('search.cup') : t('search.league')} · ${l.country}`}
                       divider={i > 0}
                       onPress={go(() => router.push({ pathname: '/league/[id]', params: { id: String(l.id) } }))}
+                    />
+                  ))}
+                </Section>
+              )}
+              {videos.length > 0 && (
+                <Section title={t('search.highlights')}>
+                  {videos.map((h, i) => (
+                    <Row
+                      key={h.videoId}
+                      icon="play"
+                      label={h.title}
+                      note={h.channel}
+                      divider={i > 0}
+                      onPress={go(() => router.push({ pathname: '/highlight/[id]', params: { id: h.videoId, title: h.title, channel: h.channel } } as never))}
                     />
                   ))}
                 </Section>
