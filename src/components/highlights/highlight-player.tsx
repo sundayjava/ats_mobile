@@ -53,6 +53,8 @@ export function HighlightPlayer({ videoId }: { videoId: string }) {
             play={false}
             useLocalHTML
             baseUrlOverride={EMBED_ORIGIN}
+            // Fewer things on the picture: no "related videos", no big YouTube logo, no full-screen button.
+            initialPlayerParams={{ modestbranding: true, rel: false, preventFullScreen: true }}
             onError={(error: string) => {
               setReason(error);
               setFailed(true);
