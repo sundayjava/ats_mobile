@@ -51,6 +51,6 @@ const styles = StyleSheet.create({
   cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(128,128,128,0.15)' },
   play: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.18)' },
   playing: { backgroundColor: 'transparent' },
-  title: { fontSize: 14, lineHeight: 19, marginTop: 4 },
+  title: { fontSize: 16, lineHeight: 22, marginTop: 4 },
   meta: { fontSize: 11 },
 });
