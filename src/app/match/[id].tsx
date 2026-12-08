@@ -85,7 +85,7 @@ export default function MatchScreen() {
   const stats = useMemo(() => (home && data ? statRows(data.statistics, home.id) : []), [home, data]);
 
   const highlight = useMatchHighlight(id, isFinishedStatus(status?.short));
-  const shown = useMemo(() => availableTabs(data, status?.short, stats.length > 0, featured, !!highlight.data), [data, status, stats, featured, highlight.data]);
+  const shown = useMemo(() => availableTabs(data, status?.short, stats.length > 0, featured), [data, status, stats, featured]);
   const tabs = useMemo(() => shown.map((key) => ({ key, label: t(`match.${key}`) })), [shown, t]);
   const activeTab = shown.includes(tab) ? tab : 'info';
 
@@ -216,6 +216,7 @@ export default function MatchScreen() {
           <MatchTabBar tabs={tabs} selected={activeTab} onSelect={setTab} />
 
           <View style={styles.panel}>
+          {activeTab === 'info' && highlight.data && <HighlightPlayer videoId={highlight.data.videoId} />}
           {activeTab === 'info' && (
             <InfoTab
               competition={league ? (data?.fixture.league.round ? `${league.name} (${data.fixture.league.round})` : league.name) : ''}
@@ -233,7 +234,6 @@ export default function MatchScreen() {
                 {isError && !data ? t('matches.error') : data ? t('match.noEvents') : ''}
               </ThemedText>
             ))}
-          {activeTab === 'highlights' && highlight.data && <HighlightPlayer videoId={highlight.data.videoId} />}
           {activeTab === 'stats' && <StatsTab rows={stats} home={home ? { id: home.id, name: home.name } : null} away={away ? { id: away.id, name: away.name } : null} />}
           {activeTab === 'lineups' && <LineupsTab lineups={data?.lineups ?? []} homeId={homeId} events={events} ratings={data?.ratings ?? {}} subs={items.filter((x) => x.kind === 'sub')} finished={isFinishedStatus(status?.short)} />}
           {activeTab === 'injuries' && (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
