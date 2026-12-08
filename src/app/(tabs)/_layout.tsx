@@ -21,7 +21,8 @@ export default function TabsLayout() {
           when it came back (its rows are drawn again at once, and the offset is corrected over and over). */}
       <Tabs.Screen name="matches" options={{ title: t('tabs.matches'), freezeOnBlur: false }} />
       <Tabs.Screen name="news" options={{ title: t('tabs.news'), freezeOnBlur: false }} />
-      <Tabs.Screen name="explore" options={{ title: t('explore.title') }} />
+      {/* Not frozen when left: a frozen screen cannot run the update that stops its playing videos. */}
+      <Tabs.Screen name="explore" options={{ title: t('explore.title'), freezeOnBlur: false }} />
       <Tabs.Screen name="tables" options={{ title: t('tabs.tables') }} />
       <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />
     </Tabs>

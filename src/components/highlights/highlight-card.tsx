@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigation } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { OpenOnYouTube } from '@/components/highlights/open-on-youtube';
@@ -20,7 +21,12 @@ import { timeAgo } from '@/features/news/time';
 export function HighlightCard({ highlight, active }: { highlight: Highlight; active: boolean }) {
   const ago = timeAgo(highlight.publishedAt);
   const [failed, setFailed] = useState(false);
-  const playing = active && !failed;
+  // Opening the video stops the one in the list at once: the list is frozen the moment the full screen covers it,
+  // and a frozen screen cannot run an update. Coming back clears it.
+  const [left, setLeft] = useState(false);
+  const navigation = useNavigation();
+  useEffect(() => navigation.addListener('focus', () => setLeft(false)), [navigation]);
+  const playing = active && !failed && !left;
 
   return (
     <View style={styles.card}>
@@ -30,7 +36,10 @@ export function HighlightCard({ highlight, active }: { highlight: Highlight; act
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${highlight.title}. ${highlight.channel}`}
-          onPress={() => router.push({ pathname: '/highlight/[id]', params: { id: highlight.videoId, title: highlight.title, channel: highlight.channel } } as never)}
+          onPress={() => {
+            setLeft(true);
+            router.push({ pathname: '/highlight/[id]', params: { id: highlight.videoId, title: highlight.title, channel: highlight.channel } } as never);
+          }}
           style={[styles.play, playing && styles.playing]}>
           {!playing && <Icon name="play" size={44} color="#fff" solid />}
         </Pressable>
