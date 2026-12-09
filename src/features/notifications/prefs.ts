@@ -23,6 +23,8 @@ export interface Prefs {
   mutedClubs: number[];
   /** Single matches followed with the bell on the match screen: alerts for that game only. */
   matches: number[];
+  /** When each followed match is over (epoch ms, by match id): its alerts then switch themselves off. */
+  matchEnds: Record<string, number>;
   /** Breaking-news alerts for everyone, whatever clubs they follow. On until switched off. */
   breakingNews: boolean;
 }
@@ -30,11 +32,21 @@ export interface Prefs {
 /** Matches followed one by one are for "tell me about THIS game": a handful, not a collection. */
 export const MAX_FOLLOWED_MATCHES = 20;
 
+/** A match is counted as over this long after kick-off (90 minutes, the break, extra time, and a margin for penalties). */
+export const MATCH_LENGTH_MS = 4 * 60 * 60 * 1000;
+
+/** Followed without a known kick-off (the page had not loaded): kept this long, then dropped. */
+const UNKNOWN_KICKOFF_MS = 12 * 60 * 60 * 1000;
+
+/** Matches followed before end times were kept have none: they are kept this long from first being seen, then dropped. */
+const LEGACY_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+
 export const DEFAULT_PREFS: Prefs = {
   // Everything is on until the person turns it off. They choose which clubs and matches, and can switch any kind off.
   kinds: { goals: true, status: true, cards: true, lineups: true, subs: true, yellows: true },
   mutedClubs: [],
   matches: [],
+  matchEnds: {},
   breakingNews: true,
 };
 
@@ -44,7 +56,7 @@ const KEY = 'ats.notify-prefs.v1';
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULT_PREFS;
   try {
-    const value = JSON.parse(raw) as { kinds?: Record<string, unknown>; mutedClubs?: unknown; matches?: unknown; breakingNews?: unknown };
+    const value = JSON.parse(raw) as { kinds?: Record<string, unknown>; mutedClubs?: unknown; matches?: unknown; matchEnds?: unknown; breakingNews?: unknown };
     const kinds = { ...DEFAULT_PREFS.kinds };
     for (const kind of ALERT_KINDS) {
       if (typeof value.kinds?.[kind] === 'boolean') kinds[kind] = value.kinds[kind] as boolean;
@@ -55,15 +67,51 @@ export function parsePrefs(raw: string | null): Prefs {
     const matches = Array.isArray(value.matches)
       ? value.matches.filter((id): id is number => Number.isSafeInteger(id) && id > 0)
       : [];
+    const kept = [...new Set(matches)].slice(-MAX_FOLLOWED_MATCHES);
+    const matchEnds: Record<string, number> = {};
+    if (value.matchEnds && typeof value.matchEnds === 'object') {
+      for (const id of kept) {
+        const end = (value.matchEnds as Record<string, unknown>)[String(id)];
+        if (typeof end === 'number' && Number.isFinite(end)) matchEnds[String(id)] = end;
+      }
+    }
     return {
       kinds,
       mutedClubs: [...new Set(muted)],
-      matches: [...new Set(matches)].slice(-MAX_FOLLOWED_MATCHES),
+      matches: kept,
+      matchEnds,
       breakingNews: typeof value.breakingNews === 'boolean' ? value.breakingNews : true,
     };
   } catch {
     return DEFAULT_PREFS;
   }
+}
+
+/**
+ * The prefs with every followed match that is over taken out, so its alerts stop by themselves and it no longer
+ * uses one of the limited places. A match with no end time (followed before they were kept) gets one, a few days
+ * ahead, so it too goes in the end. Returns the same object when nothing changed.
+ */
+export function withoutEndedMatches(prefs: Prefs, now: number): Prefs {
+  let changed = false;
+  const matchEnds: Record<string, number> = {};
+  const matches: number[] = [];
+
+  for (const id of prefs.matches) {
+    const known = prefs.matchEnds[String(id)];
+    const end = known ?? now + LEGACY_GRACE_MS;
+    if (known === undefined) changed = true;
+    if (end <= now) {
+      changed = true;
+      continue;
+    }
+    matches.push(id);
+    matchEnds[String(id)] = end;
+  }
+
+  if (Object.keys(prefs.matchEnds).length !== matches.length) changed = true;
+
+  return changed ? { ...prefs, matches, matchEnds } : prefs;
 }
 
 export interface WantedSubscription {
@@ -93,8 +141,10 @@ interface PrefsState extends Prefs {
   load: () => Promise<void>;
   setKind: (kind: AlertKind, on: boolean) => void;
   setMuted: (clubId: number, muted: boolean) => void;
-  /** Follows (or stops following) one match. False if the limit stops it. */
-  setMatch: (matchId: number, followed: boolean) => boolean;
+  /** Follows (or stops following) one match; `kickoff` (epoch ms) says when its alerts end. False if the limit stops it. */
+  setMatch: (matchId: number, followed: boolean, kickoff?: number) => boolean;
+  /** Drops the followed matches that are over. */
+  expireMatches: () => void;
   setBreakingNews: (on: boolean) => void;
 }
 
@@ -114,30 +164,48 @@ export const useNotifyPrefs = create<PrefsState>((set, get) => ({
     } catch {
       // Nothing readable: the defaults.
     }
-    set({ ...parsePrefs(raw), ready: true });
+    const saved = parsePrefs(raw);
+    const current = withoutEndedMatches(saved, Date.now());
+    set({ ...current, ready: true });
+    if (current !== saved) persist(current);
+  },
+  expireMatches: () => {
+    const { kinds, mutedClubs, matches, matchEnds, breakingNews } = get();
+    const current = withoutEndedMatches({ kinds, mutedClubs, matches, matchEnds, breakingNews }, Date.now());
+    if (current.matches.length === matches.length && current.matchEnds === matchEnds) return;
+    set(current);
+    persist(current);
   },
   setKind: (kind, on) => {
-    const next = { kinds: { ...get().kinds, [kind]: on }, mutedClubs: get().mutedClubs, matches: get().matches, breakingNews: get().breakingNews };
+    const next = { kinds: { ...get().kinds, [kind]: on }, mutedClubs: get().mutedClubs, matches: get().matches, matchEnds: get().matchEnds, breakingNews: get().breakingNews };
     set(next);
     persist(next);
   },
   setMuted: (clubId, muted) => {
     const rest = get().mutedClubs.filter((id) => id !== clubId);
-    const next = { kinds: get().kinds, mutedClubs: muted ? [...rest, clubId] : rest, matches: get().matches, breakingNews: get().breakingNews };
+    const next = { kinds: get().kinds, mutedClubs: muted ? [...rest, clubId] : rest, matches: get().matches, matchEnds: get().matchEnds, breakingNews: get().breakingNews };
     set(next);
     persist(next);
   },
-  setMatch: (matchId, followed) => {
+  setMatch: (matchId, followed, kickoff) => {
     const rest = get().matches.filter((id) => id !== matchId);
     if (followed && rest.length >= MAX_FOLLOWED_MATCHES) return false;
-    const next = { kinds: get().kinds, mutedClubs: get().mutedClubs, matches: followed ? [...rest, matchId] : rest, breakingNews: get().breakingNews };
+    const { [String(matchId)]: _dropped, ...otherEnds } = get().matchEnds;
+    const end = kickoff !== undefined && Number.isFinite(kickoff) ? kickoff + MATCH_LENGTH_MS : Date.now() + UNKNOWN_KICKOFF_MS;
+    const next = {
+      kinds: get().kinds,
+      mutedClubs: get().mutedClubs,
+      matches: followed ? [...rest, matchId] : rest,
+      matchEnds: followed ? { ...otherEnds, [String(matchId)]: end } : otherEnds,
+      breakingNews: get().breakingNews,
+    };
     set(next);
     persist(next);
     return true;
   },
   setBreakingNews: (on) => {
-    const { kinds, mutedClubs, matches } = get();
+    const { kinds, mutedClubs, matches, matchEnds } = get();
     set({ breakingNews: on });
-    persist({ kinds, mutedClubs, matches, breakingNews: on });
+    persist({ kinds, mutedClubs, matches, matchEnds, breakingNews: on });
   },
 }));

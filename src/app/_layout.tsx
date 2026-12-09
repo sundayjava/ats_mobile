@@ -4,6 +4,7 @@ import { PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
 import { loadAsync } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { AppState } from 'react-native';
 import { useEffect, useRef } from 'react';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -68,6 +69,14 @@ export default function RootLayout() {
     // Keep the server's picture of this phone true, behind everything else.
     syncDeviceInBackground();
   }, [load, loadClub, loadPrefs, loadTheme]);
+
+  // Followed matches that have finished drop off by themselves: when the app opens (see the prefs' load) and each time it comes back to the front.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') useNotifyPrefs.getState().expireMatches();
+    });
+    return () => sub.remove();
+  }, []);
 
   // A change to what the person wants to be told about (or to who they follow) is
   // sent to the server a moment later, once they stop flipping switches.

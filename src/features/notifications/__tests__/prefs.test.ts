@@ -1,4 +1,4 @@
-import { DEFAULT_PREFS, MAX_FOLLOWED_MATCHES, parsePrefs, subscriptionsFor, useNotifyPrefs } from '../prefs';
+import { DEFAULT_PREFS, MATCH_LENGTH_MS, MAX_FOLLOWED_MATCHES, parsePrefs, subscriptionsFor, useNotifyPrefs, withoutEndedMatches } from '../prefs';
 
 const clubs = [{ id: 42 }, { id: 33 }, { id: 49 }];
 
@@ -55,7 +55,7 @@ describe('which alerts the phone asks for', () => {
 
 describe('reading saved settings back', () => {
   it('reads good ones', () => {
-    const saved = { kinds: { goals: false, status: true, cards: true, lineups: true, subs: false, yellows: false }, mutedClubs: [33, 49], matches: [1550212], breakingNews: false };
+    const saved = { kinds: { goals: false, status: true, cards: true, lineups: true, subs: false, yellows: false }, mutedClubs: [33, 49], matches: [1550212], matchEnds: { '1550212': 1_800_000_000_000 }, breakingNews: false };
     expect(parsePrefs(JSON.stringify(saved))).toEqual(saved);
   });
 
@@ -75,6 +75,7 @@ describe('reading saved settings back', () => {
       kinds: { goals: false, status: true, cards: true, lineups: true, subs: true, yellows: true },
       mutedClubs: [1],
       matches: [],
+      matchEnds: {},
       breakingNews: true,
     });
   });
@@ -110,5 +111,48 @@ describe('changing settings', () => {
     expect(useNotifyPrefs.getState().mutedClubs).toEqual([42]);
     useNotifyPrefs.getState().setMuted(42, false);
     expect(useNotifyPrefs.getState().mutedClubs).toEqual([]);
+  });
+});
+
+describe('matches that are over switch their alerts off by themselves', () => {
+  const NOW = 1_800_000_000_000;
+  const base = { ...DEFAULT_PREFS, matches: [1, 2, 3], matchEnds: { '1': NOW - 1, '2': NOW + 1000, '3': NOW } };
+
+  it('drops the matches whose end time has passed, and keeps the rest', () => {
+    const after = withoutEndedMatches(base, NOW);
+    expect(after.matches).toEqual([2]);
+    expect(after.matchEnds).toEqual({ '2': NOW + 1000 });
+  });
+
+  it('returns the same object when nothing is over', () => {
+    const live = { ...DEFAULT_PREFS, matches: [2], matchEnds: { '2': NOW + 1000 } };
+    expect(withoutEndedMatches(live, NOW)).toBe(live);
+  });
+
+  it('gives a match followed before end times were kept one a few days ahead, and keeps it for now', () => {
+    const old = { ...DEFAULT_PREFS, matches: [9], matchEnds: {} };
+    const after = withoutEndedMatches(old, NOW);
+    expect(after.matches).toEqual([9]);
+    expect(after.matchEnds['9']).toBeGreaterThan(NOW);
+    expect(withoutEndedMatches(after, NOW + 4 * 24 * 60 * 60 * 1000).matches).toEqual([]);
+  });
+
+  it('frees the place a finished match held', () => {
+    const full = { ...DEFAULT_PREFS, matches: Array.from({ length: MAX_FOLLOWED_MATCHES }, (_, i) => i + 1), matchEnds: Object.fromEntries(Array.from({ length: MAX_FOLLOWED_MATCHES }, (_, i) => [String(i + 1), NOW - 1])) };
+    expect(withoutEndedMatches(full, NOW).matches).toEqual([]);
+  });
+
+  it('sets the end from the kick-off when a match is followed, and forgets it when unfollowed', () => {
+    useNotifyPrefs.setState({ ...DEFAULT_PREFS, ready: true });
+    useNotifyPrefs.getState().setMatch(77, true, NOW);
+    expect(useNotifyPrefs.getState().matchEnds['77']).toBe(NOW + MATCH_LENGTH_MS);
+    useNotifyPrefs.getState().setMatch(77, false);
+    expect(useNotifyPrefs.getState().matchEnds['77']).toBeUndefined();
+  });
+
+  it('expireMatches removes a followed match once it is over', () => {
+    useNotifyPrefs.setState({ ...DEFAULT_PREFS, ready: true, matches: [5], matchEnds: { '5': Date.now() - 1 } });
+    useNotifyPrefs.getState().expireMatches();
+    expect(useNotifyPrefs.getState().matches).toEqual([]);
   });
 });

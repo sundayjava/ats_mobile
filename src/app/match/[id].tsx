@@ -107,7 +107,7 @@ export default function MatchScreen() {
       await openPhoneSettings();
       return;
     }
-    if (!setMatch(id, true)) setLimitHit(true);
+    if (!setMatch(id, true, date ? Date.parse(date) : undefined)) setLimitHit(true);
   };
 
   const shownScore = (n: number | null | undefined) => (status && hasStarted({ status } as never) ? String(n ?? 0) : '');
