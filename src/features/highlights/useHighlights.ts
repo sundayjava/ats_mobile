@@ -36,15 +36,16 @@ export function useHighlights() {
 }
 
 /**
- * The highlight of one match, or null when there is none. Only asked for once the match is over; a match that
+ * The highlight of one match, 'blocked' when there is one this country cannot play, or null when there is none. Only asked for once the match is over; a match that
  * has none yet is asked again after a few minutes, since a video can appear an hour or more after the whistle.
  */
 export function useMatchHighlight(fixtureId: number, finished: boolean) {
-  return useQuery<Highlight | null>({
+  return useQuery<Highlight | null, Error, Highlight | 'blocked' | null>({
     queryKey: ['highlight', fixtureId],
     queryFn: ({ signal }) => api<Highlight | null>(`/mobile/matches/${fixtureId}/highlight${countryParam('?')}`, { signal }),
     enabled: finished,
     staleTime: 5 * 60_000,
-    select: (highlight) => (highlight && playableIn(highlight, deviceRegion()) ? highlight : null),
+    // A video that exists but cannot play in this country is reported as 'blocked', so the screen can hold its place.
+    select: (highlight) => (highlight ? (playableIn(highlight, deviceRegion()) ? highlight : 'blocked') : null),
   });
 }

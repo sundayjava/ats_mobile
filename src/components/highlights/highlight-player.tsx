@@ -1,37 +1,27 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { HighlightShimmer } from '@/components/highlights/highlight-shimmer';
 import { OpenOnYouTube } from '@/components/highlights/open-on-youtube';
 import { YouTubeEmbed } from '@/components/highlights/youtube-embed';
-import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { thumbnailUrl } from '@/features/highlights/links';
 
 /**
  * A highlights video at full size, with sound and YouTube's own play controls, and a small icon to open it on YouTube.
- * If the player cannot play it (the owner limits it), the picture is shown with a plain message; the icon is the way out.
+ * If the player cannot play it (the owner limits it), a quiet shimmer takes its place.
  */
 export function HighlightPlayer({ videoId }: { videoId: string }) {
-  const { t } = useTranslation();
   const { width: screen } = useWindowDimensions();
   const [failed, setFailed] = useState(false);
   const width = Math.min(screen, MaxContentWidth) - Spacing.three * 2;
   const height = Math.round((width * 9) / 16);
 
+  // A video the player refuses is swapped for a quiet placeholder: no message, no picture of a video that will not play.
+  if (failed) return <HighlightShimmer />;
+
   return (
     <View style={[styles.box, { width, height }]}>
-      {failed ? (
-        <>
-          <Image source={{ uri: thumbnailUrl(videoId) }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
-          <View style={styles.shade}>
-            <ThemedText style={styles.sorry}>{t('highlights.cannotPlay')}</ThemedText>
-          </View>
-        </>
-      ) : (
-        <YouTubeEmbed videoId={videoId} muted={false} controls onFail={() => setFailed(true)} />
-      )}
+      <YouTubeEmbed videoId={videoId} muted={false} controls onFail={() => setFailed(true)} />
       <OpenOnYouTube videoId={videoId} />
     </View>
   );

@@ -108,7 +108,6 @@ export const en = {
     none: 'No highlights yet. They appear after the match, once the channel posts them.',
     error: 'Couldn’t load the highlights.',
     openYouTube: 'Open on YouTube',
-    cannotPlay: 'This video can’t be played here. Open it on YouTube.',
     from: 'From {{channel}} on YouTube',
     credit: 'Videos are played from the official channels on YouTube.',
   },

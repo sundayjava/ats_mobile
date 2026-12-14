@@ -16,6 +16,7 @@ import { PredictionsTab } from '@/components/match/predictions-tab';
 import { TableTab } from '@/components/match/table-tab';
 import { LineupsTab } from '@/components/match/lineups-tab';
 import { HighlightPlayer } from '@/components/highlights/highlight-player';
+import { HighlightShimmer } from '@/components/highlights/highlight-shimmer';
 import { useMatchHighlight } from '@/features/highlights/useHighlights';
 import { StatsTab } from '@/components/match/stats-tab';
 import { ThemedText } from '@/components/themed-text';
@@ -216,7 +217,8 @@ export default function MatchScreen() {
           <MatchTabBar tabs={tabs} selected={activeTab} onSelect={setTab} />
 
           <View style={styles.panel}>
-          {activeTab === 'info' && highlight.data && <HighlightPlayer videoId={highlight.data.videoId} />}
+          {activeTab === 'info' && (highlight.data === 'blocked' || highlight.isError) && <HighlightShimmer />}
+          {activeTab === 'info' && highlight.data && highlight.data !== 'blocked' && <HighlightPlayer videoId={highlight.data.videoId} />}
           {activeTab === 'info' && (
             <InfoTab
               competition={league ? (data?.fixture.league.round ? `${league.name} (${data.fixture.league.round})` : league.name) : ''}
