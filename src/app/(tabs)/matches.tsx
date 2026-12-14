@@ -187,6 +187,9 @@ export default function MatchesScreen() {
           // re-attaching rows of different heights (an ad row is 250 tall) made the list shake after its tab was left
           // and returned to.
           removeClippedSubviews={false}
+          // On a busy day the list changes above the screen while it is read: a match finishes and moves from the
+          // live run to its competition, an ad row appears or gives up. This keeps what is on screen where it is.
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           initialNumToRender={12}
           windowSize={6}
           maxToRenderPerBatch={8}

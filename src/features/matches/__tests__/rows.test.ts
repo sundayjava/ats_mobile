@@ -20,6 +20,16 @@ const live = { short: '2H', elapsed: 70, extra: null };
 const titles = (rows: MatchListRow[]) => rows.filter((r) => r.type === 'header').map((r) => (r as { title: string }).title);
 const ids = (rows: MatchListRow[]) => rows.filter((r) => r.type === 'match').map((r) => (r as { fixture: Fixture }).fixture.id);
 
+describe('Live: a match keeps its row when it finishes', () => {
+  it('has the same key in the live run and under its competition, so it is moved and not drawn again', () => {
+    const keyOf = (rows: MatchListRow[], id: number) => rows.find((r) => r.type === 'match' && r.fixture.id === id)?.key;
+    const inPlay = buildLiveRows([fx(7, { status: live }), fx(8)], NONE, labels, false);
+    const finished = buildLiveRows([fx(7, { status: { short: 'FT', elapsed: 90, extra: null } }), fx(8)], NONE, labels, false);
+    expect(keyOf(inPlay, 7)).toBe(keyOf(finished, 7));
+    expect(new Set(inPlay.map((r) => r.key)).size).toBe(inPlay.length);
+  });
+});
+
 describe('Live: the day, live first', () => {
   it('has a heading before each group and a row per match', () => {
     const rows = buildLiveRows([fx(1), fx(2, { league: { id: 140, name: 'La Liga', country: 'Spain' } })], NONE, labels, false);

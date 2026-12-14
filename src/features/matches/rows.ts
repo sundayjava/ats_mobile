@@ -63,8 +63,10 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
     a.league.name.localeCompare(b.league.name) ||
     byKickoff(a, b);
 
+  // A match keeps the same key whether it is in the live run or under its competition: when it finishes it moves
+  // from one to the other, and a new key would draw it all over again (a flicker and a shift in the middle of a scroll).
   for (const fixture of fixtures.filter(isLive).sort(byImportance)) {
-    rows.push({ type: 'match', key: `m-live-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
+    rows.push({ type: 'match', key: `m-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
   }
 
   // groupByLeague orders by how much people look for a competition; the featured ones are lifted ahead.
@@ -74,7 +76,7 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
   for (const { league, fixtures: list } of ordered) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
     for (const fixture of list) {
-      rows.push({ type: 'match', key: `m-l${league.id}-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
+      rows.push({ type: 'match', key: `m-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
     }
   }
   return finish(rows, withAds);
