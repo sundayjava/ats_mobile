@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
 
+import { deviceRegion } from '@/features/highlights/region';
 import type { Highlight } from '@/features/highlights/types';
 import type { Country } from '@/features/league/useCountries';
 import type { ArticleSummary } from '@/features/news/types';
@@ -22,7 +23,7 @@ export const MIN_QUERY = 2;
 export const useSearch = (query: string) =>
   useQuery<SearchResults>({
     queryKey: ['search', query.toLowerCase()],
-    queryFn: ({ signal }) => api<SearchResults>(`/mobile/search?q=${encodeURIComponent(query)}`, { signal }),
+    queryFn: ({ signal }) => api<SearchResults>(`/mobile/search?q=${encodeURIComponent(query)}${deviceRegion() ? `&country=${deviceRegion()}` : ''}`, { signal }),
     enabled: query.trim().length >= MIN_QUERY,
     staleTime: 5 * 60_000,
     // What was shown stays on screen while the next words load, so typing does not flash.

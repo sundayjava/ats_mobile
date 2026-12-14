@@ -7,6 +7,12 @@ import { deviceRegion, playableIn } from './region';
 import type { Highlight, HighlightsPage } from './types';
 
 const PAGE_SIZE = 20;
+
+/** The phone's country, so the server gives the version of a match's video that plays here. */
+const countryParam = (lead = '&') => {
+  const region = deviceRegion();
+  return region ? `${lead}country=${region}` : '';
+};
 const FRESH = 'highlights';
 
 /** A pull-to-refresh: the next read of the first page skips the shared copy (see lib/fresh.ts). */
@@ -17,7 +23,7 @@ export function useHighlights() {
   return useInfiniteQuery({
     queryKey: ['highlights'],
     queryFn: ({ pageParam, signal }) =>
-      api<HighlightsPage>(`/mobile/highlights?page=${pageParam}&limit=${PAGE_SIZE}${pageParam === 1 ? freshParam(FRESH) : ''}`, { signal }),
+      api<HighlightsPage>(`/mobile/highlights?page=${pageParam}&limit=${PAGE_SIZE}${countryParam()}${pageParam === 1 ? freshParam(FRESH) : ''}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
     staleTime: 2 * 60_000,
@@ -36,7 +42,7 @@ export function useHighlights() {
 export function useMatchHighlight(fixtureId: number, finished: boolean) {
   return useQuery<Highlight | null>({
     queryKey: ['highlight', fixtureId],
-    queryFn: ({ signal }) => api<Highlight | null>(`/mobile/matches/${fixtureId}/highlight`, { signal }),
+    queryFn: ({ signal }) => api<Highlight | null>(`/mobile/matches/${fixtureId}/highlight${countryParam('?')}`, { signal }),
     enabled: finished,
     staleTime: 5 * 60_000,
     select: (highlight) => (highlight && playableIn(highlight, deviceRegion()) ? highlight : null),
