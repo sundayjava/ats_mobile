@@ -32,7 +32,10 @@
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
-        "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1",
+        "ADMOB_ANDROID_APP_ID": "ca-app-pub-1768469480441311~8100432273",
+        "EXPO_PUBLIC_ADMOB_ANDROID_BANNER": "ca-app-pub-1768469480441311/4161187269",
+        "EXPO_PUBLIC_ADMOB_ANDROID_INLINE": "ca-app-pub-1768469480441311/7182102278"
       },
       "android": {
         "buildType": "app-bundle"
