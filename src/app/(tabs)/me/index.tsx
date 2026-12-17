@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { IS_PRODUCTION } from '@/config/env';
 import { Spacing } from '@/constants/theme';
+import { privacyOptionsRequired, showPrivacyOptions } from '@/features/ads/consent';
 import { useClub } from '@/features/club/store';
 import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
@@ -24,6 +25,8 @@ export default function MeScreen() {
   const theme = useThemeChoice((s) => s.choice);
   const clubs = useClub((s) => s.clubs);
   const [permission, setPermission] = useState<PermissionState | null>(null);
+  // Where the law applies (Europe, the UK, Switzerland), the ad consent choice must be changeable from inside the app.
+  const [adChoices, setAdChoices] = useState(false);
 
   // Read again each time the tab is shown: it may have been changed in the phone's own settings.
   useFocusEffect(
@@ -31,6 +34,7 @@ export default function MeScreen() {
       getPermissionState()
         .then(setPermission)
         .catch(() => setPermission(null));
+      void privacyOptionsRequired().then(setAdChoices);
     }, []),
   );
 
@@ -65,6 +69,7 @@ export default function MeScreen() {
         <Row icon="info" label={t('me.aboutUs')} divider={false} onPress={() => router.push('/info/about' as never)} />
         <Row icon="globe" label={t('me.website')} value="alltimescores.com" onPress={() => open('')} />
         <Row icon="info" label={t('me.privacyPolicy')} onPress={() => router.push('/info/privacy' as never)} />
+        {adChoices && <Row icon="info" label={t('me.privacy')} onPress={() => void showPrivacyOptions()} />}
         <Row icon="info" label={t('me.terms')} onPress={() => router.push('/info/terms' as never)} />
         <Row icon="info" label={t('me.contact')} onPress={() => router.push('/info/contact' as never)} />
         <Row label={t('me.version')} value={Constants.expoConfig?.version ?? ''} />
