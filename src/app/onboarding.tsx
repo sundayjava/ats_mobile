@@ -47,7 +47,6 @@ export default function Onboarding() {
 
   // What is followed so far in this visit; starts from what was already followed, so it can be edited.
   const [selected, setSelected] = useState<Club[]>(() => useClub.getState().clubs);
-  const [atLimit, setAtLimit] = useState(false);
 
   // Which step: choosing clubs, or being offered notifications.
   const [step, setStep] = useState<'clubs' | 'notify'>('clubs');
@@ -64,14 +63,13 @@ export default function Onboarding() {
   });
 
   const isFollowed = (id: number) => selected.some((c) => c.id === id);
+  // Once the limit is reached the other clubs are greyed out and cannot be picked; only the chosen ones can be undone.
+  const atLimit = selected.length >= MAX_FOLLOWED;
 
   const toggle = (club: Club) => {
     if (isFollowed(club.id)) {
       setSelected((list) => list.filter((c) => c.id !== club.id));
-      setAtLimit(false);
-    } else if (selected.length >= MAX_FOLLOWED) {
-      setAtLimit(true);
-    } else {
+    } else if (!atLimit) {
       setSelected((list) => [...list, { id: club.id, name: club.name, league: club.league }]);
     }
   };
@@ -182,6 +180,7 @@ export default function Onboarding() {
             <TeamRow
               club={item}
               followed={isFollowed(item.id)}
+              disabled={atLimit && !isFollowed(item.id)}
               onToggle={toggle}
               followText={t('onboarding.follow')}
               followingText={t('onboarding.following')}
@@ -246,6 +245,7 @@ export default function Onboarding() {
 function TeamRow({
   club,
   followed,
+  disabled,
   onToggle,
   followText,
   followingText,
@@ -253,6 +253,7 @@ function TeamRow({
 }: {
   club: Club;
   followed: boolean;
+  disabled: boolean;
   onToggle: (club: Club) => void;
   followText: string;
   followingText: string;
@@ -261,10 +262,11 @@ function TeamRow({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: followed }}
+      accessibilityState={{ checked: followed, disabled }}
+      disabled={disabled}
       accessibilityLabel={label}
       onPress={() => onToggle(club)}
-      style={styles.hit}>
+      style={[styles.hit, disabled && styles.dimmed]}>
       <Crest id={club.id} size={32} />
       <View style={{ flex: 1 }}>
         <ThemedText numberOfLines={1}>{club.name}</ThemedText>
@@ -302,6 +304,7 @@ const styles = StyleSheet.create({
   helpTitle: { lineHeight: 18 },
   helpText: { lineHeight: 18 },
   helpButtonText: { color: '#fff', fontWeight: '600' },
+  dimmed: { opacity: 0.35 },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   follow: {
     flexDirection: 'row',
