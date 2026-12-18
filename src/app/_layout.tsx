@@ -5,10 +5,11 @@ import { loadAsync } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppState } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AnimatedSplash } from '@/components/animated-splash';
 import { AppDrawer } from '@/components/drawer/app-drawer';
 import { useClub } from '@/features/club/store';
 import { useThemeChoice } from '@/features/theme/store';
@@ -39,6 +40,8 @@ export default function RootLayout() {
   const loadPrefs = useNotifyPrefs((s) => s.load);
   const loadTheme = useThemeChoice((s) => s.load);
   const router = useRouter();
+  // Set once the app has what it needs to open: the splash then plays its closing animation.
+  const [ready, setReady] = useState(false);
 
   // A tap on a notification opens what it is about, also when the app was closed.
   const tapped = Notifications.useLastNotificationResponse();
@@ -60,6 +63,7 @@ export default function RootLayout() {
       .catch(() => undefined);
     void Promise.all([load(), loadClub(), loadPrefs(), loadTheme(), fonts]).finally(() => {
       void SplashScreen.hideAsync();
+      setReady(true);
     });
     // Channels exist from the first launch, so the system prompt can appear later.
     void ensureChannels().catch(() => undefined);
@@ -119,6 +123,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
         </Stack>
         <AppDrawer />
+        <AnimatedSplash ready={ready} />
       </ThemeProvider>
     </PersistQueryClientProvider>
     </GestureHandlerRootView>
