@@ -13,19 +13,19 @@ import { ScreenTitle } from '@/components/screen-title';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth } from '@/constants/theme';
 
-const SECTIONS = ['highlights', 'lineups', 'teams', 'competitions'] as const;
+const SECTIONS = ['teams', 'highlights', 'lineups', 'competitions'] as const;
 type Section = (typeof SECTIONS)[number];
 
-/** One tab for the places to look around in: match highlights, every club, and every competition. */
+/** One tab for the places to look around in: every club, match highlights, line-ups, and every competition. */
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const { section: wanted } = useLocalSearchParams<{ section?: string }>();
-  const [section, setSection] = useState<Section>(SECTIONS.includes(wanted as Section) ? (wanted as Section) : 'highlights');
+  const [section, setSection] = useState<Section>(SECTIONS.includes(wanted as Section) ? (wanted as Section) : 'teams');
 
   const tabs = [
+    { key: 'teams' as const, label: t('tabs.teams') },
     { key: 'highlights' as const, label: t('highlights.title') },
     { key: 'lineups' as const, label: t('lineups.title') },
-    { key: 'teams' as const, label: t('tabs.teams') },
     { key: 'competitions' as const, label: t('explore.competitions') },
   ];
 
@@ -39,9 +39,9 @@ export default function ExploreScreen() {
         <View style={styles.sections}>
           <MatchTabBar tabs={tabs} selected={section} onSelect={setSection} />
         </View>
+        {section === 'teams' && <TeamsView />}
         {section === 'highlights' && <HighlightsView />}
         {section === 'lineups' && <LineupsView />}
-        {section === 'teams' && <TeamsView />}
         {section === 'competitions' && <CompetitionsView />}
       </SafeAreaView>
     </ThemedView>
