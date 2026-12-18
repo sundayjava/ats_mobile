@@ -62,7 +62,7 @@ export function PairRow({ articles }: { articles: readonly ArticleSummary[] }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.three, paddingVertical: Spacing.two },
   card: { flex: 1, gap: 4 },
-  cover: { width: '100%', aspectRatio: 4 / 3, borderRadius: 10, backgroundColor: 'rgba(128,128,128,0.15)' },
+  cover: { width: '100%', aspectRatio: 3 / 2, borderRadius: 10, backgroundColor: 'rgba(128,128,128,0.15)' },
   breaking: { color: ACCENT, fontWeight: '800', fontSize: 11, marginTop: 4 },
   title: { fontSize: 15, lineHeight: 20 },
   time: { fontSize: 12 },

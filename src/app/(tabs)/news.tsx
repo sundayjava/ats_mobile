@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
   pinned: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
   skeleton: { gap: Spacing.two, paddingVertical: Spacing.three },
-  skeletonCover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  skeletonCover: { width: '100%', aspectRatio: 21 / 9, borderRadius: 12 },
   block: { backgroundColor: 'rgba(128,128,128,0.12)', borderRadius: 8 },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },

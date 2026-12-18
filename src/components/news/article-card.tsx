@@ -56,7 +56,7 @@ export const ArticleCard = memo(ArticleCardBase);
 
 const styles = StyleSheet.create({
   card: { gap: Spacing.one + 2, paddingVertical: Spacing.three },
-  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.15)' },
+  cover: { width: '100%', aspectRatio: 21 / 9, borderRadius: 12, backgroundColor: 'rgba(128,128,128,0.15)' },
   labels: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.one },
   breaking: { backgroundColor: '#e11d48', color: '#fff', fontSize: 10, lineHeight: 14, fontWeight: '800', paddingHorizontal: 6, borderRadius: 4, overflow: 'hidden' },
   title: { fontSize: 19, lineHeight: 25 },
