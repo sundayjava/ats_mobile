@@ -194,6 +194,7 @@ export default function Onboarding() {
         {selected.length > 0 && (
           <View pointerEvents="box-none" style={styles.doneWrap}>
             <Pressable accessibilityRole="button" onPress={done} style={styles.doneButton}>
+              <View style={styles.doneSide} />
               <ThemedText type="small" style={styles.doneText}>
                 {t('onboarding.doneCount', { count: selected.length })}
               </ThemedText>
@@ -321,22 +322,22 @@ const styles = StyleSheet.create({
   followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },
   doneWrap: { position: 'absolute', left: Spacing.three, right: Spacing.three, bottom: Spacing.three },
+  // The pill wraps the circle: padding is the same all round, so its height is the circle plus
+  // that padding. An empty block as wide as the circle sits on the left, keeping the text centred.
   doneButton: {
-    height: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 6,
     borderRadius: 28,
     backgroundColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
     elevation: 6,
     shadowColor: '#000',
     shadowOpacity: 0.3,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
+  doneSide: { width: 44, height: 44 },
   doneArrow: {
-    position: 'absolute',
-    right: 6,
-    top: 6,
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -344,5 +345,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  doneText: { color: '#fff', fontWeight: '600' },
+  doneText: { flex: 1, textAlign: 'center', color: '#fff', fontWeight: '600' },
 });
