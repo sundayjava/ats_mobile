@@ -34,12 +34,12 @@ const NAME_SIZE = 30;
 const TAGLINE = 'EVERY MATCH. EVERY GOAL.';
 
 /** How long to let the app finish drawing its first screen before the animation starts. */
-const SETTLE_MS = LOW_END ? 500 : 350;
+const SETTLE_MS = LOW_END ? 250 : 150;
 // The mark slides and the name arrives, then the pair stays for a moment before the screen goes.
-const TOTAL_MS = 1700;
-const LOCKUP_MS = 520;
-const OUT_AT_MS = 1320;
-const OUT_MS = 380;
+const TOTAL_MS = 1300;
+const LOCKUP_MS = 440;
+const OUT_AT_MS = 1000;
+const OUT_MS = 300;
 /** A long, soft ease-out: quick to start, slow to settle. It is what makes the slide read as smooth. */
 const SMOOTH = Easing.bezier(0.16, 1, 0.3, 1);
 

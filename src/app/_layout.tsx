@@ -31,7 +31,7 @@ export { ErrorBoundary } from 'expo-router';
 export const unstable_settings = { anchor: '(tabs)' };
 
 /** The most the splash waits for the first screen's matches before it plays anyway. */
-const FIRST_SCREEN_WAIT_MS = 1200;
+const FIRST_SCREEN_WAIT_MS = 550;
 
 void SplashScreen.preventAutoHideAsync();
 configureForeground();
