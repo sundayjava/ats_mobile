@@ -35,7 +35,6 @@ export function AdBanner() {
   useEffect(() => {
     if (!failed) return;
     const pause = retryDelayMs(failures - 1);
-    if (pause === null) return;
     const timer = setTimeout(() => setFailed(false), pause);
     return () => clearTimeout(timer);
   }, [failed, failures]);
@@ -48,7 +47,8 @@ export function AdBanner() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
       <BannerAd
-        unitId={adUnitId('banner')}
+        // From the second failure on, the bigger ads' unit is tried: it is the same kind of banner unit and may be the one with ads to give.
+        unitId={adUnitId(failures >= 2 ? 'inline' : 'banner')}
         key={failures}
         size={BannerAdSize.BANNER}
         onAdLoaded={() => setLoaded(true)}

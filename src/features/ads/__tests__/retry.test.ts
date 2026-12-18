@@ -5,8 +5,8 @@ describe('asking for a banner again after a failure', () => {
     expect([0, 1, 2, 3].map(retryDelayMs)).toEqual([15_000, 30_000, 60_000, 120_000]);
   });
 
-  it('gives up after a few tries', () => {
-    expect(retryDelayMs(4)).toBeNull();
-    expect(retryDelayMs(50)).toBeNull();
+  it('then keeps asking, every five minutes', () => {
+    expect(retryDelayMs(4)).toBe(300_000);
+    expect(retryDelayMs(50)).toBe(300_000);
   });
 });
