@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
@@ -16,7 +16,7 @@ import { type Club, MAX_FOLLOWED, useClub } from '@/features/club/store';
 import { syncDeviceInBackground } from '@/features/device/background';
 import { DEFAULT_TABLE_LEAGUE, TABLE_LEAGUES } from '@/features/tables/leagues';
 import { askForFreshStandings, useStandings } from '@/features/tables/useStandings';
-import { type ClubTile, clubsOf, matching, padToRows } from '@/features/teams/clubs';
+import { type ClubTile, clubsOf, padToRows } from '@/features/teams/clubs';
 import { useTheme } from '@/hooks/use-theme';
 
 const KEY = 'ats.teams-league';
@@ -28,7 +28,7 @@ const isTeamsLeague = (id: unknown): id is number => typeof id === 'number' && L
 
 /**
  * Every club of the big leagues, as badges to tap. A club opens its page; the star beside it follows it
- * (and the matches, alerts and "your club" views follow with it). Clubs already followed sit at the top.
+ * (and the matches, alerts and "your club" views follow with it).
  */
 export function TeamsView() {
   const { t } = useTranslation();
@@ -52,17 +52,15 @@ export function TeamsView() {
   }, []);
   const choose = (id: number) => {
     setLeague(id);
-    setText('');
     AsyncStorage.setItem(KEY, String(id)).catch(() => undefined);
   };
 
-  const [text, setText] = useState('');
   const [full, setFull] = useState(false);
   const [pulling, setPulling] = useState(false);
 
   const { data, isPending, isError, refetch } = useStandings(league);
   const all = useMemo(() => clubsOf(data), [data]);
-  const shown = useMemo(() => padToRows(matching(all, text), COLUMNS), [all, text]);
+  const shown = useMemo(() => padToRows(all, COLUMNS), [all]);
   const meta = LEAGUES.find((l) => l.id === league) ?? LEAGUES[0]!;
 
   const open = (id: number, leagueId: number) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(leagueId) } });
@@ -84,23 +82,6 @@ export function TeamsView() {
 
   const header = (
     <View style={styles.listHead}>
-      {followed.length > 0 && (
-        <View style={styles.yours}>
-          <ThemedText type="smallBold" themeColor="textSecondary">
-            {t('teams.yours').toUpperCase()}
-          </ThemedText>
-          <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.yoursStrip}>
-            {followed.map((club) => (
-              <Pressable key={club.id} accessibilityRole="button" accessibilityLabel={club.name} onPress={() => open(club.id, club.league.id)} style={styles.yourTile}>
-                <Crest id={club.id} size={44} />
-                <ThemedText type="small" numberOfLines={1} style={styles.yourName}>
-                  {club.name}
-                </ThemedText>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      )}
       {full && (
         <ThemedText type="small" themeColor="textSecondary">
           {t('teams.full', { max: MAX_FOLLOWED })}
@@ -119,17 +100,6 @@ export function TeamsView() {
       <View style={styles.safe}>
         <View style={styles.pinned}>
           <LeagueChips selected={league} onSelect={choose} leagues={LEAGUES} />
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder={t('teams.filter')}
-            placeholderTextColor={theme.textSecondary}
-            accessibilityLabel={t('teams.filter')}
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="search"
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          />
         </View>
         <FlatList showsHorizontalScrollIndicator={false}
           data={shown}
@@ -174,7 +144,7 @@ export function TeamsView() {
               </View>
             ) : (
               <ThemedText themeColor="textSecondary" style={styles.center}>
-                {all.length > 0 ? t('teams.noMatch') : t('teams.none')}
+                {t('teams.none')}
               </ThemedText>
             )
           }
@@ -203,13 +173,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   pinned: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
-  input: { minHeight: 44, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
   listHead: { gap: Spacing.two, paddingBottom: Spacing.two },
-  yours: { gap: Spacing.one },
-  yoursStrip: { gap: Spacing.three, paddingVertical: Spacing.one },
-  yourTile: { width: 64, alignItems: 'center', gap: 4 },
-  yourName: { textAlign: 'center' },
   row: { gap: Spacing.two, marginBottom: Spacing.two },
   cell: { flex: 1 },
   tile: { minHeight: 118, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: Spacing.two, paddingHorizontal: Spacing.two, paddingVertical: Spacing.three },
