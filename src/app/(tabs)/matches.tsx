@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { DayStrip } from '@/components/matches/day-strip';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { MatchRow } from '@/components/matches/match-row';
@@ -19,6 +20,7 @@ import { ACCENT_SOFT, BottomTabInset, MaxContentWidth, Spacing } from '@/constan
 import { ListAd } from '@/features/ads/ListAd';
 import { scrollReporting } from '@/features/ads/scrollActivity';
 import { useClub } from '@/features/club/store';
+import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayStrip } from '@/features/matches/days';
 import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
 import { DEFAULT_TAB, isMatchTab, type MatchTab, TAB_STORAGE_KEY, usesDayMatches, usesDayStrip } from '@/features/matches/tabs';
@@ -28,6 +30,7 @@ import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches
 export default function MatchesScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const theme = useTheme();
   const clubs = useClub((s) => s.clubs);
   const days = useMemo(() => dayStrip(new Date()), []);
   const [day, setDay] = useState(dayKey(new Date()));
@@ -102,9 +105,9 @@ export default function MatchesScreen() {
 
   const renderItem = useCallback(({ item }: { item: MatchListRow }) => {
     switch (item.type) {
-      case 'header':
-        return (
-          <View style={styles.sectionHead}>
+      case 'header': {
+        const title = (
+          <>
             {item.leagueId ? <LeagueLogo id={item.leagueId} size={22} /> : null}
             <ThemedText type="smallBold" accessibilityRole="header">
               {item.title}
@@ -114,14 +117,31 @@ export default function MatchesScreen() {
                 {item.subtitle}
               </ThemedText>
             ) : null}
-          </View>
+          </>
         );
+        // A competition's heading opens its page; a day heading (club views) is only a label.
+        const leagueId = item.leagueId;
+        return leagueId ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={item.title}
+            onPress={() => router.push({ pathname: '/league/[id]', params: { id: String(leagueId) } })}
+            style={styles.sectionHead}>
+            {title}
+            <View style={styles.sectionChevron}>
+              <Icon name="right" size={16} color={theme.textSecondary} />
+            </View>
+          </Pressable>
+        ) : (
+          <View style={styles.sectionHead}>{title}</View>
+        );
+      }
       case 'match':
         return <MatchRow fixture={item.fixture} />;
       case 'ad':
         return <ListAd />;
     }
-  }, []);
+  }, [theme.textSecondary]);
 
   // The title and the tabs are pinned: they stay put while the list scrolls under them.
   const pinned = (
@@ -211,5 +231,7 @@ const styles = StyleSheet.create({
   cta: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, backgroundColor: ACCENT_SOFT },
   center: { alignItems: 'center', paddingVertical: Spacing.five, gap: Spacing.two },
   retry: { minHeight: 44, justifyContent: 'center' },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.three },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.three, minHeight: 44 },
+  // Pushed to the end of the row: a quiet sign that the heading opens something.
+  sectionChevron: { marginLeft: 'auto' },
 });
