@@ -4,7 +4,6 @@ import { memo, useEffect, useState } from 'react';
 import { useNavigation } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { OpenOnYouTube } from '@/components/highlights/open-on-youtube';
 import { YouTubeEmbed } from '@/components/highlights/youtube-embed';
 
 import { Icon } from '@/components/icon';
@@ -43,7 +42,6 @@ function HighlightCardBase({ highlight, active }: { highlight: Highlight; active
           style={[styles.play, playing && styles.playing]}>
           {!playing && <Icon name="play" size={44} color="#fff" solid />}
         </Pressable>
-        <OpenOnYouTube videoId={highlight.videoId} />
       </View>
       <ThemedText type="headline" numberOfLines={2} style={styles.title}>
         {highlight.title}
