@@ -51,7 +51,11 @@ interface Options {
 async function once<T>(path: string, options: Options): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  options.signal?.addEventListener('abort', () => controller.abort());
+  // The caller's own cancel (a screen left behind) stops this request too. An already-cancelled one must not start at all,
+  // and the listener is removed when the request ends, so retries do not pile listeners onto one signal.
+  const cancel = () => controller.abort();
+  if (options.signal?.aborted) cancel();
+  else options.signal?.addEventListener('abort', cancel, { once: true });
   const started = Date.now();
 
   try {
@@ -88,6 +92,7 @@ async function once<T>(path: string, options: Options): Promise<T> {
     );
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener('abort', cancel);
   }
 }
 

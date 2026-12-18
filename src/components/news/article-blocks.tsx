@@ -9,6 +9,9 @@ import { ARTICLE_ADS, insertAds } from '@/features/ads/placement';
 import type { Block, Run } from '@/features/news/types';
 import { useTheme } from '@/hooks/use-theme';
 
+// Only web links open: a story's link is data from outside the app, and must not be able to start anything else (a phone call, another app's address).
+const WEB_LINK = /^https?:\/\//i;
+
 /** Words with their bold, italic and links, as one run of text. A link opens in the in-app browser. */
 function Runs({ runs, color, size = 17 }: { runs: Run[]; color: string; size?: number }) {
   return (
@@ -21,7 +24,7 @@ function Runs({ runs, color, size = 17 }: { runs: Run[]; color: string; size?: n
             run.italic && { fontStyle: 'italic' },
             run.href ? { color: ACCENT, textDecorationLine: 'underline' } : null,
           ]}
-          onPress={run.href ? () => void WebBrowser.openBrowserAsync(run.href!) : undefined}
+          onPress={run.href && WEB_LINK.test(run.href) ? () => void WebBrowser.openBrowserAsync(run.href!).catch(() => undefined) : undefined}
           accessibilityRole={run.href ? 'link' : undefined}>
           {run.text}
         </Text>

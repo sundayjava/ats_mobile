@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { memo, useEffect, useState } from 'react';
-import { useNavigation } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { YouTubeEmbed } from '@/components/highlights/youtube-embed';

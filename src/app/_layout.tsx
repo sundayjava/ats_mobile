@@ -67,7 +67,9 @@ export default function RootLayout() {
     // not lifted onto an empty screen.
     const firstScreen = queryClient.prefetchQuery(fixturesQuery(dayKey(new Date()))).catch(() => undefined);
     const upTo = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-    void Promise.all([load(), loadClub(), loadPrefs(), loadTheme(), fonts]).finally(() => {
+    void Promise.all([load(), loadClub(), loadPrefs(), loadTheme(), fonts])
+      .catch(() => undefined)
+      .finally(() => {
       void SplashScreen.hideAsync();
       // The splash plays its animation once the first screen's data is in, or after a moment at most (outside React
       // state, so the app is not re-drawn as it starts).

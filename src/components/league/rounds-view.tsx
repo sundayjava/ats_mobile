@@ -20,7 +20,7 @@ export function RoundsView({ leagueId, kind }: { leagueId: number; kind: 'fixtur
   const { data, isPending, isError, refetch } = useLeagueMatches(leagueId, true);
   const [picked, setPicked] = useState<string | null>(null);
 
-  const matches = data ? (kind === 'fixtures' ? data.upcoming : data.finished) : [];
+  const matches = useMemo(() => (data ? (kind === 'fixtures' ? data.upcoming : data.finished) : []), [data, kind]);
   const rounds = useMemo(() => roundsOf(matches, kind === 'fixtures' ? 'soonest-first' : 'latest-first'), [matches, kind]);
 
   if (isPending) return <Loading />;
