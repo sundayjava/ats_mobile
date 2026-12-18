@@ -227,7 +227,7 @@ function TeamRow({
         </ThemedText>
       </View>
       <View style={[styles.follow, followed && styles.followed]}>
-        <Icon name={followed ? 'check' : 'star'} size={13} color={followed ? '#fff' : ACCENT} />
+        <Icon name={followed ? 'check' : 'star'} size={12} color={followed ? '#fff' : ACCENT} />
         <ThemedText type="small" style={[styles.followText, followed && styles.followedText]}>
           {followed ? followingText : followText}
         </ThemedText>
@@ -246,11 +246,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
     // Snug: the label's own line height is kept small so the padding, not the text box, sets the size.
-    minHeight: 30,
-    minWidth: 88,
-    paddingHorizontal: Spacing.two + 2,
-    paddingVertical: 4,
-    borderRadius: 15,
+    minHeight: 26,
+    minWidth: 78,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 3,
+    borderRadius: 13,
     borderWidth: 1.5,
     borderColor: ACCENT,
     alignItems: 'center',
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   followed: { backgroundColor: ACCENT },
   // type="small" gives it the app's own font family and weight; only the size and line height are trimmed.
-  followText: { color: ACCENT, fontWeight: '600', fontSize: 13, lineHeight: 18 },
+  followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },
   doneButton: {
     minHeight: 52,
