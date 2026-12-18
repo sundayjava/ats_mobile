@@ -190,7 +190,7 @@ export default function Onboarding() {
           )}
         />
 
-        {/* Done: a pill as wide as its words, centred at the bottom over the list. */}
+        {/* Done: a full-width button pinned to the bottom over the list. */}
         {selected.length > 0 && (
           <View pointerEvents="box-none" style={styles.doneWrap}>
             <Pressable accessibilityRole="button" onPress={done} style={styles.doneButton}>
@@ -317,11 +317,9 @@ const styles = StyleSheet.create({
   // type="small" gives it the app's own font family and weight; only the size and line height are trimmed.
   followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },
-  // The wrapper only centres the pill; touches outside the pill go through to the list.
-  doneWrap: { position: 'absolute', left: 0, right: 0, bottom: Spacing.three, alignItems: 'center' },
+  doneWrap: { position: 'absolute', left: Spacing.three, right: Spacing.three, bottom: Spacing.three },
   doneButton: {
     minHeight: 40,
-    paddingHorizontal: Spacing.four,
     borderRadius: 20,
     backgroundColor: ACCENT,
     alignItems: 'center',
