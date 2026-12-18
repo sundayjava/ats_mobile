@@ -29,10 +29,51 @@ const WATCH_FOR_ERROR = `
 `;
 
 /**
+ * The quiet list player shows the picture and nothing else: YouTube's title bar, big play button, gradients,
+ * watermark, spinner and pause card are hidden before the page draws. (With controls on, the player is left as it is.)
+ */
+const HIDE_PLAYER_CHROME = `
+  (function () {
+    var css = '.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-large-play-button,.ytp-pause-overlay,.ytp-watermark,.ytp-spinner,.ytp-youtube-button,.ytp-cued-thumbnail-overlay,.ytp-ce-element,.ytp-paid-content-overlay,.ytp-show-cards-title{display:none!important}body,html{background:#000!important}';
+    var add = function () {
+      if (document.getElementById('ats-quiet')) return;
+      var el = document.createElement('style');
+      el.id = 'ats-quiet';
+      el.textContent = css;
+      (document.head || document.documentElement).appendChild(el);
+    };
+    add();
+    new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+  true;
+`;
+
+/** Tells the app once a picture is actually moving, so nothing of the player is shown before that. */
+const WATCH_FOR_PLAYING = `
+  (function () {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var v = document.querySelector('video');
+      if (v && !v.paused && v.currentTime > 0.1) {
+        window.ReactNativeWebView.postMessage('playing');
+        clearInterval(timer);
+      } else if (tries > 160) {
+        clearInterval(timer);
+      }
+    }, 250);
+  })();
+  true;
+`;
+
+/**
  * YouTube's own player page, played inline. Nothing is re-hosted or altered, so the view and any ads belong to
  * the channel. `muted` + no controls is the quiet loop used in a list; with sound and controls it is the full player.
  */
 export function YouTubeEmbed({ videoId, muted, controls, onFail }: { videoId: string; muted: boolean; controls: boolean; onFail: () => void }) {
+  // With controls (the full player) the page is shown as soon as it has loaded. The quiet list player stays
+  // invisible, the card's picture showing instead, until the video is really playing, so no YouTube button,
+  // title or spinner ever flashes up before it.
   const [ready, setReady] = useState(false);
 
   return (
@@ -40,6 +81,7 @@ export function YouTubeEmbed({ videoId, muted, controls, onFail }: { videoId: st
       <WebView
         source={{ uri: embedUrl(videoId, { muted, controls }), headers: { Referer: REFERER } }}
         style={[styles.fill, !ready && styles.hidden]}
+        pointerEvents={controls ? 'auto' : 'none'}
         originWhitelist={['https://*']}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
@@ -49,12 +91,14 @@ export function YouTubeEmbed({ videoId, muted, controls, onFail }: { videoId: st
         bounces={false}
         setSupportMultipleWindows={false}
         allowsFullscreenVideo={false}
-        injectedJavaScript={WATCH_FOR_ERROR}
-        onLoadEnd={() => setReady(true)}
+        injectedJavaScriptBeforeContentLoaded={controls ? undefined : HIDE_PLAYER_CHROME}
+        injectedJavaScript={controls ? WATCH_FOR_ERROR : WATCH_FOR_ERROR + WATCH_FOR_PLAYING}
+        onLoadEnd={() => controls && setReady(true)}
         onError={onFail}
         onHttpError={onFail}
         onMessage={(e: WebViewMessageEvent): void => {
           if (e.nativeEvent.data === 'error') onFail();
+          else if (e.nativeEvent.data === 'playing') setReady(true);
         }}
         // Links inside the player (the YouTube logo, "Watch on YouTube") are not followed: the app has its own button.
         onShouldStartLoadWithRequest={(request: { url: string }): boolean => request.url.startsWith('https://www.youtube.com/embed/') || request.url === 'about:blank'}
