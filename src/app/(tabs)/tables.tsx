@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,10 +13,12 @@ import { ScreenTitle } from '@/components/screen-title';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useQueryClient } from '@tanstack/react-query';
+
 import { useClub } from '@/features/club/store';
-import { DEFAULT_TABLE_LEAGUE, isTableLeague } from '@/features/tables/leagues';
+import { DEFAULT_TABLE_LEAGUE, isTableLeague, TABLE_LEAGUES } from '@/features/tables/leagues';
 import type { StandingsGroup } from '@/features/tables/types';
-import { askForFreshStandings, useStandings } from '@/features/tables/useStandings';
+import { askForFreshStandings, standingsQuery, useStandings } from '@/features/tables/useStandings';
 import { useTableRequest } from '@/features/tables/selection';
 import { legend, ZONE_COLOUR } from '@/features/tables/zones';
 
@@ -61,6 +63,29 @@ export default function TablesScreen() {
 
   const { data, isPending, isError, refetch } = useStandings(league);
   const [pulling, setPulling] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Once this table is on screen, the competitions beside it in the chips are read quietly, so the next tap is instant.
+  useEffect(() => {
+    if (data === undefined) return;
+    const at = TABLE_LEAGUES.findIndex((l) => l.id === league);
+    for (const near of [TABLE_LEAGUES[at + 1], TABLE_LEAGUES[at - 1]]) if (near) void queryClient.prefetchQuery(standingsQuery(near.id));
+  }, [data, league, queryClient]);
+
+  const openTeam = useCallback((id: number) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(league) } }), [league]);
+  const renderItem = useCallback(
+    ({ item }: { item: Item }) => (
+      <View>
+        {item.named && (
+          <ThemedText type="smallBold" style={styles.groupName}>
+            {item.group.name}
+          </ThemedText>
+        )}
+        <StandingTable group={item.group} followedIds={followedIds} onTeamPress={openTeam} />
+      </View>
+    ),
+    [followedIds, openTeam],
+  );
 
   const items = useMemo<Item[]>(
     () => (data ?? []).filter((g) => g.rows.length > 0).map((group, g, all) => ({ key: `g${g}`, group, named: all.length > 1 })),
@@ -87,16 +112,7 @@ export default function TablesScreen() {
           data={items}
           keyExtractor={(item) => item.key}
           ListHeaderComponent={header}
-          renderItem={({ item }) => (
-            <View>
-              {item.named && (
-                <ThemedText type="smallBold" style={styles.groupName}>
-                  {item.group.name}
-                </ThemedText>
-              )}
-              <StandingTable group={item.group} followedIds={followedIds} onTeamPress={(id) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(league) } })} />
-            </View>
-          )}
+          renderItem={renderItem}
           ListEmptyComponent={
             isPending ? (
               <View style={styles.skeleton}>

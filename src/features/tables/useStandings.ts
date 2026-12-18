@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
 import { askForFresh, freshParam } from '@/lib/fresh';
@@ -10,12 +10,18 @@ import type { StandingsGroup } from './types';
  * serves it from a day's cache, so it is kept for ten minutes here and what was
  * seen last is shown at once while a fresh copy loads quietly.
  */
-export function useStandings(leagueId: number) {
-  return useQuery<StandingsGroup[]>({
-    queryKey: ['standings', leagueId],
+export const standingsQuery = (leagueId: number) =>
+  queryOptions({
+    queryKey: ['standings', leagueId] as const,
     queryFn: ({ signal }) => api<StandingsGroup[]>(`/mobile/standings?league=${leagueId}${freshParam(`standings:${leagueId}`)}`, { signal }),
     staleTime: 10 * 60_000,
-    placeholderData: (previous) => previous,
+  });
+
+export function useStandings(leagueId: number) {
+  return useQuery({
+    ...standingsQuery(leagueId),
+    // The same table stays up while it refreshes; another competition shows its own loading state, never the last one's table.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === leagueId ? previous : undefined),
   });
 }
 
