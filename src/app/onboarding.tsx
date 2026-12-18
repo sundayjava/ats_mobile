@@ -322,12 +322,12 @@ const styles = StyleSheet.create({
   followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },
   doneWrap: { position: 'absolute', left: Spacing.three, right: Spacing.three, bottom: Spacing.three },
-  // The circle is as tall as the pill and flush with its right end (no gap), so the two outlines
-  // match. An empty block as wide as the circle sits on the left, keeping the text centred.
+  // The pill wraps the circle: padding is the same all round, so its height is the circle plus
+  // that padding. An empty block as wide as the circle sits on the left, keeping the text centred.
   doneButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
+    padding: 6,
     borderRadius: 28,
     backgroundColor: ACCENT,
     elevation: 6,
@@ -336,11 +336,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
-  doneSide: { width: 56, height: 56 },
+  doneSide: { width: 44, height: 44 },
   doneArrow: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#111',
     alignItems: 'center',
     justifyContent: 'center',
