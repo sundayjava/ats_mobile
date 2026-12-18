@@ -1,4 +1,4 @@
-import { ARTICLE_ADS, type AdRule, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, thinned, withLongListAd } from '../placement';
+import { ARTICLE_ADS, type AdRule, HIGHLIGHT_LIST_ADS, insertAds, MATCH_LIST_ADS, NEWS_FEED_ADS, SUMMARY_FEED_ADS, thinned, withLongListAd } from '../placement';
 
 type Row = { type: 'header' | 'item'; id: number };
 const items = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ type: 'item', id: i }));
@@ -119,5 +119,16 @@ describe('low-memory phones', () => {
     expect(isLowEnd(1.5 * 1024 ** 3)).toBe(true);
     expect(isLowEnd(4 * 1024 ** 3)).toBe(false);
     expect(isLowEnd(null)).toBe(false);
+  });
+});
+
+describe('highlight list ads', () => {
+  it('puts the first ad after three cards, never first or last, and spaces the rest', () => {
+    const rows = insertAds(Array.from({ length: 20 }, (_, i) => i), () => true, HIGHLIGHT_LIST_ADS);
+    const at = rows.map((r, i) => (typeof r === 'object' ? i : -1)).filter((i) => i >= 0);
+    expect(at[0]).toBe(3);
+    expect(at[1]! - at[0]!).toBe(7);
+    expect(typeof rows[0]).toBe('number');
+    expect(typeof rows[rows.length - 1]).toBe('number');
   });
 });

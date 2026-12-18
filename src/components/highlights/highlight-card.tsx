@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useNavigation } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,7 +18,7 @@ import { timeAgo } from '@/features/news/time';
  * One highlight in a list. Its picture is shown with a play mark; while it is the one on screen (`active`) it plays
  * quietly in place, muted and looping, like a social feed. Tapping it opens the full player with sound.
  */
-export function HighlightCard({ highlight, active }: { highlight: Highlight; active: boolean }) {
+function HighlightCardBase({ highlight, active }: { highlight: Highlight; active: boolean }) {
   const ago = timeAgo(highlight.publishedAt);
   const [failed, setFailed] = useState(false);
   // Opening the video stops the one in the list at once: the list is frozen the moment the full screen covers it,
@@ -31,7 +31,7 @@ export function HighlightCard({ highlight, active }: { highlight: Highlight; act
   return (
     <View style={styles.card}>
       <View style={styles.cover}>
-        <Image source={{ uri: thumbnailUrl(highlight.videoId) }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" transition={150} />
+        <Image source={{ uri: thumbnailUrl(highlight.videoId) }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" priority="low" recyclingKey={highlight.videoId} transition={100} />
         {playing && <YouTubeEmbed videoId={highlight.videoId} muted controls={false} onFail={() => setFailed(true)} />}
         <Pressable
           accessibilityRole="button"
@@ -54,6 +54,9 @@ export function HighlightCard({ highlight, active }: { highlight: Highlight; act
     </View>
   );
 }
+
+/** `memo`: a list redraw (the playing card changing) leaves every other card alone. */
+export const HighlightCard = memo(HighlightCardBase);
 
 const styles = StyleSheet.create({
   card: { gap: 4, paddingVertical: Spacing.two },

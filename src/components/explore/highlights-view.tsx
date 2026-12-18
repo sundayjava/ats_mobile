@@ -7,10 +7,20 @@ import { HighlightCard } from '@/components/highlights/highlight-card';
 import { Loading } from '@/components/loading';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
+import { type AdRow, HIGHLIGHT_LIST_ADS, insertAds } from '@/features/ads/placement';
+import { scrollReporting } from '@/features/ads/scrollActivity';
 import type { Highlight } from '@/features/highlights/types';
 import { askForFreshHighlights, useHighlights } from '@/features/highlights/useHighlights';
+import { LOW_END } from '@/lib/low-end';
 
-const VIEWABILITY = { itemVisiblePercentThreshold: 70, minimumViewTime: 400 };
+// A video starts only once its card has been mostly in view for a moment, so a flick through the list starts none.
+const VIEWABILITY = { itemVisiblePercentThreshold: 70, minimumViewTime: 700 };
+
+type Row = Highlight | AdRow;
+const isAd = (row: Row): row is AdRow => 'type' in row;
+const keyOf = (row: Row) => (isAd(row) ? row.key : row.videoId);
+
 
 /** The newest match highlights from the official channels. Choosing one plays it. */
 export function HighlightsView() {
@@ -21,10 +31,22 @@ export function HighlightsView() {
   const [pulling, setPulling] = useState(false);
   // The video playing in place is the one most in view; only one plays at a time.
   const [activeId, setActiveId] = useState<string | null>(null);
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Highlight; isViewable: boolean }[] }) => {
-    setActiveId(viewableItems.find((v) => v.isViewable)?.item.videoId ?? null);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Row; isViewable: boolean }[] }) => {
+    // A phone with little memory does not play videos inside the list (each is a web view): a tap opens one.
+    if (LOW_END) return;
+    const first = viewableItems.find((v) => v.isViewable && !isAd(v.item));
+    setActiveId(first ? (first.item as Highlight).videoId : null);
   }, []);
-  const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
+  // Ads sit between the cards, never first or last; the same video is never listed twice.
+  const items = useMemo((): Row[] => {
+    const seen = new Set<string>();
+    const all = (data?.pages.flatMap((p) => p.items) ?? []).filter((h) => !seen.has(h.videoId) && !!seen.add(h.videoId));
+    return insertAds(all, () => true, HIGHLIGHT_LIST_ADS);
+  }, [data]);
+  const renderItem = useCallback(
+    ({ item }: { item: Row }) => (isAd(item) ? <ListAd /> : <HighlightCard highlight={item} active={focused && item.videoId === activeId} />),
+    [focused, activeId],
+  );
 
   const pull = useCallback(async () => {
     setPulling(true);
@@ -39,11 +61,17 @@ export function HighlightsView() {
   return (
     <FlatList showsHorizontalScrollIndicator={false}
         data={items}
-        keyExtractor={(h) => h.videoId}
+        keyExtractor={keyOf}
         extraData={activeId}
+        // Light: few cards drawn ahead, in small batches, so a scroll never waits on a big draw.
+        initialNumToRender={3}
+        windowSize={5}
+        maxToRenderPerBatch={3}
+        updateCellsBatchingPeriod={60}
+        {...scrollReporting}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
-        renderItem={({ item }) => <HighlightCard highlight={item} active={focused && item.videoId === activeId} />}
+        renderItem={renderItem}
         ListEmptyComponent={
           isPending ? (
             <Loading />

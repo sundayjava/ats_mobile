@@ -32,6 +32,9 @@ export const MATCH_LIST_ADS: AdRule = { first: 5, gaps: [14, 13, 16], minAfter: 
  */
 export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [3], minAfter: 1 };
 
+/** Highlight cards are tall (a picture and two lines): the first ad after three, then every six or five, never last. */
+export const HIGHLIGHT_LIST_ADS: AdRule = { first: 3, gaps: [6, 5], minAfter: 1 };
+
 /**
  * An article's body: counted in paragraphs (headings, lists, quotes and images are not), an ad after the
  * third, then after every fifth or fourth, and never after the last one. (The article's first ad is not
