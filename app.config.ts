@@ -59,7 +59,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         backgroundColor: '#000000',
         image: './assets/images/splash-icon.png',
-        // The image holds the logo and the tagline, kept inside the circle Android 12+ crops the splash icon to.
+        // The image holds the ATS mark alone (56% of its width), kept inside the circle Android 12+ crops the splash icon to.
+        // The app's own splash (components/animated-splash.tsx) takes over from it with the name beside the mark.
         imageWidth: 300,
       },
     ],
