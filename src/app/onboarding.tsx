@@ -268,9 +268,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three },
-  title: { flexShrink: 1 },
-  skip: { minHeight: 44, justifyContent: 'center' },
+  // The title style's own line height (44) leaves air under the words; trimmed so the space above the search matches the space below it.
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three, marginBottom: -Spacing.one },
+  title: { flexShrink: 1, lineHeight: 36 },
+  skip: { minHeight: 36, justifyContent: 'center' },
   listHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.one },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
   helpCard: { width: '100%', maxWidth: 420, borderRadius: 16, padding: Spacing.four, gap: Spacing.two },
