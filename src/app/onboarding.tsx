@@ -163,6 +163,7 @@ export default function Onboarding() {
         <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
           data={searching ? (search.data ?? []) : POPULAR_CLUBS}
           extraData={selected}
+          contentContainerStyle={selected.length > 0 ? styles.listWithDone : undefined}
           keyExtractor={(hit) => String(hit.id)}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
@@ -189,9 +190,19 @@ export default function Onboarding() {
           )}
         />
 
+        {/* Done: a small round button at the bottom right, over the list, with how many clubs are chosen. */}
         {selected.length > 0 && (
-          <Pressable accessibilityRole="button" onPress={done} style={styles.doneButton}>
-            <ThemedText style={styles.doneText}>{t('onboarding.doneCount', { count: selected.length })}</ThemedText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('onboarding.doneCount', { count: selected.length })}
+            onPress={done}
+            style={styles.doneButton}>
+            <Icon name="check" size={24} color="#fff" strokeWidth={3} />
+            <View style={[styles.badge, { backgroundColor: theme.text }]}>
+              <ThemedText type="small" style={[styles.badgeText, { color: theme.background }]}>
+                {selected.length}
+              </ThemedText>
+            </View>
           </Pressable>
         )}
 
@@ -277,6 +288,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   // The title style's own line height (44) leaves air under the words; trimmed so the space above the search matches the space below it.
+  // So the last club is not hidden under the round button.
+  listWithDone: { paddingBottom: 52 + Spacing.three * 2 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three, marginBottom: -Spacing.one },
   title: { flexShrink: 1, lineHeight: 36 },
   skip: { minHeight: 36, justifyContent: 'center' },
@@ -310,11 +323,22 @@ const styles = StyleSheet.create({
   followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },
   doneButton: {
-    minHeight: 52,
-    borderRadius: 12,
+    position: 'absolute',
+    right: Spacing.three,
+    bottom: Spacing.three,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
+  badge: { position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
   doneText: { color: '#fff', fontWeight: '600' },
 });
