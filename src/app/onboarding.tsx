@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Crest } from '@/components/matches/crest';
@@ -51,6 +51,8 @@ export default function Onboarding() {
   const [step, setStep] = useState<'clubs' | 'notify'>('clubs');
   const [outcome, setOutcome] = useState<'blocked' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
+  // The help card behind the (i) beside "Popular clubs".
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const search = useQuery({
     queryKey: ['team-search', term.toLowerCase()],
@@ -116,10 +118,26 @@ export default function Onboarding() {
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe}>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          {t('onboarding.title')}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary">{t('onboarding.subtitle')}</ThemedText>
+        {/* The title, and "Skip for now" at the top right: the whole screen below it is the list. */}
+        <View style={styles.top}>
+          <ThemedText type="subtitle" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.title}>
+            {t('onboarding.title')}
+          </ThemedText>
+          {selected.length === 0 && (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={() => {
+                skip();
+                void afterClubsStep();
+              }}
+              style={styles.skip}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('onboarding.skip')}
+              </ThemedText>
+            </Pressable>
+          )}
+        </View>
 
         <TextInput
           value={text}
@@ -146,9 +164,16 @@ export default function Onboarding() {
           keyExtractor={(hit) => String(hit.id)}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
-            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.listTitle}>
-              {searching ? t('onboarding.results') : t('onboarding.popular')}
-            </ThemedText>
+            <View style={styles.listHead}>
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                {searching ? t('onboarding.results') : t('onboarding.popular')}
+              </ThemedText>
+              {!searching && (
+                <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.helpLabel')} hitSlop={12} onPress={() => setHelpOpen(true)}>
+                  <Icon name="info" size={16} color={theme.textSecondary} />
+                </Pressable>
+              )}
+            </View>
           }
           renderItem={({ item }) => (
             <TeamRow
@@ -162,21 +187,24 @@ export default function Onboarding() {
           )}
         />
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={
-            selected.length > 0
-              ? done
-              : () => {
-                  skip();
-                  void afterClubsStep();
-                }
-          }
-          style={selected.length > 0 ? styles.doneButton : styles.secondary}>
-          <ThemedText style={selected.length > 0 ? styles.doneText : { color: theme.textSecondary }}>
-            {selected.length > 0 ? t('onboarding.doneCount', { count: selected.length }) : t('onboarding.skip')}
-          </ThemedText>
-        </Pressable>
+        {selected.length > 0 && (
+          <Pressable accessibilityRole="button" onPress={done} style={styles.doneButton}>
+            <ThemedText style={styles.doneText}>{t('onboarding.doneCount', { count: selected.length })}</ThemedText>
+          </Pressable>
+        )}
+
+        <Modal visible={helpOpen} transparent animationType="fade" onRequestClose={() => setHelpOpen(false)}>
+          <Pressable style={styles.backdrop} onPress={() => setHelpOpen(false)} accessibilityLabel={t('onboarding.helpClose')}>
+            {/* A tap on the card itself does not close it. */}
+            <Pressable accessible={false} style={[styles.helpCard, { backgroundColor: theme.background }]}>
+              <ThemedText type="smallBold">{t('onboarding.helpTitle')}</ThemedText>
+              <ThemedText themeColor="textSecondary">{t('onboarding.help', { max: MAX_FOLLOWED })}</ThemedText>
+              <Pressable accessibilityRole="button" onPress={() => setHelpOpen(false)} style={styles.helpButton}>
+                <ThemedText style={styles.doneText}>{t('onboarding.helpClose')}</ThemedText>
+              </Pressable>
+            </Pressable>
+          </Pressable>
+        </Modal>
 
         <NotificationPrimer
           visible={step === 'notify'}
@@ -240,7 +268,13 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, padding: Spacing.three, gap: Spacing.three },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
-  listTitle: { paddingTop: Spacing.one, paddingBottom: Spacing.one },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three },
+  title: { flexShrink: 1 },
+  skip: { minHeight: 44, justifyContent: 'center' },
+  listHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.one },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
+  helpCard: { width: '100%', maxWidth: 420, borderRadius: 16, padding: Spacing.four, gap: Spacing.two },
+  helpButton: { minHeight: 44, borderRadius: 12, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   follow: {
     flexDirection: 'row',
@@ -268,5 +302,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   doneText: { color: '#fff', fontWeight: '600' },
-  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });

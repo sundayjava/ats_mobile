@@ -35,6 +35,10 @@ export const en = {
     doneCount: 'Done · {{count}} following',
     limit: 'You can follow up to {{max}} clubs. Unfollow one to add another.',
     hint: 'Follow as many clubs as you like, up to {{max}}. The first one you pick is your main club.',
+    helpLabel: 'About following clubs',
+    helpTitle: 'Why follow a club?',
+    help: 'We’ll show their matches first and can alert you when they score. Follow as many clubs as you like, up to {{max}}. The first one you pick is your main club.',
+    helpClose: 'Got it',
     searchError: 'Couldn’t search. Check your connection.',
   },
   xi: {
