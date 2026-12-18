@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Loading } from '@/components/loading';
-import { LeagueFilter, MeetingRow, resultFor, Retry } from '@/components/match/h2h-tab';
+import { LeagueFilter, resultFor, Retry } from '@/components/match/h2h-tab';
+import { MatchRow } from '@/components/matches/match-row';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { withLongListAd } from '@/features/ads/placement';
+import { meetingToFixture } from '@/features/match/meeting';
 import type { Meeting } from '@/features/match/types';
 import { useTeamSeason } from '@/features/team/useTeam';
 import { useTheme } from '@/hooks/use-theme';
@@ -81,6 +83,7 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
         </View>
       )}
 
+      <View>
       {rows.map((row) =>
         row.type === 'ad' ? (
           <ListAd key={row.key} />
@@ -92,9 +95,10 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
             </ThemedText>
           </View>
         ) : (
-          <MeetingRow key={row.key} m={row.match} current={0} result={kind === 'results' ? resultFor(row.match, teamId) : undefined} />
+          <MatchRow key={row.key} fixture={meetingToFixture(row.match)} dated result={kind === 'results' ? resultFor(row.match, teamId) : undefined} />
         ),
       )}
+      </View>
       {limited && (
         <Pressable accessibilityRole="button" onPress={() => setAll(true)} style={[styles.more, { borderColor: theme.backgroundSelected }]}>
           <ThemedText type="smallBold">{t('team.showMore', { count: filtered.length - PAGE })}</ThemedText>
@@ -106,7 +110,7 @@ export function SeasonMatches({ teamId, league: from, kind }: { teamId: number; 
 
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.three },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingBottom: Spacing.one },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
   tally: { flexDirection: 'row', gap: Spacing.two },
   box: { flex: 1, borderRadius: 12, padding: Spacing.three, alignItems: 'center', gap: 2 },
   big: { fontSize: 26, lineHeight: 32, fontWeight: '700' },

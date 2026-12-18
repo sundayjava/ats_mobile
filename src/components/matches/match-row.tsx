@@ -16,10 +16,18 @@ import { LiveClockBar } from './live-clock-bar';
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+const day = (iso: string) => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
+
 const LIVE_COLOUR = '#e11d48';
 
-/** One match: kick-off or minute, both clubs with their badges, and the score once it has started. */
-function MatchRowBase({ fixture }: { fixture: Fixture }) {
+const RESULT_EDGE = { W: '#16a34a', D: '#9ca3af', L: '#dc2626' } as const;
+
+/**
+ * One match: kick-off or minute, both clubs with their badges, and the score once it has started.
+ * `dated` puts the day above the status, for lists that run over many days (a round, a season);
+ * `result` marks a club's own win, draw or loss with a coloured edge.
+ */
+function MatchRowBase({ fixture, dated = false, result }: { fixture: Fixture; dated?: boolean; result?: 'W' | 'D' | 'L' | null }) {
   const theme = useTheme();
   const clock = useLiveClock(fixture);
   const status = statusLabel(fixture, time, clock.elapsed);
@@ -44,12 +52,17 @@ function MatchRowBase({ fixture }: { fixture: Fixture }) {
       }}
       onPressOut={cancelRest}
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(fixture.id) } })}
-      style={[styles.row, { backgroundColor: theme.backgroundElement }]}
+      style={[styles.row, { backgroundColor: theme.backgroundElement }, result ? { borderLeftWidth: 4, borderLeftColor: RESULT_EDGE[result] } : null]}
       accessibilityLabel={`${fixture.home.name} ${score(fixture.goals.home)} ${fixture.away.name} ${score(
         fixture.goals.away,
       )}, ${status.text}`}>
       <View style={styles.statusColumn}>
         <View style={styles.statusHug}>
+          {dated && (
+            <ThemedText type="small" themeColor="textSecondary" style={styles.day} numberOfLines={1}>
+              {day(fixture.date)}
+            </ThemedText>
+          )}
           <ThemedText type="smallBold" style={[styles.status, status.tone === 'live' && { color: LIVE_COLOUR }]} numberOfLines={1}>
             {status.text}
           </ThemedText>
@@ -96,6 +109,7 @@ const styles = StyleSheet.create({
   // As wide as the minute, so the sweep's track is exactly that wide.
   statusHug: { alignItems: 'center' },
   status: { textAlign: 'center' },
+  day: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
   teams: { flex: 1, gap: Spacing.two },
   team: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   name: { flex: 1 },

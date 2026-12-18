@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Loading } from '@/components/loading';
-import { Retry, MeetingRow } from '@/components/match/h2h-tab';
+import { Retry } from '@/components/match/h2h-tab';
+import { MatchRow } from '@/components/matches/match-row';
 import { Select } from '@/components/player/select';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
 import { withLongListAd } from '@/features/ads/placement';
+import { meetingToFixture } from '@/features/match/meeting';
+import type { Meeting } from '@/features/match/types';
 import { matchesInRound, roundLabel, roundsOf } from '@/features/league/rounds';
 import { useLeagueMatches } from '@/features/league/useLeague';
 
@@ -29,11 +31,9 @@ export function RoundsView({ leagueId, kind }: { leagueId: number; kind: 'fixtur
   const rows = withLongListAd(matchesInRound(matches, round), () => true);
 
   return (
-    <View style={styles.wrap}>
+    <View>
       <Select label={t('league.round')} options={rounds.map((r) => ({ id: r, label: roundLabel(r) }))} value={round} onChange={setPicked} />
-      {rows.map((row) => ('type' in row && row.type === 'ad' ? <ListAd key={row.key} /> : <MeetingRow key={(row as { id: number }).id} m={row as Parameters<typeof MeetingRow>[0]['m']} current={0} />))}
+      {rows.map((row) => ('type' in row && row.type === 'ad' ? <ListAd key={row.key} /> : <MatchRow key={(row as Meeting).id} fixture={meetingToFixture(row as Meeting)} dated />))}
     </View>
   );
 }
-
-const styles = StyleSheet.create({ wrap: { gap: Spacing.two } });
