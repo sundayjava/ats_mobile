@@ -2,7 +2,7 @@ import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement'
 
 import { groupByLeague } from './group';
 import type { TeamFixtures } from './teamFixtures';
-import { type Fixture, isLive } from './types';
+import type { Fixture } from './types';
 
 export type MatchListRow =
   | { type: 'header'; key: string; title: string; subtitle?: string; /** A competition's heading shows its logo. */ leagueId?: number }
@@ -84,7 +84,7 @@ export function buildClubRows(team: TeamFixtures, labels: RowLabels): MatchListR
 export type FollowingKind = 'day' | 'ahead' | 'fallback';
 
 /**
- * "Following": every match of every followed club on the chosen day (what is in play first). If none
+ * "Following": every match of every followed club on the chosen day, by kick-off. If none
  * of them plays that day: the next match of each club, by day; and if even that is not known, the
  * day's matches, so the screen is never empty.
  */
@@ -101,18 +101,17 @@ export function buildFollowingRows(
     list.map((fixture): MatchListRow => ({ type: 'match', key: `m-${key}-${fixture.id}`, fixture, highlight: false }));
 
   if (mine.length > 0) {
-    // No headings and no marks: it is all the followed clubs'. What is in play is first.
-    const rows = [...plain(mine.filter(isLive), 'f-live'), ...plain(mine.filter((f) => !isLive(f)), 'f-day')];
-    return { rows: finish(rows, withAds), kind: 'day' };
+    // No headings and no marks: it is all the followed clubs'. By kick-off; a match in play keeps its place
+    // and key, so it never jumps (or redraws) when it kicks off or finishes.
+    return { rows: finish(plain(mine, 'f-day'), withAds), kind: 'day' };
   }
 
   // The same match can be the next of two followed clubs: listed once.
   const ahead = [...new Map(next.map((f) => [f.id, f])).values()].sort(byKickoff).slice(0, 6);
   if (ahead.length > 0) {
     const { rows, section } = builder();
-    for (const row of plain(ahead.filter(isLive), 'a-live')) rows.push(row);
     const days = new Map<string, Fixture[]>();
-    for (const fixture of ahead.filter((f) => !isLive(f))) days.set(dayOf(fixture.date), [...(days.get(dayOf(fixture.date)) ?? []), fixture]);
+    for (const fixture of ahead) days.set(dayOf(fixture.date), [...(days.get(dayOf(fixture.date)) ?? []), fixture]);
     for (const [key, list] of days) section(`a-${key}`, labels.formatDay(list[0]!.date), undefined, list);
     return { rows: finish(rows, false), kind: 'ahead' };
   }

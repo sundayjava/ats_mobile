@@ -156,4 +156,11 @@ describe('Following: the day, then what is ahead, then the day anyway', () => {
   it('is empty on a day with no matches at all and nothing ahead', () => {
     expect(buildFollowingRows([], followed, [], labels).rows).toEqual([]);
   });
+
+  it('keeps the followed clubs\' matches in kick-off order, a match in play in its place', () => {
+    const early = fx(1, { home: { id: 42, name: 'Arsenal' }, date: '2026-11-30T12:00:00+00:00' });
+    const late = fx(2, { home: { id: 42, name: 'Arsenal' }, away: { id: 7, name: 'X' }, date: '2026-11-30T20:00:00+00:00', status: live });
+    const { rows } = buildFollowingRows([late, early], new Set([42]), [], labels, false);
+    expect(ids(rows)).toEqual([1, 2]);
+  });
 });

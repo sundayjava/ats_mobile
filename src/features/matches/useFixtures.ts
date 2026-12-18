@@ -41,7 +41,8 @@ export function useFixtures(day: string, enabled = true) {
     enabled,
     refetchInterval: (query) =>
       query.state.data?.some(isLive) ? LIVE_REFRESH_MS : isToday ? TODAY_REFRESH_MS : false,
-    placeholderData: (previous) => previous,
+    // Keep the screen filled while the same day refreshes; another day shows its loading state, never the last day's matches.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === day ? previous : undefined),
   });
 }
 
