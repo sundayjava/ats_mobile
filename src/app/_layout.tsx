@@ -30,6 +30,9 @@ export { ErrorBoundary } from 'expo-router';
 /** The tabs are always underneath: a screen shown over them (the club picker) is a true modal, and closing it lands on the tabs. */
 export const unstable_settings = { anchor: '(tabs)' };
 
+/** The most the splash waits for the first screen's matches before it plays anyway. */
+const FIRST_SCREEN_WAIT_MS = 1200;
+
 void SplashScreen.preventAutoHideAsync();
 configureForeground();
 
@@ -59,16 +62,19 @@ export default function RootLayout() {
     const fonts = loadAsync({ [WORDMARK_FONT]: PressStart2P_400Regular, ...APP_FONT_FILES })
       .then(applyAppFont)
       .catch(() => undefined);
+    // Today's matches are asked for now, before the screen that shows them is even opened, so by the time it is there
+    // the answer usually is too. The splash also waits for them (but never longer than a moment), so the app is
+    // not lifted onto an empty screen.
+    const firstScreen = queryClient.prefetchQuery(fixturesQuery(dayKey(new Date()))).catch(() => undefined);
+    const upTo = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
     void Promise.all([load(), loadClub(), loadPrefs(), loadTheme(), fonts]).finally(() => {
       void SplashScreen.hideAsync();
-      // The splash plays its animation now (outside React state, so the app is not re-drawn as it starts).
-      markAppReady();
+      // The splash plays its animation once the first screen's data is in, or after a moment at most (outside React
+      // state, so the app is not re-drawn as it starts).
+      void Promise.race([firstScreen, upTo(FIRST_SCREEN_WAIT_MS)]).then(markAppReady);
     });
     // Channels exist from the first launch, so the system prompt can appear later.
     void ensureChannels().catch(() => undefined);
-    // Today's matches are asked for now, before the screen that shows them is
-    // even opened, so by the time it is there the answer usually is too.
-    void queryClient.prefetchQuery(fixturesQuery(dayKey(new Date())));
     // Keep the server's picture of this phone true, behind everything else.
     syncDeviceInBackground();
   }, [load, loadClub, loadPrefs, loadTheme]);

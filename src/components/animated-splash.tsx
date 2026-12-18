@@ -33,13 +33,13 @@ const GAP = 14;
 const NAME_SIZE = 30;
 const TAGLINE = 'EVERY MATCH. EVERY GOAL.';
 
-// Quick: about a second from the moment it starts.
 /** How long to let the app finish drawing its first screen before the animation starts. */
-const SETTLE_MS = LOW_END ? 220 : 120;
-const TOTAL_MS = 1000;
-const LOCKUP_MS = 460;
-const OUT_AT_MS = 680;
-const OUT_MS = 320;
+const SETTLE_MS = LOW_END ? 500 : 350;
+// The mark slides and the name arrives, then the pair stays for a moment before the screen goes.
+const TOTAL_MS = 1700;
+const LOCKUP_MS = 520;
+const OUT_AT_MS = 1320;
+const OUT_MS = 380;
 /** A long, soft ease-out: quick to start, slow to settle. It is what makes the slide read as smooth. */
 const SMOOTH = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -61,15 +61,13 @@ interface Orb {
   vy: number;
 }
 const ORBS: readonly Orb[] = [
-  { x: 0.12, y: 0.14, w: 84, h: 84, rotate: 0, color: ACCENT, opacity: 0.95, vx: 0.05, vy: 0.04 },
-  { x: 0.86, y: 0.2, w: 62, h: 40, rotate: -25, color: '#d8d8de', opacity: 0.85, vx: -0.08, vy: 0.06 },
-  { x: 0.9, y: 0.54, w: 66, h: 56, rotate: 20, color: ACCENT, opacity: 0.9, vx: -0.05, vy: -0.05 },
-  { x: 0.18, y: 0.76, w: 58, h: 44, rotate: -15, color: '#ff7a95', opacity: 0.85, vx: 0.09, vy: -0.08 },
-  { x: 0.6, y: 0.88, w: 100, h: 100, rotate: 0, color: ACCENT, opacity: 0.92, vx: -0.04, vy: -0.03 },
-  { x: 0.06, y: 0.46, w: 36, h: 22, rotate: 35, color: '#d8d8de', opacity: 0.8, vx: 0.14, vy: -0.05 },
+  { x: 0.12, y: 0.14, w: 84, h: 84, rotate: 0, color: ACCENT, opacity: 0.95, vx: 0.04, vy: 0.03 },
+  { x: 0.86, y: 0.22, w: 62, h: 40, rotate: -25, color: '#d8d8de', opacity: 0.85, vx: -0.06, vy: 0.05 },
+  { x: 0.6, y: 0.88, w: 100, h: 100, rotate: 0, color: ACCENT, opacity: 0.92, vx: -0.03, vy: -0.03 },
+  { x: 0.16, y: 0.78, w: 52, h: 40, rotate: -15, color: '#ff7a95', opacity: 0.85, vx: 0.07, vy: -0.06 },
 ];
-/** A slow phone gets the three biggest only. */
-const SHOWN = LOW_END ? [0, 2, 4].map((i) => ORBS[i]!) : ORBS;
+/** A slow phone gets the two biggest only. */
+const SHOWN = LOW_END ? [0, 2].map((i) => ORBS[i]!) : ORBS;
 
 /** One ball: a coloured oval with a small pale spot toward the top left. */
 function Ball({ orb }: { orb: Orb }) {
