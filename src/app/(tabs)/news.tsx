@@ -62,7 +62,7 @@ export default function NewsScreen() {
         <View style={styles.pinned}>
           <ScreenTitle>{t('tabs.news')}</ScreenTitle>
         </View>
-        <FlatList
+        <FlatList showsHorizontalScrollIndicator={false}
           data={sections}
           keyExtractor={(section) => section.key}
           renderItem={renderItem}

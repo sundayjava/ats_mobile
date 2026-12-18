@@ -31,7 +31,7 @@ export function DayStrip({
   }, [days, selected]);
 
   return (
-    <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+    <ScrollView showsVerticalScrollIndicator={false} ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
       {days.map((day) => {
         const date = parseDay(day);
         const active = day === selected;

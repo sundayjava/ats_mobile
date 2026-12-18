@@ -89,7 +89,7 @@ export function StandingTable({ group, followedIds, onTeamPress }: { group: Stan
       </View>
 
       {/* Middle: the statistics, swiped sideways. The only part that scrolls horizontally. */}
-      <ScrollView
+      <ScrollView showsVerticalScrollIndicator={false}
         horizontal
         bounces={false}
         showsHorizontalScrollIndicator={false}

@@ -25,7 +25,7 @@ export function StackScreen({ title, children, scrollable = true }: { title: str
           </ThemedText>
         </View>
         {scrollable ? (
-          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <ScrollView showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
         ) : (

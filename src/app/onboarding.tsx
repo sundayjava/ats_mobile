@@ -160,7 +160,7 @@ export default function Onboarding() {
         )}
         {atLimit && <ThemedText style={{ color: ACCENT }}>{t('onboarding.limit', { max: MAX_FOLLOWED })}</ThemedText>}
 
-        <FlatList
+        <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
           data={searching ? (search.data ?? []) : POPULAR_CLUBS}
           extraData={selected}
           keyExtractor={(hit) => String(hit.id)}

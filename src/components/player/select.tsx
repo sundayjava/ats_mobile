@@ -27,7 +27,7 @@ export function Select<T extends string | number>({ label, options, value, onCha
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable accessibilityRole="button" style={styles.backdrop} onPress={() => setOpen(false)}>
           <View style={[styles.menu, modalCard]}>
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
               {options.map((o) => {
                 const active = o.id === value;
                 return (

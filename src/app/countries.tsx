@@ -53,7 +53,7 @@ export default function Countries() {
       ) : isError || !data ? (
         <Retry onPress={() => void refetch()} />
       ) : (
-        <FlatList
+        <FlatList showsHorizontalScrollIndicator={false}
           data={items}
           keyExtractor={(item) => item.key}
           keyboardShouldPersistTaps="handled"

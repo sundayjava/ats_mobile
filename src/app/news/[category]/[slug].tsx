@@ -96,7 +96,7 @@ export default function ArticleScreen() {
           )}
         </Animated.View>
 
-        <Animated.ScrollView
+        <Animated.ScrollView showsHorizontalScrollIndicator={false}
           contentContainerStyle={[styles.content, !hasCover && { paddingTop: insets.top + BAR_HEIGHT + Spacing.two }]}
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}

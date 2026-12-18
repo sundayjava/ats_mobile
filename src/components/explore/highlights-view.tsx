@@ -37,7 +37,7 @@ export function HighlightsView() {
   }, [refetch]);
 
   return (
-    <FlatList
+    <FlatList showsHorizontalScrollIndicator={false}
         data={items}
         keyExtractor={(h) => h.videoId}
         extraData={activeId}

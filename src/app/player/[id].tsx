@@ -61,7 +61,7 @@ export default function PlayerScreen() {
         ) : isError || !data ? (
           <Retry onPress={() => void refetch()} />
         ) : (
-          <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView showsHorizontalScrollIndicator={false} stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             <ZigzagHeader style={styles.header}>
               <PlayerPhoto id={data.id} name={data.name} size={72} radius={36} />
               <View style={{ flex: 1, gap: 4 }}>

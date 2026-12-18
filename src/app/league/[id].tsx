@@ -56,7 +56,7 @@ export default function LeagueScreen() {
         ) : isError || !data ? (
           <Retry onPress={() => void refetch()} />
         ) : (
-          <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView showsHorizontalScrollIndicator={false} stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             <ZigzagHeader style={styles.header}>
               <LeagueLogo id={data.league.id} size={72} />
               <View style={{ flex: 1, gap: 4 }}>

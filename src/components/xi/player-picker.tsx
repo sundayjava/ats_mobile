@@ -139,7 +139,7 @@ export function PlayerPicker({
               />
 
               {!searching && clubs.length > 1 && (
-                <FlatList
+                <FlatList showsVerticalScrollIndicator={false}
                   horizontal
                   data={clubs}
                   keyExtractor={(c) => String(c.id)}
@@ -174,7 +174,7 @@ export function PlayerPicker({
                 </View>
               )}
 
-              <FlatList
+              <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
                 data={rows}
                 extraData={onBoard}
                 keyExtractor={(r) => String(r.id)}

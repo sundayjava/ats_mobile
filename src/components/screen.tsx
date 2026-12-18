@@ -22,7 +22,7 @@ export function Screen({
         <View style={styles.pinned}>
           <ScreenTitle>{title}</ScreenTitle>
         </View>
-        <ScrollView
+        <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
           refreshControl={refreshControl}>

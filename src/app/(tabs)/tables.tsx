@@ -83,7 +83,7 @@ export default function TablesScreen() {
           <ScreenTitle>{t('tabs.tables')}</ScreenTitle>
           <LeagueChips selected={league} onSelect={choose} />
         </View>
-        <FlatList
+        <FlatList showsHorizontalScrollIndicator={false}
           data={items}
           keyExtractor={(item) => item.key}
           ListHeaderComponent={header}

@@ -37,7 +37,7 @@ export function CompetitionsView() {
   ];
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {groups.map((group) => (
         <AdSections
           key={group.title}

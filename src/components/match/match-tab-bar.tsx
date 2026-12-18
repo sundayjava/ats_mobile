@@ -17,7 +17,7 @@ export function MatchTabBar<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <ScrollView
+    <ScrollView showsVerticalScrollIndicator={false}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={{ backgroundColor: theme.background }}

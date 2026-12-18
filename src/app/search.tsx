@@ -117,7 +117,7 @@ export default function Search() {
           </View>
         </View>
 
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {!searching ? (
             recent.length > 0 ? (
               <Section title={t('search.recent')}>

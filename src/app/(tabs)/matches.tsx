@@ -151,7 +151,7 @@ export default function MatchesScreen() {
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
         {pinned}
-        <FlatList
+        <FlatList showsHorizontalScrollIndicator={false}
           data={rows}
           keyExtractor={(row) => row.key}
           renderItem={renderItem}

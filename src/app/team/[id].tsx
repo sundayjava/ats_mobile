@@ -104,7 +104,7 @@ export default function TeamScreen() {
         ) : isError || !data || !team ? (
           <Retry onPress={() => void refetch()} />
         ) : (
-          <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView showsHorizontalScrollIndicator={false} stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             <ZigzagHeader style={styles.header}>
               <Crest id={team.id} size={72} />
               <View style={{ flex: 1, gap: 4 }}>

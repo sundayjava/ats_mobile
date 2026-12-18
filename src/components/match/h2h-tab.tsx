@@ -112,7 +112,7 @@ export function LeagueFilter({ matches, selected, onSelect, minLeagues = 2 }: { 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} style={styles.backdrop} onPress={() => setOpen(false)}>
           <View style={[styles.menu, modalCard]}>
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
               {options.map(([id, name]) => {
                 const active = id === selected;
                 return (

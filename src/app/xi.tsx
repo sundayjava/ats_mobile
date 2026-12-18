@@ -140,9 +140,9 @@ export default function XiScreen() {
             {board.players.length}/{MAX_PLAYERS}
           </ThemedText>
         </View>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {FORMATIONS.map((name) => (
               <SoftChip key={name} active={name === board.formation} onPress={() => dispatch({ type: 'formation', formation: name })} style={styles.chip}>
                 <ThemedText type="smallBold" style={{ color: name === board.formation ? theme.text : theme.textSecondary }}>
@@ -225,7 +225,7 @@ export default function XiScreen() {
           <ThemedText type="smallBold" themeColor="textSecondary">
             {t('xi.look')}
           </ThemedText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {LOOKS.map((look) => (
               <Pressable key={look.id} accessibilityRole="button" onPress={() => pickLook(look)} style={styles.look}>
                 <View style={[styles.swatch, { backgroundColor: look.background }]}>

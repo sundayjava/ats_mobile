@@ -58,7 +58,7 @@ export function LineupsView() {
   const [pulling, setPulling] = useState(false);
 
   return (
-    <FlatList
+    <FlatList showsHorizontalScrollIndicator={false}
       data={data ?? []}
       keyExtractor={(m) => String(m.fixtureId)}
       renderItem={({ item }) => <Row match={item} />}

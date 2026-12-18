@@ -48,7 +48,7 @@ export default function CoachScreen() {
         ) : isError || !data ? (
           <Retry onPress={() => void refetch()} />
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             <ZigzagHeader style={styles.header}>
               <PlayerPhoto id={null} name={data.name} size={72} radius={36} />
               <View style={{ flex: 1, gap: 4 }}>

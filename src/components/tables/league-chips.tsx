@@ -19,7 +19,7 @@ export function LeagueChips({ selected, onSelect, leagues = TABLE_LEAGUES }: { s
   }, [selected, leagues]);
 
   return (
-    <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+    <ScrollView showsVerticalScrollIndicator={false} ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
       {leagues.map((league) => {
         const active = league.id === selected;
         return (

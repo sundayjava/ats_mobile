@@ -137,7 +137,7 @@ export default function MatchScreen() {
           </Pressable>
         </View>
 
-        <ScrollView
+        <ScrollView showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.content}
           stickyHeaderIndices={[1]}
           showsVerticalScrollIndicator={false}

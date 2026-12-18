@@ -89,7 +89,7 @@ export function TeamsView() {
           <ThemedText type="smallBold" themeColor="textSecondary">
             {t('teams.yours').toUpperCase()}
           </ThemedText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.yoursStrip}>
+          <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.yoursStrip}>
             {followed.map((club) => (
               <Pressable key={club.id} accessibilityRole="button" accessibilityLabel={club.name} onPress={() => open(club.id, club.league.id)} style={styles.yourTile}>
                 <Crest id={club.id} size={44} />
@@ -131,7 +131,7 @@ export function TeamsView() {
             style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
           />
         </View>
-        <FlatList
+        <FlatList showsHorizontalScrollIndicator={false}
           data={shown}
           numColumns={COLUMNS}
           keyExtractor={(club, index) => (club ? String(club.id) : `blank-${index}`)}
