@@ -1,8 +1,6 @@
 import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement';
 
-import { TABLE_LEAGUES } from '@/features/tables/leagues';
-
-import { groupByLeague, rank } from './group';
+import { groupByLeague } from './group';
 import type { TeamFixtures } from './teamFixtures';
 import { type Fixture, isLive } from './types';
 
@@ -42,38 +40,15 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
   return withAds ? (insertAds(rows, (r) => r.type === 'match', MATCH_LIST_ADS) as MatchListRow[]) : rows;
 }
 
-/** The competitions we feature (the ones with tables): their matches come ahead of all others. */
-const FEATURED = new Set(TABLE_LEAGUES.map((l) => l.id));
-
 /**
- * A day's matches as the "Live" tab shows them: every match in play first, in one run with no league
- * heading (the red minute says it; the featured competitions' matches lead it, the others follow by
- * ranking), then the rest grouped by competition under its name: the featured
- * competitions first, then every other one by how much people look for it. Clubs followed are marked
- * wherever they sit.
+ * A day's matches as the "Live" tab shows them, the way the website's fixtures page does: grouped by
+ * competition, the competition with the most important match first (then our featured order, then
+ * name), and by kick-off inside each. A match in play stays in its competition and shows its red
+ * minute, so nothing jumps to the top and back. Clubs followed are marked wherever they sit.
  */
 export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
-
-  // The live run: featured competitions' matches first, the others by how much people look for their competition, then by kick-off.
-  const byImportance = (a: Fixture, b: Fixture) =>
-    Number(FEATURED.has(b.league.id)) - Number(FEATURED.has(a.league.id)) ||
-    rank(a.league.id) - rank(b.league.id) ||
-    a.league.country.localeCompare(b.league.country) ||
-    a.league.name.localeCompare(b.league.name) ||
-    byKickoff(a, b);
-
-  // A match keeps the same key whether it is in the live run or under its competition: when it finishes it moves
-  // from one to the other, and a new key would draw it all over again (a flicker and a shift in the middle of a scroll).
-  for (const fixture of fixtures.filter(isLive).sort(byImportance)) {
-    rows.push({ type: 'match', key: `m-${fixture.id}`, fixture, highlight: plays(fixture, followed) });
-  }
-
-  // groupByLeague orders by how much people look for a competition; the featured ones are lifted ahead.
-  const groups = groupByLeague(fixtures.filter((f) => !isLive(f)));
-  const ordered = [...groups.filter((g) => FEATURED.has(g.league.id)), ...groups.filter((g) => !FEATURED.has(g.league.id))];
-
-  for (const { league, fixtures: list } of ordered) {
+  for (const { league, fixtures: list } of groupByLeague(fixtures)) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
     for (const fixture of list) {
       rows.push({ type: 'match', key: `m-${fixture.id}`, fixture, highlight: plays(fixture, followed) });

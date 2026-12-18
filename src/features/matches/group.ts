@@ -1,3 +1,4 @@
+import { featuredRank, matchImportance } from './importance';
 import { type Fixture, isLive } from './types';
 
 export interface LeagueGroup {
@@ -58,8 +59,9 @@ export function groupFixtures(
 }
 
 /**
- * Every match grouped by competition, the order people look for first. A competition with a match
- * in play comes first, and in play comes first inside each group, then by kick-off.
+ * Every match grouped by competition, as the website's fixtures page does: the competition with the
+ * best match (see matchImportance) first, then our featured order, then name. Inside a group,
+ * kick-off order, ties by team name, so nothing shuffles when a match goes live or finishes.
  */
 export function groupByLeague(fixtures: readonly Fixture[]): LeagueGroup[] {
   const groups = new Map<number, LeagueGroup>();
@@ -69,16 +71,10 @@ export function groupByLeague(fixtures: readonly Fixture[]): LeagueGroup[] {
     groups.set(fixture.league.id, group);
   }
 
-  const inPlay = (list: readonly Fixture[]) => list.some(isLive);
-  for (const group of groups.values()) {
-    group.fixtures.sort((a, b) => Number(isLive(b)) - Number(isLive(a)) || byKickoff(a, b));
-  }
+  for (const group of groups.values()) group.fixtures.sort((a, b) => byKickoff(a, b) || a.home.name.localeCompare(b.home.name));
 
+  const best = (g: LeagueGroup) => Math.max(...g.fixtures.map(matchImportance));
   return [...groups.values()].sort(
-    (a, b) =>
-      Number(inPlay(b.fixtures)) - Number(inPlay(a.fixtures)) ||
-      rank(a.league.id) - rank(b.league.id) ||
-      a.league.country.localeCompare(b.league.country) ||
-      a.league.name.localeCompare(b.league.name),
+    (a, b) => best(b) - best(a) || featuredRank(a.league.id) - featuredRank(b.league.id) || a.league.name.localeCompare(b.league.name),
   );
 }
