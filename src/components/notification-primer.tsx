@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { MODAL_BACKDROP, useModalCard } from '@/components/modal-card';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { Icon } from '@/components/icon';
 
 /**
@@ -32,7 +32,7 @@ export function NotificationPrimer({
   onOpenSettings: () => void;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const modalCard = useModalCard();
   const blocked = outcome === 'blocked';
 
   return (
@@ -40,14 +40,14 @@ export function NotificationPrimer({
       <View style={styles.backdrop}>
         <View
           accessibilityViewIsModal
-          style={[styles.card, { backgroundColor: theme.background }]}>
+          style={[styles.card, modalCard]}>
           <View style={styles.bell} accessibilityElementsHidden importantForAccessibility="no">
-            <Icon name="bell" size={28} color="#fff" solid />
+            <Icon name="bell" size={24} color="#fff" solid />
           </View>
           <ThemedText type="subtitle" style={styles.title} accessibilityRole="header">
             {t(forClub ? 'notifications.primer.title' : 'notifications.primer.titleNoClub')}
           </ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.body}>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.body}>
             {t(forClub ? 'notifications.primer.body' : 'notifications.primer.bodyNoClub')}
           </ThemedText>
           {blocked && <ThemedText style={styles.body}>{t('notifications.primer.blocked')}</ThemedText>}
@@ -67,7 +67,9 @@ export function NotificationPrimer({
             )}
           </Pressable>
           <Pressable accessibilityRole="button" disabled={busy} onPress={onLater} style={styles.secondary}>
-            <ThemedText themeColor="textSecondary">{t('notifications.primer.later')}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('notifications.primer.later')}
+            </ThemedText>
           </Pressable>
         </View>
       </View>
@@ -78,39 +80,40 @@ export function NotificationPrimer({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: MODAL_BACKDROP,
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.four,
   },
+  // Colour, edge and shadow come from useModalCard, so every modal matches; the padding is snug.
   card: {
     width: '100%',
     maxWidth: 340,
-    borderRadius: 20,
-    padding: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.three,
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: Spacing.one,
   },
   bell: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: 'rgba(255, 45, 85, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.one,
   },
-  title: { fontSize: 22, lineHeight: 28, textAlign: 'center' },
-  body: { textAlign: 'center' },
+  title: { fontSize: 20, lineHeight: 26, textAlign: 'center' },
+  body: { textAlign: 'center', lineHeight: 18 },
   primary: {
     alignSelf: 'stretch',
-    minHeight: 50,
+    minHeight: 42,
     marginTop: Spacing.two,
     borderRadius: 12,
     backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { color: '#fff', fontWeight: '600' },
-  secondary: { alignSelf: 'stretch', minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  secondary: { alignSelf: 'stretch', minHeight: 40, alignItems: 'center', justifyContent: 'center' },
 });

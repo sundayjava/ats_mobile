@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MODAL_BACKDROP, useModalCard } from '@/components/modal-card';
 import { Crest } from '@/components/matches/crest';
 import { NotificationPrimer } from '@/components/notification-primer';
 import { ThemedText } from '@/components/themed-text';
@@ -36,6 +37,7 @@ interface TeamHit {
 export default function Onboarding() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const modalCard = useModalCard();
   const setClubs = useClub((s) => s.setClubs);
   const skip = useClub((s) => s.skip);
 
@@ -196,7 +198,7 @@ export default function Onboarding() {
         <Modal visible={helpOpen} transparent animationType="fade" onRequestClose={() => setHelpOpen(false)}>
           <Pressable style={styles.backdrop} onPress={() => setHelpOpen(false)} accessibilityLabel={t('onboarding.helpClose')}>
             {/* A tap on the card itself does not close it. */}
-            <Pressable accessible={false} style={[styles.helpCard, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
+            <Pressable accessible={false} style={[styles.helpCard, modalCard]}>
               <ThemedText type="smallBold" style={styles.helpTitle}>
                 {t('onboarding.helpTitle')}
               </ThemedText>
@@ -279,9 +281,9 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, lineHeight: 36 },
   skip: { minHeight: 36, justifyContent: 'center' },
   listHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.one },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
-  // A raised card: its own surface colour (not the screen's), a thin edge and a shadow, so it stands out from what is behind it.
-  helpCard: { width: '100%', maxWidth: 420, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, paddingVertical: Spacing.three - 2, gap: Spacing.one, elevation: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  backdrop: { flex: 1, backgroundColor: MODAL_BACKDROP, alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
+  // Colour, edge and shadow come from useModalCard, so every modal matches.
+  helpCard: { width: '100%', maxWidth: 420, paddingHorizontal: Spacing.three, paddingVertical: Spacing.three - 2, gap: Spacing.one },
   // Small, at the card's right: the card is the message, the button only closes it.
   helpButton: { alignSelf: 'flex-end', minHeight: 30, paddingHorizontal: Spacing.three, borderRadius: 15, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.one },
   // Snug lines: the small style's own line height (20) is a little loose for a short note.

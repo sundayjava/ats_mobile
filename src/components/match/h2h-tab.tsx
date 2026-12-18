@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { MODAL_BACKDROP, useModalCard } from '@/components/modal-card';
 import { Crest } from '@/components/matches/crest';
 import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
@@ -79,6 +80,7 @@ export function MeetingRow({ m, current, result }: { m: Row; current: number; re
 export function LeagueFilter({ matches, selected, onSelect, minLeagues = 2 }: { matches: readonly Row[]; selected: number | null; onSelect: (id: number | null) => void; /** How many competitions it takes for the dropdown to show; 1 keeps it on screen even when there is only one. */ minLeagues?: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const modalCard = useModalCard();
   const [open, setOpen] = useState(false);
   const leagues = [...new Map(matches.map((m) => [m.league.id, m.league.name])).entries()];
   // Fewer competitions than this: nothing to choose between.
@@ -109,7 +111,7 @@ export function LeagueFilter({ matches, selected, onSelect, minLeagues = 2 }: { 
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('match.back')} style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={[styles.menu, { backgroundColor: theme.background }]}>
+          <View style={[styles.menu, modalCard]}>
             <ScrollView>
               {options.map(([id, name]) => {
                 const active = id === selected;
@@ -119,7 +121,7 @@ export function LeagueFilter({ matches, selected, onSelect, minLeagues = 2 }: { 
                     accessibilityRole="menuitem"
                     accessibilityState={{ selected: active }}
                     onPress={() => choose(id)}
-                    style={[styles.option, active && { backgroundColor: theme.backgroundElement }]}>
+                    style={[styles.option, active && { backgroundColor: theme.backgroundSelected }]}>
                     <ThemedText numberOfLines={1} style={{ flex: 1, fontWeight: active ? '700' : '400' }}>
                       {name}
                     </ThemedText>
@@ -265,8 +267,8 @@ const styles = StyleSheet.create({
   won: { fontWeight: '700' },
   select: { minHeight: 44, borderRadius: 12, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   selectValue: { flex: 1, textAlign: 'right' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.four },
-  menu: { maxHeight: '70%', borderRadius: 16, overflow: 'hidden' },
+  backdrop: { flex: 1, backgroundColor: MODAL_BACKDROP, justifyContent: 'center', padding: Spacing.four },
+  menu: { maxHeight: '70%', overflow: 'hidden' },
   option: { minHeight: 52, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   pills: { flexDirection: 'row', gap: Spacing.two },
   pill: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
