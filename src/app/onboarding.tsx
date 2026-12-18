@@ -197,8 +197,12 @@ export default function Onboarding() {
           <Pressable style={styles.backdrop} onPress={() => setHelpOpen(false)} accessibilityLabel={t('onboarding.helpClose')}>
             {/* A tap on the card itself does not close it. */}
             <Pressable accessible={false} style={[styles.helpCard, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
-              <ThemedText type="smallBold">{t('onboarding.helpTitle')}</ThemedText>
-              <ThemedText themeColor="textSecondary">{t('onboarding.help', { max: MAX_FOLLOWED })}</ThemedText>
+              <ThemedText type="smallBold" style={styles.helpTitle}>
+                {t('onboarding.helpTitle')}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.helpText}>
+                {t('onboarding.help', { max: MAX_FOLLOWED })}
+              </ThemedText>
               <Pressable accessibilityRole="button" onPress={() => setHelpOpen(false)} style={styles.helpButton}>
                 <ThemedText type="small" style={styles.helpButtonText}>
                   {t('onboarding.helpClose')}
@@ -277,9 +281,12 @@ const styles = StyleSheet.create({
   listHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.one, paddingBottom: Spacing.one },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
   // A raised card: its own surface colour (not the screen's), a thin edge and a shadow, so it stands out from what is behind it.
-  helpCard: { width: '100%', maxWidth: 420, borderRadius: 16, borderWidth: 1, padding: Spacing.four, gap: Spacing.two, elevation: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  helpCard: { width: '100%', maxWidth: 420, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, paddingVertical: Spacing.three - 2, gap: Spacing.one, elevation: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
   // Small, at the card's right: the card is the message, the button only closes it.
-  helpButton: { alignSelf: 'flex-end', minHeight: 34, paddingHorizontal: Spacing.three, borderRadius: 17, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two },
+  helpButton: { alignSelf: 'flex-end', minHeight: 30, paddingHorizontal: Spacing.three, borderRadius: 15, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.one },
+  // Snug lines: the small style's own line height (20) is a little loose for a short note.
+  helpTitle: { lineHeight: 18 },
+  helpText: { lineHeight: 18 },
   helpButtonText: { color: '#fff', fontWeight: '600' },
   hit: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   follow: {
