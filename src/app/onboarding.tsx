@@ -190,13 +190,16 @@ export default function Onboarding() {
           )}
         />
 
-        {/* Done: a full-width button pinned to the bottom over the list. */}
+        {/* Done: a full-width pill pinned to the bottom, text centred, a dark arrow circle at its right end. */}
         {selected.length > 0 && (
           <View pointerEvents="box-none" style={styles.doneWrap}>
             <Pressable accessibilityRole="button" onPress={done} style={styles.doneButton}>
               <ThemedText type="small" style={styles.doneText}>
                 {t('onboarding.doneCount', { count: selected.length })}
               </ThemedText>
+              <View style={styles.doneArrow}>
+                <Icon name="right" size={18} color="#fff" />
+              </View>
             </Pressable>
           </View>
         )}
@@ -284,7 +287,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   // The title style's own line height (44) leaves air under the words; trimmed so the space above the search matches the space below it.
   // So the last club is not hidden under the round button.
-  listWithDone: { paddingBottom: 40 + Spacing.three * 2 },
+  listWithDone: { paddingBottom: 56 + Spacing.three * 2 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three, marginBottom: -Spacing.one },
   title: { flexShrink: 1, lineHeight: 36 },
   skip: { minHeight: 36, justifyContent: 'center' },
@@ -319,8 +322,8 @@ const styles = StyleSheet.create({
   followedText: { color: '#fff' },
   doneWrap: { position: 'absolute', left: Spacing.three, right: Spacing.three, bottom: Spacing.three },
   doneButton: {
-    minHeight: 40,
-    borderRadius: 20,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
@@ -329,6 +332,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
+  },
+  doneArrow: {
+    position: 'absolute',
+    right: 6,
+    top: 6,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#111',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   doneText: { color: '#fff', fontWeight: '600' },
 });
