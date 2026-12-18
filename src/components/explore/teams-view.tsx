@@ -11,6 +11,7 @@ import { LeagueChips } from '@/components/tables/league-chips';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { ListAd } from '@/features/ads/ListAd';
+import { type AdRow, insertAds, TEAM_GRID_ADS } from '@/features/ads/placement';
 import { scrollReporting } from '@/features/ads/scrollActivity';
 import { type Club, MAX_FOLLOWED, useClub } from '@/features/club/store';
 import { syncDeviceInBackground } from '@/features/device/background';
@@ -60,7 +61,14 @@ export function TeamsView() {
 
   const { data, isPending, isError, refetch } = useStandings(league);
   const all = useMemo(() => clubsOf(data), [data]);
-  const shown = useMemo(() => padToRows(all, COLUMNS), [all]);
+  // The grid is drawn a row of three at a time, so an ad can sit between rows, early enough to be seen on arrival.
+  type GridRow = { type: 'clubs'; key: string; clubs: (ClubTile | null)[] };
+  const shown = useMemo((): (GridRow | AdRow)[] => {
+    const padded = padToRows(all, COLUMNS);
+    const rows: GridRow[] = [];
+    for (let i = 0; i < padded.length; i += COLUMNS) rows.push({ type: 'clubs', key: `r${i}`, clubs: padded.slice(i, i + COLUMNS) });
+    return insertAds(rows, () => true, TEAM_GRID_ADS);
+  }, [all]);
   const meta = LEAGUES.find((l) => l.id === league) ?? LEAGUES[0]!;
 
   const open = (id: number, leagueId: number) => router.push({ pathname: '/team/[id]', params: { id: String(id), league: String(leagueId) } });
@@ -103,31 +111,37 @@ export function TeamsView() {
         </View>
         <FlatList showsHorizontalScrollIndicator={false}
           data={shown}
-          numColumns={COLUMNS}
-          keyExtractor={(club, index) => (club ? String(club.id) : `blank-${index}`)}
+          keyExtractor={(row) => row.key}
           ListHeaderComponent={header}
-          columnWrapperStyle={styles.row}
-          renderItem={({ item: club }) =>
-            club ? (
-              <View style={styles.cell}>
-                <Pressable accessibilityRole="button" accessibilityLabel={club.name} onPress={() => open(club.id, league)} style={[styles.tile, { backgroundColor: theme.backgroundElement }]}>
-                  <Crest id={club.id} size={52} />
-                  <ThemedText type="small" numberOfLines={2} style={styles.name}>
-                    {club.name}
-                  </ThemedText>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: followedIds.has(club.id) }}
-                  accessibilityLabel={followedIds.has(club.id) ? t('teams.unfollow', { name: club.name }) : t('teams.follow', { name: club.name })}
-                  onPress={() => toggle(club)}
-                  hitSlop={6}
-                  style={styles.star}>
-                  <Icon name="star" size={20} color={followedIds.has(club.id) ? ACCENT : theme.textSecondary} solid={followedIds.has(club.id)} />
-                </Pressable>
-              </View>
+          renderItem={({ item }) =>
+            item.type === 'ad' ? (
+              <ListAd />
             ) : (
-              <View style={styles.cell} />
+              <View style={styles.row}>
+                {item.clubs.map((club, i) =>
+                  club ? (
+                    <View key={club.id} style={styles.cell}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={club.name} onPress={() => open(club.id, league)} style={[styles.tile, { backgroundColor: theme.backgroundElement }]}>
+                        <Crest id={club.id} size={52} />
+                        <ThemedText type="small" numberOfLines={2} style={styles.name}>
+                          {club.name}
+                        </ThemedText>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: followedIds.has(club.id) }}
+                        accessibilityLabel={followedIds.has(club.id) ? t('teams.unfollow', { name: club.name }) : t('teams.follow', { name: club.name })}
+                        onPress={() => toggle(club)}
+                        hitSlop={6}
+                        style={styles.star}>
+                        <Icon name="star" size={20} color={followedIds.has(club.id) ? ACCENT : theme.textSecondary} solid={followedIds.has(club.id)} />
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <View key={`blank-${i}`} style={styles.cell} />
+                  ),
+                )}
+              </View>
             )
           }
           ListEmptyComponent={
@@ -148,7 +162,6 @@ export function TeamsView() {
               </ThemedText>
             )
           }
-          ListFooterComponent={all.length > 0 ? <ListAd /> : undefined}
           refreshControl={
             <RefreshControl
               refreshing={pulling}
@@ -175,7 +188,7 @@ const styles = StyleSheet.create({
   pinned: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: Spacing.two },
   content: { paddingHorizontal: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
   listHead: { gap: Spacing.two, paddingBottom: Spacing.two },
-  row: { gap: Spacing.two, marginBottom: Spacing.two },
+  row: { flexDirection: 'row', gap: Spacing.two, marginBottom: Spacing.two },
   cell: { flex: 1 },
   tile: { minHeight: 118, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: Spacing.two, paddingHorizontal: Spacing.two, paddingVertical: Spacing.three },
   name: { textAlign: 'center', minHeight: 34 },

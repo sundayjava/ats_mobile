@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { MODAL_BACKDROP, useModalCard } from '@/components/modal-card';
-import { Crest } from '@/components/matches/crest';
+import { MatchRow } from '@/components/matches/match-row';
 import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
+import { rowToFixture } from '@/features/match/meeting';
 import type { Meeting } from '@/features/match/types';
 import { Loading } from '@/components/loading';
 import { ListAd } from '@/features/ads/ListAd';
@@ -17,11 +17,7 @@ import { withLongListAd } from '@/features/ads/placement';
 import { teamFixturesQuery } from '@/features/matches/teamFixtures';
 import { useTheme } from '@/hooks/use-theme';
 
-const shown = (n: number | null) => (n === null ? '-' : String(n));
-
 export type Row = Pick<Meeting, 'id' | 'date' | 'goals'> & { league: { id: number; name: string }; home: { id: number; name: string; winner?: boolean | null }; away: { id: number; name: string; winner?: boolean | null } };
-
-const RESULT_COLOUR = { W: '#16a34a', D: '#9ca3af', L: '#dc2626' } as const;
 
 /** How one team did in a match: win, draw or loss; null before there is a score or when it wasn't playing. */
 export function resultFor(m: Row, teamId: number): 'W' | 'D' | 'L' | null {
@@ -31,49 +27,9 @@ export function resultFor(m: Row, teamId: number): 'W' | 'D' | 'L' | null {
   return (m.home.id === teamId ? home > away : away > home) ? 'W' : 'L';
 }
 
-export function MeetingRow({ m, current, result }: { m: Row; current: number; result?: 'W' | 'D' | 'L' | null }) {
-  const { i18n } = useTranslation();
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={m.id === current}
-      onPress={() => router.push({ pathname: '/match/[id]', params: { id: String(m.id) } })}
-      style={[styles.meeting, { borderBottomColor: theme.backgroundSelected }]}>
-      <View style={styles.meta}>
-        <ThemedText type="small" themeColor="textSecondary">
-          {new Date(m.date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
-          {m.league.name}
-        </ThemedText>
-      </View>
-      <View style={styles.teams}>
-        <View style={styles.side}>
-          <ThemedText numberOfLines={1} style={[styles.name, m.home.winner ? styles.won : null]}>
-            {m.home.name}
-          </ThemedText>
-          <Crest id={m.home.id} size={22} />
-        </View>
-        <ThemedText type="smallBold" style={[styles.score, { color: ACCENT }]}>
-          {m.goals.home === null && m.goals.away === null
-            ? new Date(m.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            : `${shown(m.goals.home)} - ${shown(m.goals.away)}`}
-        </ThemedText>
-        <View style={styles.side}>
-          <Crest id={m.away.id} size={22} />
-          <ThemedText numberOfLines={1} style={[styles.name, { textAlign: 'left' }, m.away.winner ? styles.won : null]}>
-            {m.away.name}
-          </ThemedText>
-        </View>
-        {result ? (
-          <View style={[styles.badge, { backgroundColor: RESULT_COLOUR[result] }]}>
-            <ThemedText style={styles.badgeText}>{result}</ThemedText>
-          </View>
-        ) : null}
-      </View>
-    </Pressable>
-  );
+/** A past match in the h2h and form lists: the same card the match list draws, with the day above its result. */
+export function MeetingRow({ m, result }: { m: Row; current?: number; result?: 'W' | 'D' | 'L' | null }) {
+  return <MatchRow fixture={rowToFixture(m)} dated result={result} />;
 }
 
 /** A dropdown of "All" and each competition the matches come from, so a long history can be narrowed to one of them. */
@@ -152,9 +108,11 @@ function TeamForm({ team, current }: { team: { id: number; name: string }; curre
   return (
     <View style={styles.wrap}>
       <LeagueFilter matches={recent} selected={league} onSelect={setLeague} />
-      {withLongListAd(shownRows, () => true).map((row) =>
-        'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} current={current} result={resultFor(row, team.id)} />,
-      )}
+      <View>
+        {withLongListAd(shownRows, () => true).map((row) =>
+          'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} result={resultFor(row, team.id)} />,
+        )}
+      </View>
     </View>
   );
 }
@@ -242,7 +200,7 @@ export function H2HTab({
             </View>
             <View>
               {withLongListAd(shownMeetings, () => true).map((row) =>
-                'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} current={current} />,
+                'type' in row ? <ListAd key={row.key} /> : <MeetingRow key={row.id} m={row} />,
               )}
             </View>
           </>
@@ -259,12 +217,6 @@ const styles = StyleSheet.create({
   box: { flex: 1, borderRadius: 12, padding: Spacing.three, alignItems: 'center', gap: 2 },
   big: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   centre: { textAlign: 'center' },
-  meeting: { gap: 4, paddingVertical: Spacing.two, borderBottomWidth: StyleSheet.hairlineWidth },
-  meta: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
-  teams: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  name: { flex: 1, textAlign: 'right' },
-  won: { fontWeight: '700' },
   select: { minHeight: 44, borderRadius: 12, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   selectValue: { flex: 1, textAlign: 'right' },
   backdrop: { flex: 1, backgroundColor: MODAL_BACKDROP, justifyContent: 'center', padding: Spacing.four },
@@ -272,9 +224,6 @@ const styles = StyleSheet.create({
   option: { minHeight: 52, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   pills: { flexDirection: 'row', gap: Spacing.two },
   pill: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
-  badge: { width: 22, height: 22, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#fff', fontSize: 12, lineHeight: 16, fontWeight: '700' },
   retryBox: { alignItems: 'center', gap: Spacing.one },
   retry: { minHeight: 44, justifyContent: 'center' },
-  score: { minWidth: 52, textAlign: 'center' },
 });

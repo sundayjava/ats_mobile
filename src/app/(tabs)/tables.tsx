@@ -93,11 +93,15 @@ export default function TablesScreen() {
   );
   const key = useMemo(() => legend((data ?? []).flatMap((g) => g.rows)), [data]);
 
+  // The ad is the first thing under the note, in the first screen a visitor sees (not after twenty rows), and only once there is a table to go with it.
   const header = items.length > 0 ? (
-    <View style={styles.note}>
-      <ThemedText type="small" themeColor="textSecondary">
-        {t('tables.swipe')}
-      </ThemedText>
+    <View>
+      <View style={styles.note}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('tables.swipe')}
+        </ThemedText>
+      </View>
+      <ListAd />
     </View>
   ) : undefined;
 
@@ -147,8 +151,6 @@ export default function TablesScreen() {
                 ))}
               </View>
                 )}
-                {/* One ad under the table and its key, once there is a table above it. */}
-                <ListAd />
               </View>
             ) : undefined
           }

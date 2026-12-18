@@ -32,6 +32,12 @@ export const MATCH_LIST_ADS: AdRule = { first: 5, gaps: [14, 13, 16], minAfter: 
  */
 export const NEWS_FEED_ADS: AdRule = { first: 2, gaps: [3], minAfter: 1 };
 
+/**
+ * A grid of clubs, drawn one row of three at a time: the ad comes after the second row, so it is in the first screen
+ * a visitor sees and not at the foot of a long list; then one every eight rows.
+ */
+export const TEAM_GRID_ADS: AdRule = { first: 2, gaps: [8], minAfter: 1 };
+
 /** Highlight cards are tall (a picture and two lines): the first ad after three, then every six or five, never last. */
 export const HIGHLIGHT_LIST_ADS: AdRule = { first: 3, gaps: [6, 5], minAfter: 1 };
 
