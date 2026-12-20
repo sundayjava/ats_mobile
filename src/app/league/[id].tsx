@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { LeagueTeams } from '@/components/league/teams-view';
 import { LeagueStats } from '@/components/league/stats-view';
 import { RoundsView } from '@/components/league/rounds-view';
 import { Loading } from '@/components/loading';
@@ -21,10 +22,10 @@ import { ListAd } from '@/features/ads/ListAd';
 import { useLeagueInjuries, useLeaguePage } from '@/features/league/useLeague';
 import { useTheme } from '@/hooks/use-theme';
 
-const TABS = ['fixtures', 'results', 'table', 'stats', 'injuries'] as const;
+const TABS = ['fixtures', 'results', 'table', 'teams', 'stats', 'injuries'] as const;
 type Tab = (typeof TABS)[number];
 
-/** A competition: its badge and country, then Fixtures, Results, Table and (featured ones only) Statistics and Injuries, as on the website. */
+/** A competition: its badge and country, then Fixtures, Results, Table, Teams and (featured ones only) Statistics and Injuries, as on the website. */
 export default function LeagueScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -76,6 +77,7 @@ export default function LeagueScreen() {
             <View style={styles.panel}>
               {(shown === 'fixtures' || shown === 'results') && <RoundsView key={shown} leagueId={id} kind={shown} />}
               {shown === 'table' && <TableTab leagueId={id} teamIds={[]} enabled />}
+              {shown === 'teams' && <LeagueTeams leagueId={id} />}
               {shown === 'stats' && <LeagueStats leagueId={id} />}
               {shown === 'injuries' && (injuries.isPending ? <Loading /> : injuries.isError ? <Retry onPress={() => void injuries.refetch()} /> : <InjuriesTab injuries={injuries.data ?? []} />)}
               <ListAd />

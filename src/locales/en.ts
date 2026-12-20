@@ -189,6 +189,7 @@ export const en = {
     fixtures: 'Fixtures',
     results: 'Results',
     table: 'Table',
+    teams: 'Teams',
     stats: 'Statistics',
     injuries: 'Injuries',
     round: 'Round',
