@@ -1,4 +1,5 @@
-import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '../rows';
+import { buildClubRows, buildDayRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '../rows';
+import { savedTab } from '../tabs';
 import type { TeamFixtures } from '../teamFixtures';
 import type { Fixture } from '../types';
 
@@ -23,14 +24,14 @@ const ids = (rows: MatchListRow[]) => rows.filter((r) => r.type === 'match').map
 describe('Live: a match keeps its row when it changes status', () => {
   it('has the same key before and after it finishes', () => {
     const keyOf = (rows: MatchListRow[], id: number) => rows.find((r) => r.type === 'match' && r.fixture.id === id)?.key;
-    const inPlay = buildLiveRows([fx(7, { status: live }), fx(8)], NONE, labels, false);
-    const finished = buildLiveRows([fx(7, { status: { short: 'FT', elapsed: 90, extra: null } }), fx(8)], NONE, labels, false);
+    const inPlay = buildDayRows([fx(7, { status: live }), fx(8)], NONE, labels, false);
+    const finished = buildDayRows([fx(7, { status: { short: 'FT', elapsed: 90, extra: null } }), fx(8)], NONE, labels, false);
     expect(keyOf(inPlay, 7)).toBe(keyOf(finished, 7));
     expect(new Set(inPlay.map((r) => r.key)).size).toBe(inPlay.length);
   });
 
   it('does not move when it goes live or finishes', () => {
-    const day = (status: Fixture['status']) => ids(buildLiveRows([fx(1), fx(2, { status }), fx(3)], NONE, labels, false));
+    const day = (status: Fixture['status']) => ids(buildDayRows([fx(1), fx(2, { status }), fx(3)], NONE, labels, false));
     expect(day(live)).toEqual(day({ short: 'FT', elapsed: 90, extra: null }));
     expect(day(live)).toEqual(day({ short: 'NS', elapsed: null, extra: null }));
   });
@@ -42,38 +43,38 @@ describe('Live: the day, ranked like the website', () => {
   const japan = { id: 98, name: 'J1 League', country: 'Japan' };
 
   it('has a heading before each group and a row per match', () => {
-    const rows = buildLiveRows([fx(1), fx(2, { league: liga })], NONE, labels, false);
+    const rows = buildDayRows([fx(1), fx(2, { league: liga })], NONE, labels, false);
     expect(rows.map((r) => r.type)).toEqual(['header', 'match', 'header', 'match']);
   });
 
   it('puts a match in play inside its competition, not ahead of the others', () => {
-    const rows = buildLiveRows([fx(3, { league: brazil, status: live }), fx(1)], NONE, labels, false);
+    const rows = buildDayRows([fx(3, { league: brazil, status: live }), fx(1)], NONE, labels, false);
     expect(titles(rows)).toEqual(['Premier League', 'Serie A']);
     expect(ids(rows)).toEqual([1, 3]);
   });
 
   it('orders competitions by their best match, then our featured order, then name', () => {
-    const rows = buildLiveRows([fx(1, { league: japan }), fx(2, { league: brazil }), fx(3, { league: liga }), fx(4)], NONE, labels, false);
+    const rows = buildDayRows([fx(1, { league: japan }), fx(2, { league: brazil }), fx(3, { league: liga }), fx(4)], NONE, labels, false);
     expect(titles(rows)).toEqual(['Premier League', 'La Liga', 'J1 League', 'Serie A']);
   });
 
   it('lifts a cup tie between star teams above a featured league with none', () => {
     const star = fx(1, { league: { id: 45, name: 'FA Cup', country: 'England' }, home: { id: 541, name: 'Real Madrid' }, away: { id: 529, name: 'Barcelona' } });
-    const rows = buildLiveRows([fx(2, { league: { id: 94, name: 'Primeira Liga', country: 'Portugal' } }), star], NONE, labels, false);
+    const rows = buildDayRows([fx(2, { league: { id: 94, name: 'Primeira Liga', country: 'Portugal' } }), star], NONE, labels, false);
     expect(titles(rows)).toEqual(['FA Cup', 'Primeira Liga']);
   });
 
   it('keeps kick-off order inside a competition and marks followed clubs', () => {
     const mine = fx(1, { home: { id: 42, name: 'Arsenal' }, date: '2026-11-30T20:00:00+00:00' });
-    const rows = buildLiveRows([mine, fx(2, { date: '2026-11-30T12:00:00+00:00' })], new Set([42]), labels, false);
+    const rows = buildDayRows([mine, fx(2, { date: '2026-11-30T12:00:00+00:00' })], new Set([42]), labels, false);
     expect(ids(rows)).toEqual([2, 1]);
     expect(rows.filter((r) => r.type === 'match' && r.highlight).map((r) => (r as { fixture: Fixture }).fixture.id)).toEqual([1]);
   });
 
   it('inserts ads only between matches, none in a short day, and never as the first or last row', () => {
-    expect(buildLiveRows(Array.from({ length: 5 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
+    expect(buildDayRows(Array.from({ length: 5 }, (_, i) => fx(i + 1)), NONE, labels).some((r) => r.type === 'ad')).toBe(false);
 
-    const rows = buildLiveRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildDayRows(Array.from({ length: 30 }, (_, i) => fx(i + 1)), NONE, labels);
     expect(rows.some((r) => r.type === 'ad')).toBe(true);
     expect(rows[0]!.type).toBe('header');
     expect(rows[rows.length - 1]!.type).toBe('match');
@@ -83,12 +84,12 @@ describe('Live: the day, ranked like the website', () => {
   });
 
   it('gives every row a unique key', () => {
-    const rows = buildLiveRows(Array.from({ length: 40 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildDayRows(Array.from({ length: 40 }, (_, i) => fx(i + 1)), NONE, labels);
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
   });
 
   it('puts ads between matches, with a match before and after each', () => {
-    const rows = buildLiveRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), NONE, labels);
+    const rows = buildDayRows(Array.from({ length: 12 }, (_, i) => fx(i + 1)), NONE, labels);
     rows.forEach((row, i) => {
       if (row.type === 'ad') {
         expect(rows[i - 1]?.type).toBe('match');
@@ -99,7 +100,7 @@ describe('Live: the day, ranked like the website', () => {
   });
 
   it('is empty for no matches', () => {
-    expect(buildLiveRows([], NONE, labels)).toEqual([]);
+    expect(buildDayRows([], NONE, labels)).toEqual([]);
   });
 });
 
@@ -162,5 +163,34 @@ describe('Following: the day, then what is ahead, then the day anyway', () => {
     const late = fx(2, { home: { id: 42, name: 'Arsenal' }, away: { id: 7, name: 'X' }, date: '2026-11-30T20:00:00+00:00', status: live });
     const { rows } = buildFollowingRows([late, early], new Set([42]), [], labels, false);
     expect(ids(rows)).toEqual([1, 2]);
+  });
+});
+
+describe('the Live view', () => {
+  const inPlay: Fixture['status'] = { short: '2H', elapsed: 60, extra: null };
+  const done: Fixture['status'] = { short: 'FT', elapsed: 90, extra: null };
+
+  it('lists only the matches in play', () => {
+    const rows = buildLiveRows([fx(1), fx(2, { status: inPlay }), fx(3, { status: done })], NONE, false);
+    expect(rows.filter((r) => r.type === 'match').map((r) => r.key)).toEqual(['m-2']);
+  });
+
+  it('is empty, with no headings, when nothing is in play', () => {
+    expect(buildLiveRows([fx(1), fx(3, { status: done })], NONE)).toEqual([]);
+  });
+});
+
+describe('the view the screen opens on', () => {
+  it('is All for someone new', () => {
+    expect(savedTab(null, null)).toBe('all');
+  });
+
+  it('turns the old "live" (the whole day) into All, and keeps the other views', () => {
+    expect(savedTab(null, 'live')).toBe('all');
+    expect(savedTab(null, 'following')).toBe('following');
+  });
+
+  it('prefers what was saved since, Live included', () => {
+    expect(savedTab('live', 'club')).toBe('live');
   });
 });

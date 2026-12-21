@@ -22,8 +22,8 @@ import { scrollReporting } from '@/features/ads/scrollActivity';
 import { useClub } from '@/features/club/store';
 import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayStrip } from '@/features/matches/days';
-import { buildClubRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
-import { DEFAULT_TAB, isMatchTab, type MatchTab, TAB_STORAGE_KEY, usesDayMatches, usesDayStrip } from '@/features/matches/tabs';
+import { buildClubRows, buildDayRows, buildFollowingRows, buildLiveRows, type MatchListRow, type RowLabels } from '@/features/matches/rows';
+import { DEFAULT_TAB, type MatchTab, OLD_TAB_STORAGE_KEY, savedTab, TAB_STORAGE_KEY, usesDayMatches, usesDayStrip } from '@/features/matches/tabs';
 import { useNextMatches, useTeamFixtures } from '@/features/matches/teamFixtures';
 import { fixturesQuery, neighbouringDays, useFixtures } from '@/features/matches/useFixtures';
 
@@ -38,8 +38,8 @@ export default function MatchesScreen() {
   // The view last used is the one the screen opens on next time.
   const [tab, setTab] = useState<MatchTab>(DEFAULT_TAB);
   useEffect(() => {
-    AsyncStorage.getItem(TAB_STORAGE_KEY)
-      .then((saved) => isMatchTab(saved) && setTab(saved))
+    Promise.all([AsyncStorage.getItem(TAB_STORAGE_KEY), AsyncStorage.getItem(OLD_TAB_STORAGE_KEY)])
+      .then(([saved, old]) => setTab(savedTab(saved, old)))
       .catch(() => undefined);
   }, []);
   const chooseTab = (next: MatchTab) => {
@@ -50,9 +50,9 @@ export default function MatchesScreen() {
   const primary = clubs[0] ?? null;
   const followed = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
 
-  // Each view asks only for what it shows: the day's matches for Live and Following, the club's own
+  // Each view asks only for what it shows: the day's matches for All, Live and Following, the club's own
   // matches for Your club, and each followed club's next match only on a day when none of them plays.
-  // Following is about today; only Live lets the day be changed.
+  // Live and Following are about today; only All lets the day be changed.
   const shownDay = usesDayStrip(tab) ? day : dayKey(new Date());
   const dayQuery = useFixtures(shownDay, usesDayMatches(tab));
   const clubQuery = useTeamFixtures(tab === 'club' ? (primary?.id ?? null) : null);
@@ -94,7 +94,8 @@ export default function MatchesScreen() {
 
   const { rows, note } = useMemo((): { rows: MatchListRow[]; note: string | null } => {
     if (tab === 'club') return { rows: clubQuery.data ? buildClubRows(clubQuery.data, labels) : [], note: null };
-    if (tab === 'live') return { rows: buildLiveRows(dayQuery.data ?? [], followed, labels), note: null };
+    if (tab === 'all') return { rows: buildDayRows(dayQuery.data ?? [], followed, labels), note: null };
+    if (tab === 'live') return { rows: buildLiveRows(dayQuery.data ?? [], followed), note: null };
     if (clubs.length === 0 || dayQuery.data === undefined) return { rows: [], note: null };
     const built = buildFollowingRows(dayQuery.data, followed, ahead.matches, labels);
     return {
@@ -147,11 +148,11 @@ export default function MatchesScreen() {
   const pinned = (
     <View style={styles.pinned}>
       <ScreenTitle>{t('tabs.matches')}</ScreenTitle>
-      <MatchTabs selected={tab} onSelect={chooseTab} labels={{ live: t('matches.tabLive'), club: t('matches.yourClub'), following: t('matches.following') }} />
+      <MatchTabs selected={tab} onSelect={chooseTab} labels={{ all: t('matches.tabAll'), live: t('matches.tabLive'), club: t('matches.yourClub'), following: t('matches.following') }} />
     </View>
   );
 
-  // What scrolls with the list: the days (Live only) and a note on what is being shown.
+  // What scrolls with the list: the days (All only) and a note on what is being shown.
   const header =
     usesDayStrip(tab) || note ? (
       <View style={styles.header}>
@@ -197,7 +198,7 @@ export default function MatchesScreen() {
                 </Pressable>
               </View>
             ) : (
-              <ThemedText themeColor="textSecondary">{tab === 'club' ? t('matches.noClubMatches') : t('matches.nothing')}</ThemedText>
+              <ThemedText themeColor="textSecondary">{t(tab === 'club' ? 'matches.noClubMatches' : tab === 'live' ? 'matches.noLive' : 'matches.nothing')}</ThemedText>
             )
           }
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}

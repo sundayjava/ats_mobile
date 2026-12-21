@@ -2,7 +2,7 @@ import { insertAds, MATCH_LIST_ADS, type AdRow } from '@/features/ads/placement'
 
 import { groupByLeague } from './group';
 import type { TeamFixtures } from './teamFixtures';
-import type { Fixture } from './types';
+import { type Fixture, isLive } from './types';
 
 export type MatchListRow =
   | { type: 'header'; key: string; title: string; subtitle?: string; /** A competition's heading shows its logo. */ leagueId?: number }
@@ -41,12 +41,12 @@ function finish(rows: MatchListRow[], withAds: boolean): MatchListRow[] {
 }
 
 /**
- * A day's matches as the "Live" tab shows them, the way the website's fixtures page does: grouped by
+ * A day's matches as the "All" tab shows them, the way the website's fixtures page does: grouped by
  * competition, the competition with the most important match first (then our featured order, then
  * name), and by kick-off inside each. A match in play stays in its competition and shows its red
  * minute, so nothing jumps to the top and back. Clubs followed are marked wherever they sit.
  */
-export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
+export function buildDayRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, _labels?: RowLabels, withAds = true): MatchListRow[] {
   const { rows } = builder();
   for (const { league, fixtures: list } of groupByLeague(fixtures)) {
     rows.push({ type: 'header', key: `h-l${league.id}`, title: league.name, subtitle: league.country, leagueId: league.id });
@@ -55,6 +55,11 @@ export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySe
     }
   }
   return finish(rows, withAds);
+}
+
+/** "Live": only the matches in play right now, grouped and ordered as "All" is. */
+export function buildLiveRows(fixtures: readonly Fixture[], followed: ReadonlySet<number>, withAds = true): MatchListRow[] {
+  return buildDayRows(fixtures.filter(isLive), followed, undefined, withAds);
 }
 
 /**
@@ -116,5 +121,5 @@ export function buildFollowingRows(
     return { rows: finish(rows, false), kind: 'ahead' };
   }
 
-  return { rows: buildLiveRows(dayFixtures, followed, labels, withAds), kind: 'fallback' };
+  return { rows: buildDayRows(dayFixtures, followed, labels, withAds), kind: 'fallback' };
 }

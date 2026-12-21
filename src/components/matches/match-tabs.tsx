@@ -8,10 +8,10 @@ import { Spacing } from '@/constants/theme';
 import { MATCH_TABS, type MatchTab } from '@/features/matches/tabs';
 import { useTheme } from '@/hooks/use-theme';
 
-/** One icon per view: a ball, a club crest (shield) and the follow star. Outlined when off, filled when chosen. */
-const TAB_ICON: Record<MatchTab, IconName> = { live: 'football', club: 'shield', following: 'star' };
+/** One icon per view: a ball, a clock, a club crest (shield) and the follow star. Outlined when off, filled when chosen. */
+const TAB_ICON: Record<MatchTab, IconName> = { all: 'football', live: 'clock', club: 'shield', following: 'star' };
 
-/** Live, Your club and Following, side by side; the chosen one is tinted with a soft black or white, opposite to the theme. */
+/** All, Live, Your club and Following, side by side; the chosen one is tinted with a soft black or white, opposite to the theme. */
 export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; onSelect: (tab: MatchTab) => void; labels: Record<MatchTab, string> }) {
   const theme = useTheme();
   return (
@@ -32,6 +32,7 @@ export function MatchTabs({ selected, onSelect, labels }: { selected: MatchTab; 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: Spacing.two },
-  tab: { flex: 1, minHeight: 34, flexDirection: 'row', gap: 6, borderRadius: 20, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', gap: 6 },
+  // Each takes the room its words need and shares what is left, so four fit a narrow phone without cutting a name.
+  tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: 34, flexDirection: 'row', gap: 4, borderRadius: 20, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
 });
