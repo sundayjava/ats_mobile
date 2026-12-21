@@ -4,7 +4,6 @@ import { Icon } from '@/components/icon';
 import type { IconName } from '@/components/icons/data';
 import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { MATCH_TABS, type MatchTab } from '@/features/matches/tabs';
 import { useTheme } from '@/hooks/use-theme';
 
