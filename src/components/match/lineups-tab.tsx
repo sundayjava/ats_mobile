@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LineupPitch } from '@/components/match/lineup-pitch';
 import { useLineupShare } from '@/components/match/lineup-share';
+import { SoftChip } from '@/components/soft-chip';
 import { Crest } from '@/components/matches/crest';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
@@ -99,12 +100,12 @@ export function LineupsTab({
         </ThemedText>
         <View style={styles.shareRow}>
           {[home, away].map((l) => (
-            <Pressable key={l.team.id} accessibilityRole="button" accessibilityLabel={t('match.shareLineup', { team: l.team.name })} disabled={sharing !== null} onPress={() => void share(l)} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
+            <SoftChip key={l.team.id} active={false} radius={10} onPress={() => { if (sharing === null) void share(l); }} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
               <Crest id={l.team.id} size={18} />
-              <ThemedText type="smallBold" numberOfLines={1} style={styles.shareText}>
+              <ThemedText type="smallBold" numberOfLines={1} style={[styles.shareText, { color: theme.text }]}>
                 {sharing === l.team.id ? '…' : l.team.name}
               </ThemedText>
-            </Pressable>
+            </SoftChip>
           ))}
         </View>
         {failed ? (
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 3 },
   shares: { gap: Spacing.one },
   shareRow: { flexDirection: 'row', gap: Spacing.two },
-  share: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.two },
-  shareText: { color: '#fff', flexShrink: 1, fontSize: 13 },
+  share: { flex: 1, minHeight: 40, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.two },
+  shareText: { flexShrink: 1, fontSize: 13 },
   pending: { borderRadius: 16, paddingHorizontal: Spacing.four, paddingVertical: Spacing.four },
 });
