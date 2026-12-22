@@ -171,8 +171,6 @@ export const en = {
     background: 'Background',
     shareLineup: 'Share {{team}} line-up',
     shareLineups: 'Share line-up as a picture',
-    shareBoth: 'Share both line-ups',
-    both: 'Both teams',
     shareLineupFailed: 'The picture could not be shared. Try again.',
   },
   search: {

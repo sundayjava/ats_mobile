@@ -99,18 +99,13 @@ export function LineupsTab({
         </ThemedText>
         <View style={styles.shareRow}>
           {[home, away].map((l) => (
-            <Pressable key={l.team.id} accessibilityRole="button" accessibilityLabel={t('match.shareLineup', { team: l.team.name })} disabled={sharing !== null} onPress={() => void share([l])} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
+            <Pressable key={l.team.id} accessibilityRole="button" accessibilityLabel={t('match.shareLineup', { team: l.team.name })} disabled={sharing !== null} onPress={() => void share(l)} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
               <Crest id={l.team.id} size={18} />
               <ThemedText type="smallBold" numberOfLines={1} style={styles.shareText}>
                 {sharing === l.team.id ? '…' : l.team.name}
               </ThemedText>
             </Pressable>
           ))}
-          <Pressable accessibilityRole="button" accessibilityLabel={t('match.shareBoth')} disabled={sharing !== null} onPress={() => void share([home, away])} style={[styles.share, styles.shareBoth, sharing !== null && { opacity: 0.5 }]}>
-            <ThemedText type="smallBold" numberOfLines={1} style={styles.shareText}>
-              {sharing === 'both' ? '…' : t('match.both')}
-            </ThemedText>
-          </Pressable>
         </View>
         {failed ? (
           <ThemedText type="small" themeColor="textSecondary">
@@ -175,7 +170,6 @@ const styles = StyleSheet.create({
   shares: { gap: Spacing.one },
   shareRow: { flexDirection: 'row', gap: Spacing.two },
   share: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.two },
-  shareBoth: { flex: 0.7 },
   shareText: { color: '#fff', flexShrink: 1, fontSize: 13 },
   pending: { borderRadius: 16, paddingHorizontal: Spacing.four, paddingVertical: Spacing.four },
 });
