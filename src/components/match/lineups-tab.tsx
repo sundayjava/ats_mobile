@@ -64,7 +64,7 @@ export function LineupsTab({
   const home = lineups.find((l) => l.team.id === homeId) ?? lineups[0];
   const away = lineups.find((l) => l !== home);
   const [look, chooseLook] = usePitchLook();
-  const { share, sharing, failed, card } = useLineupShare((l) => lineups.find((o) => o !== l)?.team.name ?? '', look);
+  const { share, sharing, failed, card } = useLineupShare((l) => lineups.find((o) => o !== l)?.team.name ?? '', look, ratings);
   if (!home || !away) {
     return (
       <View style={[styles.pending, { backgroundColor: theme.backgroundElement }]}>
