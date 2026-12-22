@@ -6,6 +6,7 @@ import { HighlightPlayer } from '@/components/highlights/highlight-player';
 import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
 
 /** One highlight: the video, who made it, and the way to watch it on YouTube. */
 export default function HighlightScreen() {
@@ -27,6 +28,7 @@ export default function HighlightScreen() {
           </ThemedText>
         ) : null}
       </View>
+      <ListAd />
     </StackScreen>
   );
 }

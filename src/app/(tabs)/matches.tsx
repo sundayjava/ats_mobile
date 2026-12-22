@@ -177,6 +177,7 @@ export default function MatchesScreen() {
           keyExtractor={(row) => row.key}
           renderItem={renderItem}
           ListHeaderComponent={header}
+          ListFooterComponent={rows.some((r) => r.type === 'match') && !rows.some((r) => r.type === 'ad') ? <ListAd /> : undefined}
           ListEmptyComponent={
             needsClub ? (
               <Link href="/onboarding" asChild>

@@ -9,6 +9,7 @@ import { Crest } from '@/components/matches/crest';
 import { LeagueLogo } from '@/components/matches/league-logo';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
 import { type LineupMatch, useLineups } from '@/features/lineups/useLineups';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -62,6 +63,7 @@ export function LineupsView() {
       data={data ?? []}
       keyExtractor={(m) => String(m.fixtureId)}
       renderItem={({ item }) => <Row match={item} />}
+      ListFooterComponent={data && data.length > 0 ? <ListAd /> : undefined}
       ListEmptyComponent={
         isPending ? (
           <Loading />

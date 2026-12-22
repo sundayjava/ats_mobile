@@ -14,6 +14,7 @@ import { SoftChip } from '@/components/soft-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ACCENT, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
 import { useClub } from '@/features/club/store';
 import { boardReducer, type BoardPlayer, initialBoard, MAX_PLAYERS } from '@/features/xi/lib/board';
 import { FORMATIONS, type Role, slotsOf } from '@/features/xi/lib/formations';
@@ -261,6 +262,7 @@ export default function XiScreen() {
             </ThemedText>
           ) : null}
           {note ? <ThemedText style={{ color: '#dc2626' }}>{note}</ThemedText> : null}
+          <ListAd />
         </ScrollView>
 
         <PlayerPicker
