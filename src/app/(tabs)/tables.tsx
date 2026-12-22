@@ -151,6 +151,7 @@ export default function TablesScreen() {
                 ))}
               </View>
                 )}
+                <ListAd />
               </View>
             ) : undefined
           }

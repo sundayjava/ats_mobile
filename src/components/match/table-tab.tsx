@@ -6,6 +6,7 @@ import { Loading } from '@/components/loading';
 import { StandingTable } from '@/components/tables/standing-table';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { ListAd } from '@/features/ads/ListAd';
 import { useStandings } from '@/features/tables/useStandings';
 
 /** The competition's table with the two teams of this match marked. */
@@ -21,6 +22,7 @@ export function TableTab({ leagueId, teamIds, enabled }: { leagueId: number; tea
   const marked = new Set(teamIds);
   return (
     <View style={{ gap: Spacing.three }}>
+      <ListAd />
       {groups.map((group, i) => (
         <View key={i}>
           {groups.length > 1 && (
