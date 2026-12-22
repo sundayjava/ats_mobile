@@ -94,14 +94,24 @@ export function LineupsTab({
       <LineupPitch home={home} away={away} events={events} ratings={ratings} look={look} />
 
       <View style={styles.shares}>
-        {[home, away].map((l) => (
-          <Pressable key={l.team.id} accessibilityRole="button" disabled={sharing !== null} onPress={() => void share(l)} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
-            <Crest id={l.team.id} size={22} />
-            <ThemedText type="smallBold" numberOfLines={1} style={{ color: '#fff', flexShrink: 1 }}>
-              {sharing === l.team.id ? t('match.sharingLineup') : t('match.shareLineup', { team: l.team.name })}
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('match.shareLineups')}
+        </ThemedText>
+        <View style={styles.shareRow}>
+          {[home, away].map((l) => (
+            <Pressable key={l.team.id} accessibilityRole="button" accessibilityLabel={t('match.shareLineup', { team: l.team.name })} disabled={sharing !== null} onPress={() => void share([l])} style={[styles.share, sharing !== null && { opacity: 0.5 }]}>
+              <Crest id={l.team.id} size={18} />
+              <ThemedText type="smallBold" numberOfLines={1} style={styles.shareText}>
+                {sharing === l.team.id ? '…' : l.team.name}
+              </ThemedText>
+            </Pressable>
+          ))}
+          <Pressable accessibilityRole="button" accessibilityLabel={t('match.shareBoth')} disabled={sharing !== null} onPress={() => void share([home, away])} style={[styles.share, styles.shareBoth, sharing !== null && { opacity: 0.5 }]}>
+            <ThemedText type="smallBold" numberOfLines={1} style={styles.shareText}>
+              {sharing === 'both' ? '…' : t('match.both')}
             </ThemedText>
           </Pressable>
-        ))}
+        </View>
         {failed ? (
           <ThemedText type="small" themeColor="textSecondary">
             {t('match.shareLineupFailed')}
@@ -162,7 +172,10 @@ const styles = StyleSheet.create({
   minute: { width: 40 },
   looks: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 3 },
-  shares: { gap: Spacing.two },
-  share: { minHeight: 48, borderRadius: 12, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three },
+  shares: { gap: Spacing.one },
+  shareRow: { flexDirection: 'row', gap: Spacing.two },
+  share: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: ACCENT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.two },
+  shareBoth: { flex: 0.7 },
+  shareText: { color: '#fff', flexShrink: 1, fontSize: 13 },
   pending: { borderRadius: 16, paddingHorizontal: Spacing.four, paddingVertical: Spacing.four },
 });

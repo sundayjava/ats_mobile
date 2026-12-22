@@ -170,7 +170,9 @@ export const en = {
     coaches: 'Coaches',
     background: 'Background',
     shareLineup: 'Share {{team}} line-up',
-    sharingLineup: 'Preparing the picture…',
+    shareLineups: 'Share line-up as a picture',
+    shareBoth: 'Share both line-ups',
+    both: 'Both teams',
     shareLineupFailed: 'The picture could not be shared. Try again.',
   },
   search: {
