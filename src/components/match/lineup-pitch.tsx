@@ -4,10 +4,10 @@ import { Icon } from '@/components/icon';
 import { PlayerPhoto } from '@/components/match/player-photo';
 import { Crest } from '@/components/matches/crest';
 import { groupByRow, type PlayerMarks, playerMarks, ratingColour } from '@/features/match/pitch';
+import type { PitchLook } from '@/features/match/pitchLook';
 import { openPlayer } from '@/features/player/open';
 import type { Lineup, LineupPlayer, MatchEvent } from '@/features/match/types';
 
-const GRASS = '#45704f';
 const LINE = 'rgba(255,255,255,0.25)';
 const ROW_HEIGHT = 92;
 const PHOTO = 44;
@@ -97,7 +97,7 @@ function Half({ lineup, marks, ratings, away }: { lineup: Lineup; marks: Map<num
       <View style={{ minHeight: rows.length * ROW_HEIGHT, justifyContent: 'space-around', paddingVertical: 8 }}>
         {/* The club's badge, large and faint, behind its own half. */}
         <View style={styles.watermark} pointerEvents="none">
-          <Crest id={lineup.team.id} size={230} blur={6} />
+          <Crest id={lineup.team.id} size={230} blur={1} />
         </View>
         {ordered.map((row, i) => (
           <View key={i} style={styles.row}>
@@ -118,10 +118,10 @@ function Half({ lineup, marks, ratings, away }: { lineup: Lineup; marks: Map<num
 }
 
 /** Both teams on one green pitch, the home side on top, with who scored, was booked, went off and how they rated. */
-export function LineupPitch({ home, away, events, ratings }: { home: Lineup; away: Lineup; events: readonly MatchEvent[]; ratings: Record<number, string> }) {
+export function LineupPitch({ home, away, events, ratings, look }: { home: Lineup; away: Lineup; events: readonly MatchEvent[]; ratings: Record<number, string>; look: PitchLook }) {
   const marks = playerMarks(events);
   return (
-    <View style={styles.pitch}>
+    <View style={[styles.pitch, { backgroundColor: look.background }]}>
       <Half lineup={home} marks={marks} ratings={ratings} away={false} />
       <View style={styles.halfway}>
         <View style={styles.circle} />
@@ -132,17 +132,17 @@ export function LineupPitch({ home, away, events, ratings }: { home: Lineup; awa
 }
 
 const styles = StyleSheet.create({
-  pitch: { backgroundColor: GRASS, borderRadius: 8, overflow: 'hidden' },
+  pitch: { borderRadius: 8, overflow: 'hidden' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 12, paddingVertical: 10 },
   barTeam: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   barName: { flexShrink: 1, color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: '600' },
-  formation: { backgroundColor: '#1f5a35', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  formation: { backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   formationText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   box: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   boxTop: { top: 48 },
   boxBottom: { bottom: 48 },
   sixYard: { width: '36%', height: 44, borderWidth: 2, borderColor: LINE },
-  watermark: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', opacity: 0.14 },
+  watermark: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', opacity: 0.35 },
   row: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 8 },
   player: { flex: 1, maxWidth: 80, alignItems: 'center' },
   photoWrap: { width: PHOTO, height: PHOTO },

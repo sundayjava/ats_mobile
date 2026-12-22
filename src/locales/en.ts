@@ -168,6 +168,10 @@ export const en = {
     subs: 'Substitutions',
     bench: 'Substitutes',
     coaches: 'Coaches',
+    background: 'Background',
+    shareLineup: 'Share {{team}} line-up',
+    sharingLineup: 'Preparing the picture…',
+    shareLineupFailed: 'The picture could not be shared. Try again.',
   },
   search: {
     placeholder: 'Search clubs, competitions, highlights, news',
