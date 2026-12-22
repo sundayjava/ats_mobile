@@ -8,6 +8,7 @@ import { PlayerPhoto } from '@/components/match/player-photo';
 import type { HostView } from '@/components/xi/xi-board';
 import { Crest } from '@/components/matches/crest';
 import { groupByRow } from '@/features/match/pitch';
+import { type Frame, project, rowDepths } from '@/features/match/perspective';
 import type { PitchLook } from '@/features/match/pitchLook';
 import type { Lineup } from '@/features/match/types';
 
@@ -16,24 +17,23 @@ export const CARD = { width: 1024, height: 1280 } as const;
 const W = 360;
 const H = 450;
 
-/** One team's confirmed eleven on a 4:5 card: the keeper at the bottom, the attack at the top. Drawn only while it is being captured. */
+const FRAME: Frame = { left: 10, top: 84, width: 340, height: 336, far: 0.72 };
+
+/** One team's confirmed eleven on a 4:5 card, on a tilted pitch: the keeper at the near end, the attack at the far end. Drawn only while it is being captured. */
 function Card({ lineup, opponent, look }: { lineup: Lineup; opponent: string; look: PitchLook }) {
-  const rows = [...groupByRow(lineup.startXI)].reverse();
-  const photo = rows.length > 4 ? 38 : 44;
+  const rows = groupByRow(lineup.startXI);
+  const depths = rowDepths(rows.length);
+  const photo = rows.length > 5 ? 32 : 38;
   return (
     <View collapsable={false} style={[styles.card, { backgroundColor: look.background }]}>
-      <PitchMarkings />
-      <View style={styles.watermark}>
-        <Crest id={lineup.team.id} size={300} />
-      </View>
+      <PitchMarkings frame={FRAME} width={W} height={H} />
       <View style={styles.head}>
-        <Crest id={lineup.team.id} size={34} />
+        <Crest id={lineup.team.id} size={40} />
         <View style={{ flex: 1 }}>
+          <Text style={styles.title}>STARTING XI</Text>
           <Text numberOfLines={1} style={styles.team}>
-            {lineup.team.name}
-          </Text>
-          <Text numberOfLines={1} style={styles.sub}>
-            v {opponent}
+            {lineup.team.name.toUpperCase()}
+            <Text style={styles.sub}>{`  v ${opponent}`}</Text>
           </Text>
         </View>
         {lineup.formation ? (
@@ -42,21 +42,21 @@ function Card({ lineup, opponent, look }: { lineup: Lineup; opponent: string; lo
           </View>
         ) : null}
       </View>
-      <View style={styles.pitch}>
-        {rows.map((row, i) => (
-          <View key={i} style={styles.row}>
-            {row.map((p, j) => (
-              <View key={p.player.id ?? `${p.player.number}-${j}`} style={styles.player}>
-                <PlayerPhoto id={p.player.id} name={p.player.name} size={photo} />
-                <Text numberOfLines={2} style={styles.name}>
-                  {p.player.number !== null ? `${p.player.number} ` : ''}
-                  {p.player.name ?? ''}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ))}
-      </View>
+      {rows.map((row, i) =>
+        row.map((p, j) => {
+          const at = project(FRAME, (j + 1) / (row.length + 1), depths[i]!);
+          const size = photo * at.scale;
+          const boxW = 76 * at.scale;
+          return (
+            <View key={p.player.id ?? `${p.player.number}-${j}`} style={[styles.player, { left: at.x - boxW / 2, top: at.y - size / 2, width: boxW }]}>
+              <PlayerPhoto id={p.player.id} name={p.player.name} size={size} />
+              <Text numberOfLines={2} style={[styles.name, { fontSize: 10.5 * at.scale, lineHeight: 12 * at.scale }]}>
+                {p.player.name ?? ''}
+              </Text>
+            </View>
+          );
+        }),
+      )}
       <View style={styles.foot}>
         <Text style={styles.footText}>CONFIRMED LINE-UP</Text>
         <Text style={styles.footText}>alltimescores.com</Text>
@@ -107,16 +107,14 @@ export function useLineupShare(opponentOf: (lineup: Lineup) => string, look: Pit
 const styles = StyleSheet.create({
   offscreen: { position: 'absolute', left: -10000, top: 0, width: W, height: H },
   card: { width: W, height: H, overflow: 'hidden' },
-  watermark: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', opacity: 0.2 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 6 },
-  team: { color: '#fff', fontSize: 18, fontWeight: '800' },
-  sub: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '500' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 14 },
+  title: { color: '#fff', fontSize: 20, fontWeight: '800', letterSpacing: 4 },
+  team: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '600', letterSpacing: 1 },
+  sub: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '500', letterSpacing: 0 },
   formation: { backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   formationText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  pitch: { flex: 1, justifyContent: 'space-around', paddingVertical: 4 },
-  row: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 8 },
-  player: { flex: 1, maxWidth: 82, alignItems: 'center' },
-  name: { marginTop: 4, color: '#fff', fontSize: 10, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingBottom: 10 },
+  player: { position: 'absolute', alignItems: 'center' },
+  name: { marginTop: 2, color: '#fff', fontWeight: '600', textAlign: 'center' },
+  foot: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingBottom: 10 },
   footText: { color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
 });
