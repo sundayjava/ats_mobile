@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LineupPitch } from '@/components/match/lineup-pitch';
+import { ListAd } from '@/features/ads/ListAd';
 import { useLineupShare } from '@/components/match/lineup-share';
 import { SoftChip } from '@/components/soft-chip';
 import { Crest } from '@/components/matches/crest';
@@ -114,6 +115,7 @@ export function LineupsTab({
           </ThemedText>
         ) : null}
       </View>
+      <ListAd />
       {card}
 
       {subs.length > 0 && (
