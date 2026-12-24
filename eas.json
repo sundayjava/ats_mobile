@@ -58,6 +58,13 @@
         "ANDROID_ARCHS": "arm64-v8a"
       },
       "environment": "production"
+    },
+    "development-prod": {
+      "extends": "development",
+      "env": {
+        "APP_VARIANT": "production"
+      },
+      "environment": "production"
     }
   },
   "submit": {
