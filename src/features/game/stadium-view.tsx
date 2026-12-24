@@ -1,62 +1,36 @@
 import { Image } from 'expo-image';
-import { memo, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, type GestureResponderEvent, type LayoutChangeEvent, PanResponder, StyleSheet, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Polygon, RadialGradient, Stop } from 'react-native-svg';
+import Svg from 'react-native-svg';
 
 import { CANVAS, LAYERS, PIECES, PITCH } from './art/layers.generated';
-import { type Cell, CELL, cleanliness, createField, DOLLARS_PER_LEVEL, grow, quantise, wipe } from './mud';
+import { type LitterItem, touched } from './litter';
+import { Litter } from './litter-art';
 
-/** The pieces that are painted onto the grass itself: mud lies over these, but under everything standing on the pitch. */
+/** The pieces that are painted onto the grass itself: rubbish lies over these, but under everything standing on the pitch. */
 const SURFACE = new Set(['stripes', 'diamond', 'lines', 'logo', 'sprinklers']);
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 const START_ZOOM = 2;
 /** The brush, in dp on the screen, so it feels the same however far the stadium is zoomed. */
-const BRUSH_DP = 20;
-const GROW_EVERY_MS = 800;
-
-const pitchPoints = PITCH.map((p) => p.join(',')).join(' ');
-
-const Blob = memo(function Blob({ cx, cy, q, seed }: { cx: number; cy: number; q: number; seed: number }) {
-  if (q <= 0) return null;
-  const o = q / 4;
-  const dx = ((seed * 37) % 11) - 5;
-  const dy = ((seed * 53) % 7) - 3;
-  return (
-    <G>
-      <Circle cx={cx} cy={cy} r={CELL * 0.95} fill="url(#mud)" opacity={o} />
-      {q >= 2 ? <Circle cx={cx + dx} cy={cy + dy} r={4 + (seed % 3)} fill="#3b2614" opacity={o * 0.75} /> : null}
-    </G>
-  );
-});
+const BRUSH_DP = 16;
 
 interface Props {
   owned: readonly string[];
-  /** Called now and then with the dollars earned by wiping since the last call. */
-  onEarn: (dollars: number) => void;
-  /** Called with the cleanliness (0 to 1) whenever it changes noticeably. */
-  onClean?: (clean: number) => void;
+  /** The rubbish lying on the pitch. */
+  litter: readonly LitterItem[];
+  /** Called with the ids of pieces the player has just swept up. */
+  onPickUp: (ids: string[]) => void;
   /** Counts up each time the player asks to see the whole stadium again. */
   resetKey?: number;
 }
 
 /**
- * The player's stadium: the layered artwork, a mud layer that slowly returns on the pitch, and the touch handling.
- * One finger wipes the mud away; two fingers pinch to zoom and drag to move.
+ * The player's stadium: the layered artwork, the rubbish on the pitch, and the touch handling.
+ * One finger sweeps rubbish away; two fingers pinch to zoom and drag to move.
  */
-export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
+export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  const [cells] = useState<Cell[]>(() => createField());
-  const [q, setQ] = useState<number[]>(() => cells.map((c) => quantise(c.level)));
-  const dirty = useRef(false);
-  const unpaid = useRef(0);
-
-  const onEarnRef = useRef(onEarn);
-  const onCleanRef = useRef(onClean);
-  useEffect(() => {
-    onEarnRef.current = onEarn;
-    onCleanRef.current = onClean;
-  });
 
   /* where the stadium sits: scale s and offset (tx, ty) from centred; the base size fits the width */
   const k0 = box ? box.w / CANVAS.width : 1;
@@ -64,26 +38,24 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
   const ch = CANVAS.height * k0;
   const offY = box ? (box.h - ch) / 2 : 0;
   const view = useRef({ s: START_ZOOM, tx: 0, ty: 0 });
-  const [anim] = useState(() => ({
-    s: new Animated.Value(START_ZOOM),
-    tx: new Animated.Value(0),
-    ty: new Animated.Value(0),
-  }));
+  const [anim] = useState(() => ({ s: new Animated.Value(START_ZOOM), tx: new Animated.Value(0), ty: new Animated.Value(0) }));
   const geo = useRef({ k0, cw, ch, offY, w: 0, h: 0 });
+
+  const litterRef = useRef(litter);
+  const onPickUpRef = useRef(onPickUp);
+  /** Pieces already reported, so a slow swipe over one does not report it twice. */
+  const reported = useRef(new Set<string>());
   useEffect(() => {
-    geo.current = { k0, cw, ch, offY, w: box?.w ?? 0, h: box?.h ?? 0 };
-  }, [k0, cw, ch, offY, box]);
+    litterRef.current = litter;
+    onPickUpRef.current = onPickUp;
+  });
 
   const clamp = (s: number, tx: number, ty: number) => {
     const g = geo.current;
     const cs = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
     const mx = Math.max(0, (g.cw * cs - g.w) / 2);
     const my = Math.max(0, (g.ch * cs - g.h) / 2);
-    return {
-      s: cs,
-      tx: Math.min(mx, Math.max(-mx, tx)),
-      ty: Math.min(my, Math.max(-my, ty)),
-    };
+    return { s: cs, tx: Math.min(mx, Math.max(-mx, tx)), ty: Math.min(my, Math.max(-my, ty)) };
   };
   const apply = (s: number, tx: number, ty: number) => {
     const v = clamp(s, tx, ty);
@@ -92,15 +64,13 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
     anim.tx.setValue(v.tx);
     anim.ty.setValue(v.ty);
   };
-  const frame = () => {
-    // Opens zoomed in on the pitch, not on the sky above it.
-    const g = geo.current;
-    const pitchMidY = (PITCH[0][1] + PITCH[3][1]) / 2;
-    apply(START_ZOOM, 0, -(pitchMidY - (CANVAS.originY + CANVAS.height / 2)) * g.k0 * START_ZOOM);
-  };
+
   useEffect(() => {
     geo.current = { k0, cw, ch, offY, w: box?.w ?? 0, h: box?.h ?? 0 };
-    if (box) frame();
+    if (!box) return;
+    // Opens zoomed in on the pitch, not on the sky above it.
+    const pitchMidY = (PITCH[0][1] + PITCH[3][1]) / 2;
+    apply(START_ZOOM, 0, -(pitchMidY - (CANVAS.originY + CANVAS.height / 2)) * k0 * START_ZOOM);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [box?.w, box?.h, resetKey]);
 
@@ -113,23 +83,23 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
     return { x: px / g.k0 + CANVAS.originX, y: py / g.k0 + CANVAS.originY };
   };
 
-  const gesture = useRef<{
-    mode: 'none' | 'wipe' | 'pinch';
-    lx: number;
-    ly: number;
-    dist: number;
-    s: number;
-    px: number;
-    py: number;
-  }>({ mode: 'none', lx: 0, ly: 0, dist: 0, s: 1, px: 0, py: 0 });
+  const gesture = useRef<{ mode: 'none' | 'sweep' | 'pinch'; lx: number; ly: number; dist: number; s: number; px: number; py: number }>({
+    mode: 'none',
+    lx: 0,
+    ly: 0,
+    dist: 0,
+    s: 1,
+    px: 0,
+    py: 0,
+  });
 
-  const wipeAt = (x: number, y: number) => {
-    const v = view.current;
-    const r = BRUSH_DP / (geo.current.k0 * v.s);
-    const removed = wipe(cells, x, y, r, 0.1);
-    if (removed > 0) {
-      unpaid.current += removed * DOLLARS_PER_LEVEL;
-      dirty.current = true;
+  const sweepAt = (x: number, y: number, found: string[]) => {
+    const r = BRUSH_DP / (geo.current.k0 * view.current.s);
+    for (const item of touched(litterRef.current, x, y, r)) {
+      if (!reported.current.has(item.id)) {
+        reported.current.add(item.id);
+        found.push(item.id);
+      }
     }
   };
 
@@ -139,9 +109,7 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
     if (t.length >= 2) {
       const a = t[0];
       const b = t[1];
-      const mx = (a.locationX + b.locationX) / 2;
-      const my = (a.locationY + b.locationY) / 2;
-      const p = toCanvas(mx, my);
+      const p = toCanvas((a.locationX + b.locationX) / 2, (a.locationY + b.locationY) / 2);
       g.mode = 'pinch';
       g.dist = Math.hypot(a.locationX - b.locationX, a.locationY - b.locationY) || 1;
       g.s = view.current.s;
@@ -149,10 +117,12 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
       g.py = p.y;
     } else if (t.length === 1) {
       const p = toCanvas(t[0].locationX, t[0].locationY);
-      g.mode = 'wipe';
+      g.mode = 'sweep';
       g.lx = p.x;
       g.ly = p.y;
-      wipeAt(p.x, p.y);
+      const found: string[] = [];
+      sweepAt(p.x, p.y, found);
+      if (found.length) onPickUpRef.current(found);
     } else {
       g.mode = 'none';
     }
@@ -170,13 +140,14 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
         const t = e.nativeEvent.touches;
         const g = gesture.current;
         if ((t.length >= 2 && g.mode !== 'pinch') || (t.length === 1 && g.mode === 'pinch')) return startFrom(e);
-        if (g.mode === 'wipe' && t.length === 1) {
+        if (g.mode === 'sweep' && t.length === 1) {
           const p = toCanvas(t[0].locationX, t[0].locationY);
-          const dist = Math.hypot(p.x - g.lx, p.y - g.ly);
-          const steps = Math.max(1, Math.ceil(dist / 5));
-          for (let i = 1; i <= steps; i++) wipeAt(g.lx + ((p.x - g.lx) * i) / steps, g.ly + ((p.y - g.ly) * i) / steps);
+          const steps = Math.max(1, Math.ceil(Math.hypot(p.x - g.lx, p.y - g.ly) / 6));
+          const found: string[] = [];
+          for (let i = 1; i <= steps; i++) sweepAt(g.lx + ((p.x - g.lx) * i) / steps, g.ly + ((p.y - g.ly) * i) / steps, found);
           g.lx = p.x;
           g.ly = p.y;
+          if (found.length) onPickUpRef.current(found);
         } else if (g.mode === 'pinch' && t.length >= 2) {
           const a = t[0];
           const b = t[1];
@@ -185,10 +156,10 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
           const mx = (a.locationX + b.locationX) / 2;
           const my = (a.locationY + b.locationY) / 2;
           // Keep the point that started under the fingers under them now.
-          const geoNow = geo.current;
-          const lx = (g.px - CANVAS.originX) * geoNow.k0;
-          const ly = (g.py - CANVAS.originY) * geoNow.k0;
-          apply(s, mx - geoNow.cw / 2 - s * (lx - geoNow.cw / 2), my - geoNow.offY - geoNow.ch / 2 - s * (ly - geoNow.ch / 2));
+          const now = geo.current;
+          const lx = (g.px - CANVAS.originX) * now.k0;
+          const ly = (g.py - CANVAS.originY) * now.k0;
+          apply(s, mx - now.cw / 2 - s * (lx - now.cw / 2), my - now.offY - now.ch / 2 - s * (ly - now.ch / 2));
         }
       },
       onPanResponderRelease: () => {
@@ -199,47 +170,6 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
       },
     }),
   );
-
-  /* mud returns, and what the wiping earned is handed over in small batches */
-  useEffect(() => {
-    const id = setInterval(() => {
-      grow(cells, 3, 0.25);
-      dirty.current = true;
-    }, GROW_EVERY_MS);
-    return () => clearInterval(id);
-  }, [cells]);
-  useEffect(() => {
-    let lastClean = -1;
-    const id = setInterval(() => {
-      if (dirty.current) {
-        dirty.current = false;
-        setQ((prev) => {
-          let changed = false;
-          const next = cells.map((c, i) => {
-            const v = quantise(c.level);
-            if (v !== prev[i]) changed = true;
-            return v;
-          });
-          return changed ? next : prev;
-        });
-        const clean = cleanliness(cells);
-        if (Math.abs(clean - lastClean) >= 0.01) {
-          lastClean = clean;
-          onCleanRef.current?.(clean);
-        }
-      }
-      if (unpaid.current >= 0.01) {
-        const pay = unpaid.current;
-        unpaid.current = 0;
-        onEarnRef.current(pay);
-      }
-    }, 120);
-    return () => {
-      clearInterval(id);
-      if (unpaid.current > 0) onEarnRef.current(unpaid.current);
-      unpaid.current = 0;
-    };
-  }, [cells]);
 
   const ownedSet = new Set(owned);
   const pieces = PIECES.filter((p) => ownedSet.has(p.id));
@@ -254,13 +184,7 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
         key={id}
         source={l.source}
         contentFit="fill"
-        style={{
-          position: 'absolute',
-          left: (l.x - CANVAS.originX) * k0,
-          top: (l.y - CANVAS.originY) * k0,
-          width: l.width * k0,
-          height: l.height * k0,
-        }}
+        style={{ position: 'absolute', left: (l.x - CANVAS.originX) * k0, top: (l.y - CANVAS.originY) * k0, width: l.width * k0, height: l.height * k0 }}
       />
     );
   };
@@ -287,21 +211,9 @@ export function StadiumView({ owned, onEarn, onClean, resetKey = 0 }: Props) {
           {layer('base')}
           {surface.map((p) => layer(p.id))}
           <Svg width={cw} height={ch} viewBox={`${CANVAS.originX} ${CANVAS.originY} ${CANVAS.width} ${CANVAS.height}`} style={StyleSheet.absoluteFill}>
-            <Defs>
-              <RadialGradient id="mud" cx="50%" cy="50%" r="50%">
-                <Stop offset="0" stopColor="#5b3d22" stopOpacity="0.95" />
-                <Stop offset="0.65" stopColor="#4a2f19" stopOpacity="0.85" />
-                <Stop offset="1" stopColor="#4a2f19" stopOpacity="0" />
-              </RadialGradient>
-              <ClipPath id="pitchClip">
-                <Polygon points={pitchPoints} />
-              </ClipPath>
-            </Defs>
-            <G clipPath="url(#pitchClip)">
-              {cells.map((c, i) => (
-                <Blob key={i} cx={c.cx} cy={c.cy} q={q[i] ?? 0} seed={i} />
-              ))}
-            </G>
+            {litter.map((i) => (
+              <Litter key={i.id} kind={i.kind} x={i.x} y={i.y} angle={i.angle} />
+            ))}
           </Svg>
           {standing.map((p) => layer(p.id))}
         </Animated.View>

@@ -1,6 +1,6 @@
 import { PIECES } from '../art/layers.generated';
-import { cleanliness, createField, grow, onPitch, quantise, wipe } from '../mud';
-import { canBuy } from '../store';
+import { DOLLARS_PER_ITEM, NEXT_BATCH_MS, onPitch, sizeAt, SPOTLESS_BONUS, spawnLitter, touched } from '../litter';
+import { canBuy, useGame } from '../store';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: jest.fn(() => Promise.resolve()),
@@ -9,47 +9,63 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-describe('the pitch', () => {
-  it('knows what is on it', () => {
+describe('the litter', () => {
+  it('knows what is on the pitch', () => {
     expect(onPitch(400, 360)).toBe(true);
     expect(onPitch(50, 360)).toBe(false);
     expect(onPitch(400, 100)).toBe(false);
   });
 
-  it('starts partly muddy, with only patches that lie on the pitch', () => {
-    const cells = createField(seeded(3));
-    expect(cells.length).toBeGreaterThan(150);
-    expect(cells.every((c) => onPitch(c.cx, c.cy))).toBe(true);
-    const c = cleanliness(cells);
-    expect(c).toBeGreaterThan(0.2);
-    expect(c).toBeLessThan(0.9);
+  it('drops one of every kind, all on the pitch and apart from each other', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const items = spawnLitter(seeded(seed), 1);
+      expect(items).toHaveLength(10);
+      expect(new Set(items.map((i) => i.kind)).size).toBe(10);
+      expect(new Set(items.map((i) => i.id)).size).toBe(10);
+      expect(items.every((i) => onPitch(i.x, i.y))).toBe(true);
+    }
   });
 
-  it('wipes mud away and says how much, more at the centre of the brush', () => {
-    const cells = [
-      { cx: 400, cy: 360, level: 1 },
-      { cx: 420, cy: 360, level: 1 },
-      { cx: 600, cy: 360, level: 1 },
-    ];
-    const removed = wipe(cells, 400, 360, 30, 0.5);
-    expect(cells[0].level).toBeLessThan(cells[1].level);
-    expect(cells[2].level).toBe(1);
-    expect(removed).toBeCloseTo(1 - cells[0].level + (1 - cells[1].level), 6);
+  it('is caught by a brush that passes close, and missed by one that does not', () => {
+    const items = spawnLitter(seeded(5), 1);
+    const [a] = items;
+    expect(touched(items, a.x, a.y, 10)).toContain(a);
+    expect(touched(items, a.x + 400, a.y, 10)).not.toContain(a);
   });
 
-  it('never goes below clean or above thick mud', () => {
-    const cells = [{ cx: 400, cy: 360, level: 0.1 }];
-    expect(wipe(cells, 400, 360, 30, 5)).toBeCloseTo(0.1, 6);
-    expect(cells[0].level).toBe(0);
-    grow(cells, 50, 0.5, () => 0);
-    expect(cells[0].level).toBe(1);
+  it('looks bigger nearer the viewer', () => {
+    expect(sizeAt(460)).toBeGreaterThan(sizeAt(260));
+  });
+});
+
+describe('picking up', () => {
+  beforeEach(() => useGame.setState({ balance: 0, earned: 0, owned: [], litter: [], nextBatchAt: 0, hydrated: true }));
+
+  it('drops a batch when the pitch is clean and the wait is over, not before', () => {
+    useGame.setState({ nextBatchAt: 5000 });
+    useGame.getState().ensureBatch(1000);
+    expect(useGame.getState().litter).toHaveLength(0);
+    useGame.getState().ensureBatch(6000);
+    expect(useGame.getState().litter).toHaveLength(10);
   });
 
-  it('draws mud in quarter steps', () => {
-    expect(quantise(0)).toBe(0);
-    expect(quantise(0.1)).toBe(0);
-    expect(quantise(0.13)).toBe(1);
-    expect(quantise(1)).toBe(4);
+  it('pays for each piece, and adds the bonus for the last one', () => {
+    useGame.getState().ensureBatch(0);
+    const ids = useGame.getState().litter.map((i) => i.id);
+    expect(useGame.getState().pickUp(ids.slice(0, 3), 100)).toBe(3 * DOLLARS_PER_ITEM);
+    expect(useGame.getState().nextBatchAt).toBe(0);
+    expect(useGame.getState().pickUp(ids.slice(3), 100)).toBe(7 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
+    expect(useGame.getState().balance).toBe(10 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
+    expect(useGame.getState().nextBatchAt).toBe(100 + NEXT_BATCH_MS);
+    expect(useGame.getState().litter).toHaveLength(0);
+  });
+
+  it('pays nothing twice for the same piece', () => {
+    useGame.getState().ensureBatch(0);
+    const id = useGame.getState().litter[0].id;
+    expect(useGame.getState().pickUp([id])).toBe(DOLLARS_PER_ITEM);
+    expect(useGame.getState().pickUp([id])).toBe(0);
+    expect(useGame.getState().balance).toBe(DOLLARS_PER_ITEM);
   });
 });
 

@@ -8,7 +8,7 @@ import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
-import { formatDollars } from '@/features/game/mud';
+import { formatDollars, LITTER_KINDS } from '@/features/game/litter';
 import { Shop } from '@/features/game/shop';
 import { StadiumView } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
@@ -54,8 +54,11 @@ function Play() {
   const hydrated = useGame((s) => s.hydrated);
   const balance = useGame((s) => s.balance);
   const owned = useGame((s) => s.owned);
-  const earn = useGame((s) => s.earn);
-  const [clean, setClean] = useState<number | null>(null);
+  const litter = useGame((s) => s.litter);
+  const nextBatchAt = useGame((s) => s.nextBatchAt);
+  const pickUp = useGame((s) => s.pickUp);
+  const ensureBatch = useGame((s) => s.ensureBatch);
+  const [now, setNow] = useState(() => Date.now());
   const [shop, setShop] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [note, setNote] = useState<string | null>(null);
@@ -63,6 +66,14 @@ function Play() {
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
+  // Once a second: the countdown to the next batch, and the new batch itself when it is due.
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNow(Date.now());
+      ensureBatch();
+    }, 1000);
+    return () => clearInterval(id);
+  }, [ensureBatch]);
   useEffect(() => {
     if (!note) return;
     const id = setTimeout(() => setNote(null), 2500);
@@ -71,6 +82,8 @@ function Play() {
 
   if (!hydrated) return <Loading />;
 
+  const wait = Math.max(0, nextBatchAt - now);
+
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.stats}>
@@ -78,7 +91,9 @@ function Play() {
           <ThemedText type="small" themeColor="textSecondary">
             {t('game.cleanThePitch')}
           </ThemedText>
-          <ThemedText style={{ fontWeight: '700' }}>{clean === null ? '' : t('game.clean', { percent: Math.round(clean * 100) })}</ThemedText>
+          <ThemedText style={{ fontWeight: '700' }}>
+            {litter.length > 0 ? t('game.collected', { done: LITTER_KINDS.length - litter.length, total: LITTER_KINDS.length }) : t('game.spotless')}
+          </ThemedText>
         </View>
         <View style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText type="small" themeColor="textSecondary">
@@ -88,7 +103,15 @@ function Play() {
         </View>
       </View>
 
-      <StadiumView owned={owned} onEarn={earn} onClean={setClean} resetKey={resetKey} />
+      <StadiumView
+        owned={owned}
+        litter={litter}
+        onPickUp={(ids) => {
+          const pay = pickUp(ids);
+          if (pay > 0) setNote(t(useGame.getState().litter.length === 0 ? 'game.spotlessBonus' : 'game.picked', { amount: formatDollars(pay) }));
+        }}
+        resetKey={resetKey}
+      />
 
       {note ? (
         <View style={styles.note} pointerEvents="none">
@@ -98,7 +121,9 @@ function Play() {
 
       <View style={styles.bottom}>
         <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
-          {t('game.hint')}
+          {litter.length === 0 && wait > 0
+            ? t('game.nextLitter', { time: `${Math.floor(wait / 60000)}:${String(Math.floor((wait % 60000) / 1000)).padStart(2, '0')}` })
+            : t('game.hint')}
         </ThemedText>
         <Pressable accessibilityRole="button" onPress={() => setResetKey((k) => k + 1)} style={[styles.chip, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText style={{ fontWeight: '600' }}>{t('game.wholeStadium')}</ThemedText>

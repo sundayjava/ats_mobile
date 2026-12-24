@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import { PIECES } from './art/layers.generated';
+import { DOLLARS_PER_ITEM, LITTER_KINDS, type LitterItem, NEXT_BATCH_MS, SPOTLESS_BONUS, spawnLitter } from './litter';
 
 const KEY = 'ats.game.v1';
 
@@ -23,16 +24,38 @@ interface GameState {
   /** Everything earned so far: what the leaderboards will rank, never what was spent. */
   earned: number;
   owned: string[];
+  /** The rubbish on the pitch right now. Empty while the pitch is spotless. */
+  litter: LitterItem[];
+  /** When the next batch of rubbish is dropped (milliseconds since 1970). */
+  nextBatchAt: number;
   hydrate: () => Promise<void>;
-  earn: (amount: number) => void;
+  /** Drops a new batch if the pitch is clean and the wait is over. */
+  ensureBatch: (now?: number) => void;
+  /** Picks up the given pieces and pays for them. Returns the dollars earned, the spotless bonus included. */
+  pickUp: (ids: readonly string[], now?: number) => number;
   buy: (id: string) => BuyResult;
 }
 
-type Saved = Pick<GameState, 'balance' | 'earned' | 'owned'>;
+type Saved = Pick<GameState, 'balance' | 'earned' | 'owned' | 'litter' | 'nextBatchAt'>;
 
-const save = (s: Saved) => AsyncStorage.setItem(KEY, JSON.stringify({ balance: s.balance, earned: s.earned, owned: s.owned })).catch(() => undefined);
+const save = (s: Saved) =>
+  AsyncStorage.setItem(KEY, JSON.stringify({ balance: s.balance, earned: s.earned, owned: s.owned, litter: s.litter, nextBatchAt: s.nextBatchAt })).catch(
+    () => undefined,
+  );
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+const isLitter = (v: unknown): v is LitterItem => {
+  const i = v as Partial<LitterItem> | null;
+  return (
+    !!i &&
+    typeof i.id === 'string' &&
+    (LITTER_KINDS as readonly string[]).includes(i.kind as string) &&
+    Number.isFinite(i.x) &&
+    Number.isFinite(i.y) &&
+    Number.isFinite(i.angle)
+  );
+};
 
 /** The game's money and what the stadium owns. Kept on the phone for now; the server will become the keeper once rewards count for rankings. */
 export const useGame = create<GameState>((set, get) => ({
@@ -40,6 +63,8 @@ export const useGame = create<GameState>((set, get) => ({
   balance: 0,
   earned: 0,
   owned: [],
+  litter: [],
+  nextBatchAt: 0,
 
   async hydrate() {
     if (get().hydrated) return;
@@ -52,21 +77,39 @@ export const useGame = create<GameState>((set, get) => ({
           balance: Number.isFinite(saved.balance) ? Math.max(0, saved.balance as number) : 0,
           earned: Number.isFinite(saved.earned) ? Math.max(0, saved.earned as number) : 0,
           owned: Array.isArray(saved.owned) ? saved.owned.filter((id): id is string => typeof id === 'string' && ids.has(id)) : [],
+          litter: Array.isArray(saved.litter) ? saved.litter.filter(isLitter) : [],
+          nextBatchAt: Number.isFinite(saved.nextBatchAt) ? (saved.nextBatchAt as number) : 0,
         });
       }
     } catch {
       // Unreadable: start fresh.
     }
     set({ hydrated: true });
+    get().ensureBatch();
   },
 
-  earn(amount) {
-    if (!(amount > 0)) return;
+  ensureBatch(now = Date.now()) {
+    const { litter, nextBatchAt } = get();
+    if (litter.length > 0 || now < nextBatchAt) return;
+    set({ litter: spawnLitter(Math.random, now) });
+    void save(get());
+  },
+
+  pickUp(ids, now = Date.now()) {
+    const { litter } = get();
+    const taken = litter.filter((i) => ids.includes(i.id));
+    if (taken.length === 0) return 0;
+    const left = litter.filter((i) => !ids.includes(i.id));
+    const bonus = left.length === 0 ? SPOTLESS_BONUS : 0;
+    const pay = taken.length * DOLLARS_PER_ITEM + bonus;
     set((s) => ({
-      balance: round(s.balance + amount),
-      earned: round(s.earned + amount),
+      litter: left,
+      balance: round(s.balance + pay),
+      earned: round(s.earned + pay),
+      nextBatchAt: left.length === 0 ? now + NEXT_BATCH_MS : s.nextBatchAt,
     }));
     void save(get());
+    return pay;
   },
 
   buy(id) {

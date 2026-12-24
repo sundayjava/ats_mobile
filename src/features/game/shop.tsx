@@ -7,7 +7,7 @@ import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { type PieceGroup, PIECES } from './art/layers.generated';
-import { formatDollars } from './mud';
+import { formatDollars } from './litter';
 import { type BuyResult, canBuy, useGame } from './store';
 
 const GROUPS: PieceGroup[] = ['Pitch', 'Structure', 'Technology', 'Atmosphere', 'Outside'];
