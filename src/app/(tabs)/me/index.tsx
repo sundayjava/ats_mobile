@@ -55,6 +55,10 @@ export default function MeScreen() {
         />
       </Section>
 
+      <Section title={t('me.game')}>
+        <Row icon="star" label={t('me.game')} value={t('me.gameBalance')} divider={false} onPress={() => router.push('/me/game' as never)} />
+      </Section>
+
       <Section title={t('account.title')}>
         <Row
           icon="user"

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referee's Corner - artwork preview</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0f1419; color: #e8edf2; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 6px; }
+  p.note { color: #9aa7b4; font-size: 14px; margin: 0 0 12px; line-height: 1.45; }
+  .card { background: #18202a; border: 1px solid #263240; border-radius: 14px; padding: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 999px; border: 1px solid #33465a; background: #1f2a36; color: #e8edf2; cursor: pointer; }
+  button[aria-pressed="true"] { background: #1fa65a; border-color: #1fa65a; color: #fff; }
+  .ref-wrap { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 16px; align-items: center; }
+  @media (max-width: 640px) { .ref-wrap { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; }
+  input[type=range] { width: 100%; accent-color: #1fa65a; }
+  .lvl { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .lvl output { min-width: 190px; font-weight: 600; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .grp { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8fa0b0; margin: 14px 0 0; }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 10px 0; }
+  #count { color:#9aa7b4; font-size:14px; margin-left:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Referee's Corner: artwork preview</h1>
+  <p class="note">Working name, flat vector artwork. Tap the poses, build the stadium piece by piece, switch to night, zoom to a corner. Tell me what to change before I build the game on it.</p>
+
+  <h2>The referee</h2>
+  <div class="card ref-wrap">
+    <svg id="ref" viewBox="0 0 240 380" role="img" aria-label="Referee"></svg>
+    <div>
+      <p class="note" id="refLine"></p>
+      <div class="chips" id="poses"></div>
+    </div>
+  </div>
+
+  <h2>Your stadium</h2>
+  <div class="card">
+    <svg id="stadium" viewBox="-210 -70 1220 730" role="img" aria-label="Stadium"></svg>
+    <div class="ctl" id="views"></div>
+    <div class="ctl">
+      <button id="day" aria-pressed="true">Day</button>
+      <button id="night" aria-pressed="false">Night</button>
+      <button id="sp" aria-pressed="true">Sponsor mock-ups</button>
+      <span id="count"></span>
+    </div>
+    <div class="ctl" id="presets"></div>
+    <div id="shop"></div>
+    <p class="note" style="margin-top:14px">Every chip is a piece you would buy with dollars (hover for its placeholder price). Roof needs the main stand, crowd needs seats, and so on. The brand names are made up: sponsor mock-ups show where real companies could one day put their logo.</p>
+  </div>
+</main>
+
+<script>
+
+const NS = 'http://www.w3.org/2000/svg';
+const SK = '#f0c29a', SK2 = '#d9a679';
+
+/* ---------------- Referee ---------------- */
+const POSES = {
+  idle:    { name: 'Ready',       line: 'Standing by. This is how the referee looks when the match is quiet.', l: [8, 12], r: [8, 12], mouth: 'smile', card: null },
+  whistle: { name: 'Whistle',     line: 'Peeeep! Used to call you to the pitch to clean it.', l: [15, 25], r: [-71, 161], front: true, mouth: 'blow', card: null, whistle: true },
+  yellow:  { name: 'Yellow card', line: 'A fault. You pay the fine yourself: tap Pay fine.', l: [8, 12], r: [160, 175], mouth: 'stern', card: '#ffd21f' },
+  red:     { name: 'Red card',    line: 'Serious cheating. Locked out for the day.', l: [8, 12], r: [160, 175], mouth: 'stern', card: '#e5322d' },
+  cheer:   { name: 'Celebrate',   line: 'Level up! Stadium upgraded.', l: [150, 165], r: [150, 165], mouth: 'grin', card: null },
+  point:   { name: 'Advantage',   line: 'Play on. Used for tips and rewards.', l: [8, 12], r: [95, 95], mouth: 'smile', card: null },
+};
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function drawRef(key) {
+  const p = POSES[key];
+  const svg = document.getElementById('ref');
+  svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  const g1 = el('linearGradient', { id: 'shirtG', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: 0, 'stop-color': '#2a2f36' }, g1); el('stop', { offset: 1, 'stop-color': '#14171b' }, g1);
+  const gs = el('radialGradient', { id: 'shadow' }, defs);
+  el('stop', { offset: 0, 'stop-color': '#000', 'stop-opacity': .35 }, gs); el('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': 0 }, gs);
+
+  el('ellipse', { cx: 120, cy: 362, rx: 70, ry: 10, fill: 'url(#shadow)' }, svg);
+
+  // legs / socks
+  const legs = el('g', {}, svg);
+  for (const x of [98, 142]) {
+    el('rect', { x: x - 11, y: 244, width: 22, height: 96, rx: 8, fill: '#15181c' }, legs);
+    el('rect', { x: x - 11, y: 300, width: 22, height: 5, fill: '#ffd21f' }, legs);
+    el('rect', { x: x - 11, y: 309, width: 22, height: 3, fill: '#ffd21f' }, legs);
+    el('path', { d: `M${x - 14} 338 q14 -6 28 0 l4 14 q-18 8 -36 0 z`, fill: '#e8ecef' }, legs);
+    el('path', { d: `M${x - 17} 348 q18 -4 36 0 l2 8 q-20 5 -40 0 z`, fill: '#0b0d10' }, legs);
+  }
+  // shorts
+  el('path', { d: 'M76 214 h88 l6 46 q-14 6 -28 2 l-8 -26 l-8 26 q-14 4 -28 -2 z', fill: '#101317' }, svg);
+  el('rect', { x: 76, y: 214, width: 88, height: 6, fill: '#ffd21f' }, svg);
+
+  // arms (drawn before torso for sleeves look, then torso over)
+  const armsBack = el('g', {}, svg);
+  const frontArms = document.createElementNS(NS, 'g');
+  const L1 = 52, L2 = 46;
+  function arm(side, a1, a2, inFront) {
+    const arms = inFront ? frontArms : armsBack;
+    const sx = 120 + side * 46, sy = 126;
+    const r1 = a1 * Math.PI / 180, r2 = a2 * Math.PI / 180;
+    const jx = sx + side * L1 * Math.sin(r1), jy = sy + L1 * Math.cos(r1);
+    const hx = jx + side * L2 * Math.sin(r2), hy = jy + L2 * Math.cos(r2);
+    el('line', { x1: jx, y1: jy, x2: hx, y2: hy, stroke: SK, 'stroke-width': 15, 'stroke-linecap': 'round' }, arms);
+    el('line', { x1: sx, y1: sy, x2: jx, y2: jy, stroke: '#1d2127', 'stroke-width': 21, 'stroke-linecap': 'round' }, arms);
+    el('line', { x1: sx + (jx - sx) * .55, y1: sy + (jy - sy) * .55, x2: jx, y2: jy, stroke: '#ffd21f', 'stroke-width': 21, 'stroke-linecap': 'butt', opacity: 0 }, arms);
+    el('circle', { cx: hx, cy: hy, r: 9.5, fill: SK }, arms);
+    return { hx, hy, ang: a2 * side };
+  }
+  const left = arm(-1, p.l[0], p.l[1]);
+  const right = arm(1, p.r[0], p.r[1], !!p.front);
+
+  // torso
+  el('path', { d: 'M76 112 q44 -14 88 0 l6 108 q-50 12 -100 0 z', fill: 'url(#shirtG)' }, svg);
+  el('path', { d: 'M76 112 q44 -14 88 0 l1 14 q-45 -12 -90 0 z', fill: '#ffd21f' }, svg);
+  el('line', { x1: 120, y1: 118, x2: 120, y2: 218, stroke: '#0c0e11', 'stroke-width': 1.5 }, svg);
+  el('rect', { x: 134, y: 140, width: 18, height: 20, rx: 4, fill: '#ffd21f' }, svg);          // badge
+  el('path', { d: 'M138 146 h10 M138 151 h10 M138 156 h6', stroke: '#14171b', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, svg);
+  el('path', { d: 'M100 118 l20 22 l20 -22', fill: SK, stroke: '#ffd21f', 'stroke-width': 4, 'stroke-linejoin': 'round' }, svg); // collar+neck V
+
+  // card in hand
+  function card(h, color) {
+    const c = el('g', { transform: `translate(${h.hx} ${h.hy}) rotate(${h.ang - 180 + 180})` }, svg);
+    el('rect', { x: -9, y: -44, width: 20, height: 30, rx: 3, fill: color, stroke: 'rgba(0,0,0,.35)', 'stroke-width': 1.2 }, c);
+  }
+  if (p.card) card(right, p.card);
+
+  // head
+  el('rect', { x: 109, y: 94, width: 22, height: 22, rx: 8, fill: SK2 }, svg);
+  el('ellipse', { cx: 120, cy: 70, rx: 31, ry: 35, fill: SK }, svg);
+  el('ellipse', { cx: 89, cy: 74, rx: 5, ry: 8, fill: SK2 }, svg);
+  el('ellipse', { cx: 151, cy: 74, rx: 5, ry: 8, fill: SK2 }, svg);
+  // hair + cap line
+  el('path', { d: 'M88 62 q4 -34 32 -34 q28 0 32 34 q-8 -16 -32 -16 q-24 0 -32 16 z', fill: '#2b2118' }, svg);
+  // brows + eyes
+  const stern = p.mouth === 'stern';
+  el('path', { d: stern ? 'M101 62 l14 4 M139 62 l-14 4' : 'M101 64 q7 -4 14 0 M139 64 q-7 -4 -14 0', stroke: '#2b2118', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  el('circle', { cx: 108, cy: 74, r: 3.6, fill: '#1b1b1b' }, svg);
+  el('circle', { cx: 132, cy: 74, r: 3.6, fill: '#1b1b1b' }, svg);
+  el('path', { d: 'M120 78 q-3 8 0 10 q3 1 5 0', stroke: SK2, 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  // mouth
+  const M = { smile: 'M108 96 q12 9 24 0', grin: 'M104 94 q16 18 32 0 z', stern: 'M110 99 h20', blow: '' }[p.mouth];
+  if (p.mouth === 'blow') {
+    el('ellipse', { cx: 120, cy: 97, rx: 6, ry: 5, fill: '#7a2d2d' }, svg);
+  } else {
+    el('path', { d: M, stroke: '#7a2d2d', 'stroke-width': 3, fill: p.mouth === 'grin' ? '#fff' : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+  }
+  svg.appendChild(frontArms);
+  // whistle on a lanyard
+  el('path', { d: 'M104 116 q16 36 32 0', stroke: '#9aa3ad', 'stroke-width': 2, fill: 'none' }, svg);
+  if (p.whistle) {
+    el('rect', { x: 112, y: 92, width: 16, height: 9, rx: 4, fill: '#c0c6cc', stroke: '#6c7480' }, svg);
+    for (let i = 0; i < 3; i++) el('path', { d: `M${140 + i * 8} ${88 + i * 2} q6 ${8} 0 ${16}`, stroke: '#fff', 'stroke-width': 2, fill: 'none', opacity: 0.8 - i * 0.2, 'stroke-linecap': 'round' }, svg);
+  } else {
+    el('rect', { x: 112, y: 134, width: 16, height: 9, rx: 4, fill: '#c0c6cc', stroke: '#6c7480' }, svg);
+  }
+  document.getElementById('refLine').textContent = p.line;
+  document.querySelectorAll('#poses button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
+}
+const poseBox = document.getElementById('poses');
+for (const k in POSES) {
+  const b = document.createElement('button');
+  b.textContent = POSES[k].name; b.dataset.k = k;
+  b.onclick = () => drawRef(k);
+  poseBox.appendChild(b);
+}
+drawRef('whistle');
+
+/* ---------------- Stadium ---------------- */
+const st = document.getElementById('stadium');
+let night = false, sponsors = true;
+const on = new Set();
+const lerp = (a, b, t) => a + (b - a) * t;
+const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let defs, uidN = 0;
+const uid = p => p + (uidN++);
+const dn = (d, n) => (night ? n : d);
+
+function lg(stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) {
+  const id = uid('lg');
+  const g = el('linearGradient', { id, x1, y1, x2, y2 }, defs);
+  stops.forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 }, g));
+  return `url(#${id})`;
+}
+function rg(stops, cx = .5, cy = .5, r = .5) {
+  const id = uid('rg');
+  const g = el('radialGradient', { id, cx, cy, r }, defs);
+  stops.forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 }, g));
+  return `url(#${id})`;
+}
+function pattern(w, h, draw) {
+  const id = uid('pt');
+  const p = el('pattern', { id, width: w, height: h, patternUnits: 'userSpaceOnUse' }, defs);
+  draw(p);
+  return `url(#${id})`;
+}
+const BR = ['Nova', 'Zenith', 'Volt', 'Fresho', 'Orbit', 'Turbo'];
+const BC = ['#e5322d', '#1f7ae0', '#ffd21f', '#1fa65a', '#ff7a1a', '#8a3ffc'];
+const sp = t => (sponsors ? t : '');
+
+/* geometry */
+const TL = [270, 250], TR = [530, 250], BRt = [690, 470], BLt = [110, 470];
+const xl = y => lerp(TL[0], BLt[0], (y - 250) / 220), xr = y => lerp(TR[0], BRt[0], (y - 250) / 220);
+const rowsB = 9;
+const backRow = i => ({ y: 250 - i * 13, x0: lerp(250, 205, i / rowsB), x1: lerp(550, 595, i / rowsB) });
+const sideRow = (side, k) => { const dx = 15 * k, dy = 8 * k; return side < 0 ? [[270 - dx, 250 - dy], [110 - dx * 1.45, 470 - dy * 1.5]] : [[530 + dx, 250 - dy], [690 + dx * 1.45, 470 - dy * 1.5]]; };
+const poly = pts => pts.map(p => p.join(',')).join(' ');
+
+function person(g, x, y, s, shirt, skin = '#f0c29a') {
+  el('ellipse', { cx: x, cy: y + 1, rx: 2.6 * s, ry: .8 * s, fill: 'rgba(0,0,0,.25)' }, g);
+  el('rect', { x: x - 2 * s, y: y - 7 * s, width: 4 * s, height: 7 * s, rx: 1.2 * s, fill: shirt }, g);
+  el('circle', { cx: x, cy: y - 9 * s, r: 2.3 * s, fill: skin }, g);
+}
+function car(g, x, y, s, color, flip) {
+  const f = flip ? -1 : 1;
+  const c = el('g', { transform: `translate(${x} ${y}) scale(${s * f} ${s})` }, g);
+  el('ellipse', { cx: 0, cy: 4, rx: 17, ry: 3, fill: 'rgba(0,0,0,.3)' }, c);
+  el('path', { d: 'M-17 0 q0 -7 5 -8 l5 -1 q4 -7 10 -7 h8 q6 0 9 7 l5 2 q4 1 4 7 v3 h-46z', fill: color }, c);
+  el('path', { d: 'M-5 -8 q3 -6 8 -6 h6 q4 0 7 6z', fill: 'rgba(190,225,255,.85)' }, c);
+  el('path', { d: 'M-17 -2 h46 v2 h-46z', fill: 'rgba(0,0,0,.18)' }, c);
+  for (const wx of [-9, 12]) { el('circle', { cx: wx, cy: 2, r: 4.2, fill: '#15181c' }, c); el('circle', { cx: wx, cy: 2, r: 1.8, fill: '#9aa3ad' }, c); }
+}
+function tree(g, x, y, s) {
+  el('ellipse', { cx: x, cy: y, rx: 14 * s, ry: 4 * s, fill: 'rgba(0,0,0,.22)' }, g);
+  el('rect', { x: x - 2 * s, y: y - 14 * s, width: 4 * s, height: 14 * s, fill: '#5a3d22' }, g);
+  const c = rg([[0, dn('#4fae52', '#1b4a2a')], [1, dn('#27763a', '#0f2f1b')]], .4, .35, .7);
+  el('ellipse', { cx: x, cy: y - 24 * s, rx: 15 * s, ry: 17 * s, fill: c }, g);
+  el('ellipse', { cx: x - 7 * s, cy: y - 19 * s, rx: 9 * s, ry: 10 * s, fill: dn('#2f8a3f', '#143a22'), opacity: .6 }, g);
+}
+function flag(g, x, y, h, color) {
+  el('line', { x1: x, y1: y, x2: x, y2: y - h, stroke: '#cfd5da', 'stroke-width': 1.3 }, g);
+  el('path', { d: `M${x} ${y - h} q${h * .35} ${-h * .12} ${h * .55} 0 q${-h * .2} ${h * .18} ${-h * .55} ${h * .22}z`, fill: color }, g);
+}
+function label(g, x, y, t, size, fill, anchor = 'middle', weight = 700) {
+  if (!t) return;
+  const e = el('text', { x, y, 'text-anchor': anchor, 'font-family': 'system-ui,Arial,sans-serif', 'font-size': size, 'font-weight': weight, fill }, g);
+  e.textContent = t;
+}
+function building(g, x, y, w, h, wall, opts = {}) {
+  el('rect', { x, y, width: w, height: h, fill: lg([[0, wall], [1, opts.dark ?? '#9aa5b0']], 0, 0, 1, 1) }, g);
+  el('rect', { x, y, width: w, height: 5, fill: opts.roof ?? '#6a737c' }, g);
+  el('rect', { x: x + w - 8, y, width: 8, height: h, fill: 'rgba(0,0,0,.16)' }, g);
+}
+function windows(g, x, y, cols, rows, cw, ch, gx, gy, lit) {
+  const r = rng(5);
+  for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) {
+    const isLit = night && r() > .35;
+    el('rect', { x: x + c * (cw + gx), y: y + q * (ch + gy), width: cw, height: ch, fill: isLit ? '#ffd98a' : dn('#7fb6e6', '#27395c'), opacity: isLit ? 1 : .9 }, g);
+    if (!night) el('rect', { x: x + c * (cw + gx), y: y + q * (ch + gy), width: cw, height: ch * .35, fill: '#fff', opacity: .25 }, g);
+  }
+}
+function seatPattern(c1, c2) {
+  return pattern(10, 11, p => {
+    el('rect', { width: 10, height: 11, fill: dn('#5b6670', '#1e262e') }, p);
+    for (const x of [0.5, 5.5]) {
+      el('rect', { x, y: 1, width: 4, height: 5, rx: 1, fill: c1 }, p);
+      el('rect', { x, y: 6, width: 4, height: 3.4, rx: 1, fill: c2 }, p);
+    }
+  });
+}
+
+/* the catalogue: draw order is the array order */
+const ITEMS = [];
+const add = (id, name, group, needs, draw, cost) => ITEMS.push({ id, name, group, needs: needs || [], draw, cost });
+
+/* ---- Pitch ---- */
+add('stripes', 'Mowed stripes', 'Pitch', [], g => {
+  el('polygon', { points: poly([TL, TR, BRt, BLt]), fill: rg([[0, dn('#4fb85d', '#1c6a36')], [1, dn('#2f8a3f', '#0f4224')]], .5, .5, .75) }, g);
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const y0 = 250 + i * 22, y1 = y0 + 22;
+    el('polygon', { points: poly([[xl(y0), y0], [xr(y0), y0], [xr(y1), y1], [xl(y1), y1]]), fill: i % 2 ? dn('rgba(255,255,255,.10)', 'rgba(120,255,160,.07)') : dn('rgba(0,40,0,.10)', 'rgba(0,0,0,.18)') }, g);
+  }
+}, 150);
+add('diamond', 'Diamond pattern', 'Pitch', ['stripes'], g => {
+  const cp = uid('cp');
+  const c = el('clipPath', { id: cp }, defs); el('polygon', { points: poly([TL, TR, BRt, BLt]) }, c);
+  const gg = el('g', { 'clip-path': `url(#${cp})` }, g);
+  for (let i = -12; i < 26; i++) {
+    const x = 120 + i * 30;
+    if (i % 2) el('polygon', { points: poly([[x, 250], [x + 28, 250], [x + 28 - 190, 470], [x - 190, 470]]), fill: 'rgba(255,255,255,.09)' }, gg);
+    if (i % 2) el('polygon', { points: poly([[x, 250], [x + 28, 250], [x + 28 + 190, 470], [x + 190, 470]]), fill: 'rgba(0,30,0,.09)' }, gg);
+  }
+}, 250);
+add('lines', 'Pitch markings', 'Pitch', [], g => {
+  const w = { stroke: '#fff', 'stroke-width': 2.2, fill: 'none', opacity: .93 };
+  el('polygon', { points: poly([TL, TR, BRt, BLt]), ...w }, g);
+  el('line', { x1: xl(360), y1: 360, x2: xr(360), y2: 360, ...w }, g);
+  el('ellipse', { cx: 400, cy: 360, rx: 62, ry: 21, ...w }, g);
+  el('circle', { cx: 400, cy: 360, r: 2.6, fill: '#fff' }, g);
+  const box = (ya, yb, f) => { const x = (y, t) => lerp(xl(y), xr(y), t); el('polygon', { points: poly([[x(ya, f), ya], [x(ya, 1 - f), ya], [x(yb, 1 - f), yb], [x(yb, f), yb]]), ...w }, g); };
+  box(250, 292, .26); box(250, 268, .39); box(470, 424, .22); box(470, 448, .35);
+  el('path', { d: 'M360 292 q40 22 80 0', ...w }, g);
+  el('path', { d: 'M338 424 q62 -34 124 0', ...w }, g);
+}, 100);
+add('logo', 'Centre-circle crest', 'Pitch', ['lines'], g => {
+  const c = el('g', { transform: 'translate(400 360) scale(1 .34)' }, g);
+  el('circle', { r: 34, fill: 'rgba(255,255,255,.14)' }, c);
+  el('path', { d: 'M-22 -24 h44 v26 q0 20 -22 28 q-22 -8 -22 -28z', fill: dn('#ffd21f', '#f1c40f'), stroke: '#fff', 'stroke-width': 3 }, c);
+  label(c, 0, 8, 'ATS', 22, '#14171b');
+}, 300);
+add('sprinklers', 'Sprinklers', 'Pitch', [], g => {
+  for (const [x, y] of [[230, 300], [570, 300], [160, 420], [640, 420]]) {
+    for (let k = -3; k <= 3; k++) el('path', { d: `M${x} ${y} q${k * 7} -26 ${k * 13} 4`, stroke: 'rgba(210,240,255,.85)', 'stroke-width': 1.4, fill: 'none' }, g);
+    el('circle', { cx: x, cy: y, r: 2.6, fill: '#99a3ad' }, g);
+  }
+}, 120);
+add('goals', 'Goals with nets', 'Pitch', [], g => {
+  const net = pattern(5, 5, p => el('path', { d: 'M0 0 L5 5 M5 0 L0 5', stroke: 'rgba(255,255,255,.55)', 'stroke-width': .6 }, p));
+  el('rect', { x: 366, y: 232, width: 68, height: 18, fill: net, opacity: .9 }, g);
+  el('path', { d: 'M366 250 v-18 h68 v18', stroke: '#fff', 'stroke-width': 3, fill: 'none', 'stroke-linejoin': 'round' }, g);
+  el('rect', { x: 366, y: 232, width: 68, height: 3, fill: 'rgba(0,0,0,.18)' }, g);
+  el('rect', { x: 338, y: 462, width: 124, height: 30, fill: net }, g);
+  el('path', { d: 'M338 492 v-30 h124 v30', stroke: '#fff', 'stroke-width': 4, fill: 'none', 'stroke-linejoin': 'round' }, g);
+  el('path', { d: 'M338 492 l-14 8 M462 492 l14 8', stroke: 'rgba(255,255,255,.6)', 'stroke-width': 1.4 }, g);
+}, 100);
+add('corners', 'Corner flags', 'Pitch', [], g => {
+  flag(g, 270, 250, 16, '#ffd21f'); flag(g, 530, 250, 16, '#ffd21f'); flag(g, 110, 470, 26, '#ffd21f'); flag(g, 690, 470, 26, '#ffd21f');
+}, 40);
+add('led', 'LED advert boards', 'Pitch', [], g => {
+  const board = (x, y, w, h, i) => {
+    el('rect', { x, y, width: w, height: h, fill: lg([[0, BC[i % 6]], [1, '#14171b']], 0, 0, 0, 1.4) }, g);
+    el('rect', { x, y, width: w, height: h * .4, fill: 'rgba(255,255,255,.22)' }, g);
+    label(g, x + w / 2, y + h * .78, sp(BR[i % 6].toUpperCase()), h * .66, '#fff');
+  };
+  for (let i = 0; i < 8; i++) board(278 + i * 31.5, 243, 30, 8, i);
+  for (let i = 0; i < 11; i++) board(100 + i * 51, 473, 49, 11, i + 2);
+  for (const side of [-1, 1]) for (let k = 0; k < 5; k++) {
+    const t = (k + .5) / 5; const y = lerp(262, 460, t); const x = side < 0 ? xl(y) - 12 : xr(y) + 2;
+    el('rect', { x, y, width: 10, height: 18, fill: BC[(k + 1) % 6], opacity: .95 }, g);
+  }
+}, 400);
+add('dugouts', 'Dugouts', 'Pitch', [], g => {
+  for (const x of [128, 580]) {
+    el('rect', { x: x - 4, y: 486, width: 100, height: 3, fill: 'rgba(0,0,0,.25)' }, g);
+    el('path', { d: `M${x} 505 v-20 q0 -6 6 -6 h72 q6 0 6 6 v20z`, fill: lg([[0, '#3b4a5b'], [1, '#1c242e']]) }, g);
+    el('path', { d: `M${x - 3} 484 q43 -12 90 0 v5 h-90z`, fill: 'rgba(180,215,240,.55)', stroke: '#8fa3b5', 'stroke-width': 1 }, g);
+    for (let i = 0; i < 6; i++) el('rect', { x: x + 6 + i * 13, y: 492, width: 9, height: 8, rx: 2, fill: ['#e5322d', '#fff'][i % 2] }, g);
+  }
+}, 200);
+add('tunnel', 'Player tunnel', 'Pitch', [], g => {
+  el('path', { d: 'M388 506 v-18 q0 -9 12 -9 q12 0 12 9 v18z', fill: '#0b0e12' }, g);
+  el('path', { d: 'M376 508 v-22 q0 -16 24 -16 q24 0 24 16 v22', stroke: '#8a949e', 'stroke-width': 5, fill: 'none' }, g);
+  el('path', { d: 'M368 486 q32 -22 64 0 l-4 6 q-28 -16 -56 0z', fill: 'rgba(150,200,235,.7)', stroke: '#c7d3dd', 'stroke-width': 1.3 }, g);
+  label(g, 400, 477, 'PLAYERS', 5, '#fff', 'middle', 800);
+}, 350);
+add('crew', 'Photographers & ball boys', 'Pitch', ['led'], g => {
+  for (let i = 0; i < 6; i++) { const x = 160 + i * 38 + (i > 2 ? 150 : 0); person(g, x, 500, 1.1, '#e8edf2'); el('rect', { x: x - 3, y: 487, width: 6, height: 3, fill: '#222' }, g); el('rect', { x: x - 1.5, y: 484, width: 4, height: 8, fill: '#444' }, g); }
+  for (const [x, y] of [[300, 470], [500, 470], [150, 340]]) person(g, x, y, 1.1, '#ffd21f');
+  for (const [x, y] of [[450, 496], [760, 480]]) person(g, x, y, 1.15, '#e5322d');
+}, 180);
+add('mascot', 'Mascot', 'Pitch', [], g => {
+  const c = el('g', { transform: 'translate(330 440)' }, g);
+  el('ellipse', { cx: 0, cy: 2, rx: 14, ry: 4, fill: 'rgba(0,0,0,.3)' }, c);
+  el('rect', { x: -8, y: -22, width: 16, height: 22, rx: 6, fill: '#e5322d' }, c);
+  el('circle', { cx: 0, cy: -32, r: 13, fill: '#8b5a2b' }, c);
+  el('circle', { cx: -9, cy: -42, r: 5, fill: '#8b5a2b' }, c); el('circle', { cx: 9, cy: -42, r: 5, fill: '#8b5a2b' }, c);
+  el('ellipse', { cx: 0, cy: -29, rx: 7, ry: 5.5, fill: '#e8c99b' }, c);
+  el('circle', { cx: -4, cy: -35, r: 1.7, fill: '#111' }, c); el('circle', { cx: 4, cy: -35, r: 1.7, fill: '#111' }, c);
+  el('circle', { cx: 0, cy: -30, r: 1.7, fill: '#111' }, c);
+  el('path', { d: 'M-8 -18 l-12 -10 M8 -18 l12 -10', stroke: '#8b5a2b', 'stroke-width': 5, 'stroke-linecap': 'round' }, c);
+}, 250);
+add('cameras', 'Pitch-side cameras', 'Pitch', [], g => {
+  for (const [x, y, s] of [[236, 262, 1], [564, 262, 1], [120, 456, 1.35], [682, 456, 1.35]]) {
+    const c = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, g);
+    el('path', { d: 'M0 0 l-7 14 M0 0 l7 14 M0 0 v14', stroke: '#2b323a', 'stroke-width': 1.6 }, c);
+    el('rect', { x: -8, y: -9, width: 16, height: 9, rx: 2, fill: '#1b2026', stroke: '#6a737c' }, c);
+    el('rect', { x: 8, y: -7, width: 7, height: 5, fill: '#0b0e12' }, c);
+    el('circle', { cx: 12, cy: -4.5, r: 1.6, fill: '#79c6ff' }, c);
+  }
+}, 220);
+add('var', 'VAR booth', 'Pitch', [], g => {
+  el('rect', { x: 612, y: 486, width: 24, height: 18, rx: 2, fill: '#1c242e', stroke: '#8fa3b5' }, g);
+  el('rect', { x: 614, y: 488, width: 20, height: 9, fill: '#3cb4ff' }, g);
+  label(g, 624, 502.5, 'VAR', 4.5, '#fff');
+}, 300);
+
+/* ---- Structure ---- */
+add('mainStand', 'Main stand', 'Structure', [], g => {
+  // shadow cast over the pitch
+  el('polygon', { points: poly([[270, 250], [530, 250], [lerp(530, 690, .18), 290], [lerp(270, 110, .18), 290]]), fill: lg([[0, '#000', .34], [1, '#000', 0]]) }, g);
+  const a = backRow(0), z = backRow(rowsB);
+  el('polygon', { points: poly([[a.x0, a.y], [a.x1, a.y], [z.x1, z.y], [z.x0, z.y]]), fill: dn('#a3adb7', '#2c3540') }, g);
+  for (let i = 0; i < rowsB; i++) {
+    const r0 = backRow(i), r1 = backRow(i + 1);
+    el('polygon', { points: poly([[r0.x0, r0.y], [r0.x1, r0.y], [r1.x1, r1.y], [r1.x0, r1.y]]), fill: lg([[0, i % 2 ? dn('#b1bac3', '#39434f') : dn('#9ba6b1', '#2e3843')], [1, dn('#8a95a0', '#242d37')]]) }, g);
+    el('line', { x1: r0.x0, y1: r0.y, x2: r0.x1, y2: r0.y, stroke: 'rgba(255,255,255,.28)', 'stroke-width': 1 }, g);
+  }
+  for (let k = 1; k < 8; k++) { const t = k / 8; el('line', { x1: lerp(a.x0, a.x1, t), y1: a.y, x2: lerp(z.x0, z.x1, t), y2: z.y, stroke: 'rgba(40,50,60,.38)', 'stroke-width': 3.2 }, g); el('line', { x1: lerp(a.x0, a.x1, t), y1: a.y, x2: lerp(z.x0, z.x1, t), y2: z.y, stroke: 'rgba(255,255,255,.25)', 'stroke-width': 1, 'stroke-dasharray': '2 2' }, g); }
+  const rr = backRow(3.4);
+  for (const t of [.12, .31, .5, .69, .88]) { const x = lerp(rr.x0, rr.x1, t); el('path', { d: `M${x - 8} ${rr.y + 2} v-9 q8 -8 16 0 v9z`, fill: '#090b0e', stroke: dn('#6f7a85', '#46505c'), 'stroke-width': 1.6 }, g); }
+  el('rect', { x: a.x0 - 6, y: 248, width: a.x1 - a.x0 + 12, height: 5, fill: dn('#7d8791', '#232b34') }, g);
+}, 800);
+add('sideStands', 'Side stands', 'Structure', ['mainStand'], g => {
+  for (const side of [-1, 1]) {
+    el('polygon', { points: poly([[...sideRow(side, 0)[0]], [...sideRow(side, 0)[1]], [...sideRow(side, 1)[1]], [...sideRow(side, 1)[0]]]), fill: 'rgba(0,0,0,.2)' }, g);
+    for (let k = 1; k <= 6; k++) {
+      const a = sideRow(side, k), b = sideRow(side, k + 1);
+      el('polygon', { points: poly([a[0], a[1], b[1], b[0]]), fill: lg([[0, k % 2 ? dn('#b1bac3', '#39434f') : dn('#9ba6b1', '#2e3843')], [1, dn('#8a95a0', '#242d37')]]) }, g);
+      el('line', { x1: a[0][0], y1: a[0][1], x2: a[1][0], y2: a[1][1], stroke: 'rgba(255,255,255,.25)', 'stroke-width': 1 }, g);
+    }
+    for (let q = 1; q < 6; q++) { const t = q / 6; const a = sideRow(side, 1), b = sideRow(side, 7); el('line', { x1: lerp(a[0][0], a[1][0], t), y1: lerp(a[0][1], a[1][1], t), x2: lerp(b[0][0], b[1][0], t), y2: lerp(b[0][1], b[1][1], t), stroke: 'rgba(40,50,60,.35)', 'stroke-width': 2.6 }, g); }
+  }
+}, 700);
+add('frontStand', 'Fourth stand', 'Structure', ['mainStand'], g => {
+  el('polygon', { points: poly([[70, 500], [730, 500], [730, 584], [70, 584]]), fill: 'rgba(0,0,0,.2)' }, g);
+  for (let i = 0; i < 5; i++) {
+    const y0 = 500 + i * 17, y1 = y0 + 17, xa = lerp(70, 20, i / 5), xb = lerp(70, 20, (i + 1) / 5);
+    el('polygon', { points: poly([[xa, y0], [800 - xa, y0], [800 - xb, y1], [xb, y1]]), fill: lg([[0, i % 2 ? dn('#b1bac3', '#39434f') : dn('#9ba6b1', '#2e3843')], [1, dn('#8a95a0', '#242d37')]]) }, g);
+  }
+  el('rect', { x: 0, y: 584, width: 800, height: 16, fill: lg([[0, dn('#7b8793', '#222a33')], [1, dn('#5a6570', '#10151a')]]) }, g);
+}, 900);
+add('seats', 'Club-colour seats', 'Structure', ['mainStand'], g => {
+  const red = seatPattern('#e5322d', '#b82320'), blue = seatPattern('#2a6fd0', '#1c4f98');
+  for (let i = 0; i < rowsB; i++) {
+    const r0 = backRow(i), r1 = backRow(i + 1);
+    el('polygon', { points: poly([[r0.x0 + 2, r0.y - 1], [r0.x1 - 2, r0.y - 1], [r1.x1 - 2, r1.y + 1], [r1.x0 + 2, r1.y + 1]]), fill: i < 5 ? red : blue, opacity: dn(1, .75) }, g);
+    el('polygon', { points: poly([[r0.x0 + 2, r0.y - 1], [r0.x1 - 2, r0.y - 1], [r1.x1 - 2, r1.y + 1], [r1.x0 + 2, r1.y + 1]]), fill: lg([[0, '#fff', .0], [1, '#000', .26]]) }, g);
+  }
+  const a = backRow(0), z = backRow(rowsB);
+  for (let k = 1; k < 8; k++) { const t = k / 8; el('line', { x1: lerp(a.x0, a.x1, t), y1: a.y, x2: lerp(z.x0, z.x1, t), y2: z.y, stroke: dn('#bfc7cf', '#59636e'), 'stroke-width': 3 }, g); }
+  const stripe = backRow(4.9); el('polygon', { points: poly([[stripe.x0, stripe.y], [stripe.x1, stripe.y], [backRow(5.2).x1, backRow(5.2).y], [backRow(5.2).x0, backRow(5.2).y]]), fill: '#fff', opacity: .85 }, g);
+  if (on.has('sideStands')) for (const side of [-1, 1]) for (let k = 1; k <= 6; k++) {
+    const a2 = sideRow(side, k), b2 = sideRow(side, k + 1);
+    el('polygon', { points: poly([[a2[0][0], a2[0][1] - 1], [a2[1][0], a2[1][1] - 1], [b2[1][0], b2[1][1] + 1], [b2[0][0], b2[0][1] + 1]]), fill: k < 4 ? red : blue, opacity: dn(1, .75) }, g);
+    el('polygon', { points: poly([a2[0], a2[1], b2[1], b2[0]]), fill: lg([[0, '#fff', 0], [1, '#000', .28]]) }, g);
+  }
+  if (on.has('frontStand')) for (let i = 0; i < 5; i++) {
+    const y0 = 500 + i * 17, xa = lerp(70, 20, i / 5), xb = lerp(70, 20, (i + 1) / 5);
+    el('polygon', { points: poly([[xa + 2, y0 + 1], [798 - xa, y0 + 1], [798 - xb, y0 + 16], [xb + 2, y0 + 16]]), fill: i < 3 ? red : blue, opacity: dn(1, .75) }, g);
+    el('polygon', { points: poly([[xa, y0], [800 - xa, y0], [800 - xb, y0 + 17], [xb, y0 + 17]]), fill: lg([[0, '#fff', 0], [1, '#000', .28]]) }, g);
+  }
+}, 600);
+add('vip', 'Executive boxes', 'Structure', ['mainStand'], g => {
+  const top = backRow(rowsB);
+  const x0 = top.x0 - 14, x1 = top.x1 + 14, y0 = top.y - 24, y1 = top.y + 2;
+  el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: lg([[0, '#2d3946'], [1, '#141a21']]) }, g);
+  const n = 18, w = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) {
+    const lit = night && i % 3 !== 1;
+    el('rect', { x: x0 + i * w + 1.6, y: y0 + 4, width: w - 3.2, height: 13, fill: lit ? '#ffd98a' : lg([[0, '#bfe1ff', .95], [1, '#5f93c4', .95]]), opacity: .95 }, g);
+    el('rect', { x: x0 + i * w + 1.6, y: y0 + 4, width: w - 3.2, height: 4, fill: '#fff', opacity: .3 }, g);
+  }
+  el('rect', { x: x0, y: y1 - 4, width: x1 - x0, height: 3, fill: '#9aa3ad' }, g);
+}, 700);
+add('glass', 'Glass wind-screens', 'Structure', ['mainStand'], g => {
+  const a = backRow(0);
+  el('polygon', { points: poly([[a.x0 - 4, 250], [a.x1 + 4, 250], [a.x1 + 4, 244], [a.x0 - 4, 244]]), fill: 'rgba(190,225,255,.5)', stroke: '#e3f1ff', 'stroke-width': .8 }, g);
+}, 90);
+add('roof', 'Roof', 'Structure', ['mainStand'], g => {
+  const top = backRow(rowsB);
+  el('polygon', { points: poly([[top.x0 - 18, top.y - 16], [top.x1 + 18, top.y - 16], [top.x1 + 40, 250 - 40], [top.x0 - 40, 250 - 40]]), fill: lg([[0, 'rgba(0,0,0,.0)'], [1, 'rgba(0,0,0,.35)']]) }, g);
+  for (let i = 0; i <= 10; i++) { const x = lerp(top.x0 - 14, top.x1 + 14, i / 10); el('line', { x1: x, y1: top.y - 16, x2: x, y2: 250 - 44, stroke: dn('#5e6770', '#3a434d'), 'stroke-width': 3.2 }, g); }
+  el('polygon', { points: poly([[top.x0 - 18, top.y - 22], [top.x1 + 18, top.y - 22], [top.x1 + 40, top.y - 56], [top.x0 - 40, top.y - 56]]), fill: lg([[0, dn('#f2f5f8', '#5b6672')], [1, dn('#aab3bc', '#2b333c')]]) }, g);
+  for (let i = 1; i < 14; i++) { const t = i / 14; el('line', { x1: lerp(top.x0 - 18, top.x1 + 18, t), y1: top.y - 22, x2: lerp(top.x0 - 40, top.x1 + 40, t), y2: top.y - 56, stroke: 'rgba(60,70,80,.25)', 'stroke-width': 1 }, g); }
+  el('polygon', { points: poly([[top.x0 - 18, top.y - 22], [top.x1 + 18, top.y - 22], [top.x1 + 18, top.y - 15], [top.x0 - 18, top.y - 15]]), fill: dn('#79838d', '#20272f') }, g);
+  el('rect', { x: top.x0 - 40, y: top.y - 58, width: top.x1 - top.x0 + 80, height: 4, fill: '#ffd21f' }, g);
+  if (on.has('sideStands')) for (const side of [-1, 1]) {
+    el('polygon', { points: side < 0 ? '216,220 168,214 40,420 92,428' : '584,220 632,214 760,420 708,428', fill: lg([[0, dn('#f2f5f8', '#5b6672')], [1, dn('#aab3bc', '#2b333c')]], 0, 0, 1, 1), opacity: .97 }, g);
+    el('polygon', { points: side < 0 ? '168,214 216,220 216,227 168,221' : '632,214 584,220 584,227 632,221', fill: dn('#79838d', '#20272f') }, g);
+    for (let i = 1; i < 8; i++) { const t = i / 8; const A = side < 0 ? [lerp(216, 92, t), lerp(220, 428, t)] : [lerp(584, 708, t), lerp(220, 428, t)], B = side < 0 ? [lerp(168, 40, t), lerp(214, 420, t)] : [lerp(632, 760, t), lerp(214, 420, t)]; el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: 'rgba(60,70,80,.25)', 'stroke-width': 1 }, g); }
+  }
+}, 1000);
+add('sign', 'Stadium name sign', 'Structure', ['roof'], g => {
+  const top = backRow(rowsB);
+  label(g, 400, top.y - 33, 'ALL TIME SCORES ARENA', 15, dn('#222a33', '#ffd21f'), 'middle', 800);
+}, 250);
+
+/* ---- Technology ---- */
+add('scoreboard', 'Scoreboard', 'Technology', ['mainStand'], g => {
+  g.setAttribute('transform', 'translate(0 -32)');
+  el('rect', { x: 395, y: 78, width: 10, height: 32, fill: '#555d66' }, g);
+  el('rect', { x: 316, y: 40, width: 168, height: 54, rx: 6, fill: '#0c0f12', stroke: '#4a525b', 'stroke-width': 3 }, g);
+  const dots = pattern(3, 3, p => el('circle', { cx: 1.5, cy: 1.5, r: .55, fill: 'rgba(255,255,255,.18)' }, p));
+  el('rect', { x: 320, y: 44, width: 160, height: 46, rx: 3, fill: dots }, g);
+  const t = el('text', { x: 400, y: 66, 'text-anchor': 'middle', 'font-family': 'ui-monospace,Menlo,monospace', 'font-size': 17, 'font-weight': 700, fill: '#ffb21f' }, g); t.textContent = 'HOME 2 - 1 AWAY';
+  const t2 = el('text', { x: 400, y: 84, 'text-anchor': 'middle', 'font-family': 'ui-monospace,Menlo,monospace', 'font-size': 12, fill: '#3cff7a' }, g); t2.textContent = "67'";
+  el('rect', { x: 316, y: 40, width: 168, height: 10, rx: 5, fill: 'rgba(255,255,255,.08)' }, g);
+}, 500);
+add('giantScreen', 'Giant screen', 'Technology', ['sideStands'], g => {
+  for (const x of [118]) {
+    el('line', { x1: x + 8, y1: 232, x2: x + 8, y2: 190, stroke: '#4a525b', 'stroke-width': 4 }, g);
+    el('line', { x1: x + 48, y1: 232, x2: x + 48, y2: 190, stroke: '#4a525b', 'stroke-width': 4 }, g);
+    el('rect', { x, y: 142, width: 60, height: 46, rx: 4, fill: '#0b0e12', stroke: '#5a636c', 'stroke-width': 2.4 }, g);
+    el('rect', { x: x + 3, y: 145, width: 54, height: 40, fill: lg([[0, dn('#3c9cff', '#2f78c8')], [1, dn('#1aa84d', '#12683a')]]) }, g);
+    label(g, x + 30, 168, sp('REPLAY'), 9, '#fff', 'middle', 800);
+    el('circle', { cx: x + 30, cy: 176, r: 4, fill: '#fff' }, g);
+    el('rect', { x: x + 3, y: 145, width: 54, height: 12, fill: 'rgba(255,255,255,.15)' }, g);
+  }
+}, 600);
+add('floodlights', 'Floodlights', 'Technology', [], g => {
+  const towers = [[150, 215, 70], [650, 215, 70], [40, 520, 300], [760, 520, 300]];
+  towers.forEach(([x, yb, yt], i) => {
+    const big = i > 1;
+    if (night) {
+      const from = [x - 40, yt + 20], to = i % 2 ? [x - 300, 440] : [x + 300, 440];
+      el('polygon', { points: poly([[x - 28, yt + 36], [x + 28, yt + 36], [lerp(to[0], 400, .9) + 160, 470], [lerp(to[0], 400, .9) - 160, 470]]), fill: lg([[0, '#fff7c2', .5], [1, '#fff7c2', 0]]) }, g);
+    }
+    el('line', { x1: x, y1: yb, x2: x, y2: yt, stroke: dn('#7b858f', '#4a535c'), 'stroke-width': big ? 8 : 5 }, g);
+    el('line', { x1: x - (big ? 7 : 4), y1: yb, x2: x, y2: yt, stroke: dn('#a3acb5', '#59636d'), 'stroke-width': 1.6 }, g);
+    el('line', { x1: x + (big ? 7 : 4), y1: yb, x2: x, y2: yt, stroke: dn('#a3acb5', '#59636d'), 'stroke-width': 1.6 }, g);
+    for (let q = 1; q < 5; q++) { const y = lerp(yb, yt, q / 5); el('line', { x1: x - (big ? 7 : 4) * (1 - q / 5), y1: y, x2: x + (big ? 7 : 4) * (1 - q / 5), y2: y, stroke: dn('#a3acb5', '#59636d'), 'stroke-width': 1.2 }, g); }
+    const w = big ? 70 : 44, h = big ? 36 : 22;
+    el('rect', { x: x - w / 2, y: yt, width: w, height: h, rx: 3, fill: '#252b32', stroke: '#8a949e', 'stroke-width': 2 }, g);
+    const cols = big ? 5 : 4, rows = big ? 3 : 2;
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) el('circle', { cx: x - w / 2 + (c + .5) * (w / cols), cy: yt + (r + .5) * (h / rows), r: big ? 5 : 3.4, fill: night ? '#fffbd0' : '#e3e7ea' }, g);
+    if (night) el('circle', { cx: x, cy: yt + h / 2, r: big ? 62 : 38, fill: rg([[0, '#fff9c4', .55], [1, '#fff9c4', 0]]) }, g);
+  });
+}, 700);
+add('tvGantry', 'TV gantry', 'Technology', ['roof'], g => {
+  const top = backRow(rowsB);
+  const x = 560, y = top.y - 60;
+  el('rect', { x, y, width: 62, height: 4, fill: '#3a434d' }, g);
+  el('rect', { x: x + 4, y: y - 14, width: 54, height: 14, fill: 'rgba(30,40,52,.85)', stroke: '#8fa3b5' }, g);
+  for (const cx of [x + 14, x + 46]) { el('rect', { x: cx - 7, y: y - 22, width: 14, height: 8, rx: 2, fill: '#1b2026', stroke: '#6a737c' }, g); el('rect', { x: cx + 6, y: y - 20, width: 6, height: 4, fill: '#0b0e12' }, g); }
+  label(g, x + 31, y - 4, sp('TV'), 7, '#fff', 'middle', 800);
+}, 450);
+add('screens', 'Stadium wifi masts', 'Technology', [], g => {
+  for (const x of [70, 730]) { el('line', { x1: x, y1: 330, x2: x, y2: 270, stroke: '#7b858f', 'stroke-width': 3 }, g); el('rect', { x: x - 6, y: 262, width: 12, height: 10, rx: 2, fill: '#dfe5ea', stroke: '#8a949e' }, g); el('path', { d: `M${x - 10} 258 q10 -8 20 0 M${x - 15} 254 q15 -12 30 0`, stroke: '#3cb4ff', 'stroke-width': 1.4, fill: 'none' }, g); }
+}, 150);
+
+/* ---- Atmosphere ---- */
+add('crowd', 'Crowd', 'Atmosphere', ['mainStand', 'seats'], g => {
+  const r = rng(42), cs = ['#f2c9a0', '#c98e5e', '#8a5a36', '#e5322d', '#1f7ae0', '#fff', '#ffd21f'];
+  const draw = (x, y) => { const sh = [['#e5322d', '#1f7ae0', '#fff', '#ffd21f', '#222'][Math.floor(r() * 5)]][0]; el('rect', { x: x - 2.4, y: y - .5, width: 4.8, height: 5, rx: 1.5, fill: sh }, g); el('circle', { cx: x, cy: y - 3, r: 2.4, fill: ['#f2c9a0', '#c98e5e', '#8a5a36', '#6b3f22'][Math.floor(r() * 4)] }, g); if (r() < .12) { el('line', { x1: x + 2, y1: y, x2: x + 4, y2: y - 7, stroke: '#f2c9a0', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g); } };
+  for (let i = 0; i < 680; i++) { const row = Math.floor(r() * rowsB), a = backRow(row); draw(lerp(a.x0 + 6, a.x1 - 6, r()), a.y - 8); }
+  if (on.has('sideStands')) for (let i = 0; i < 260; i++) { const k = 1 + Math.floor(r() * 6), side = r() < .5 ? -1 : 1, t = r(); const ro = sideRow(side, k); draw(lerp(ro[0][0], ro[1][0], t), lerp(ro[0][1], ro[1][1], t) - 5); }
+  if (on.has('frontStand')) for (let i = 0; i < 300; i++) draw(30 + r() * 740, 506 + r() * 72);
+}, 500);
+add('banners', 'Flags & banners', 'Atmosphere', ['mainStand'], g => {
+  const a = backRow(0);
+  for (let i = 0; i < 12; i++) flag(g, 262 + i * 24, 240, 22, ['#e5322d', '#fff', '#1f7ae0'][i % 3]);
+  const x0 = backRow(2).x0 + 14;
+  const bn = [['WE ARE ATS', '#e5322d'], [sp('NOVA'), '#1f7ae0'], ['ALL IN', '#1fa65a'], ['ULTRAS 11', '#14171b']];
+  bn.forEach(([t, c], i) => { const x = x0 + i * 82, y = 214 - (i % 2) * 11; el('rect', { x, y, width: 68, height: 14, fill: c, stroke: 'rgba(255,255,255,.5)' }, g); label(g, x + 34, y + 10.5, t, 8, '#fff', 'middle', 800); });
+}, 200);
+add('fireworks', 'Fireworks', 'Atmosphere', [], g => {
+  const r = rng(77);
+  [[160, 70, '#ff4d6d'], [650, 55, '#ffd21f'], [405, 14, '#3cb4ff']].forEach(([x, y, c]) => {
+    for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, l = 22 + r() * 8; el('line', { x1: x + Math.cos(a) * 6, y1: y + Math.sin(a) * 6, x2: x + Math.cos(a) * l, y2: y + Math.sin(a) * l, stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: night ? 1 : .55 }, g); el('circle', { cx: x + Math.cos(a) * (l + 5), cy: y + Math.sin(a) * (l + 5), r: 1.6, fill: c, opacity: night ? 1 : .5 }, g); }
+    el('circle', { cx: x, cy: y, r: 20, fill: rg([[0, c, night ? .45 : .2], [1, c, 0]]) }, g);
+  });
+}, 350);
+add('smoke', 'Fan smoke', 'Atmosphere', ['mainStand'], g => {
+  for (const [x, y, c] of [[300, 208, '#e5322d'], [500, 205, '#1f7ae0']]) {
+    for (let i = 0; i < 5; i++) el('circle', { cx: x + i * 6 - 12, cy: y - i * 9, r: 12 + i * 5, fill: c, opacity: .22 - i * .03 }, g);
+  }
+}, 300);
+
+/* ---- Outside ---- */
+add('trees', 'Landscaping & trees', 'Outside', [], g => {
+  for (const [x, y, s] of [[-170, 300, .9], [-120, 310, 1], [-60, 305, .9], [-10, 312, 1], [810, 308, 1], [860, 318, 1.1], [930, 306, .9], [980, 316, 1], [-150, 620, 1.7], [-30, 640, 1.5], [830, 640, 1.6], [980, 625, 1.6]]) tree(g, x, y, s);
+}, 100);
+add('trainingPitch', 'Training pitch', 'Outside', [], g => {
+  el('polygon', { points: poly([[-180, 338], [-60, 338], [-30, 382], [-205, 382]]), fill: dn('#3fa24d', '#1a5f31'), stroke: '#fff', 'stroke-width': 1.4 }, g);
+  el('line', { x1: -120, y1: 338, x2: -118, y2: 382, stroke: '#fff', 'stroke-width': 1.2 }, g);
+  el('ellipse', { cx: -119, cy: 360, rx: 16, ry: 6, fill: 'none', stroke: '#fff', 'stroke-width': 1.2 }, g);
+  for (const [x, y] of [[-150, 358], [-90, 362], [-130, 372]]) person(g, x, y, .9, '#ffd21f');
+}, 500);
+add('clubShop', 'Club shop', 'Outside', [], g => {
+  building(g, -200, 392, 120, 70, '#f1f3f5', { dark: '#c3cad1', roof: '#e5322d' });
+  el('path', { d: 'M-204 408 h128 l-8 14 h-112z', fill: '#e5322d' }, g);
+  for (let i = 0; i < 8; i++) el('rect', { x: -204 + i * 16, y: 408, width: 8, height: 14, fill: '#fff', opacity: .9 }, g);
+  el('rect', { x: -194, y: 428, width: 56, height: 28, fill: dn('#9ed0f5', '#ffd98a'), opacity: .95 }, g);
+  for (let i = 0; i < 4; i++) el('rect', { x: -190 + i * 13, y: 436, width: 9, height: 14, rx: 2, fill: ['#e5322d', '#1f7ae0', '#ffd21f', '#fff'][i] }, g);
+  el('rect', { x: -126, y: 430, width: 26, height: 32, fill: '#3b4a5b' }, g);
+  label(g, -140, 402, 'CLUB SHOP', 9, '#fff', 'middle', 800);
+}, 700);
+add('foodStalls', 'Food stalls', 'Outside', [], g => {
+  [[-66, 'BURGERS', '#e5322d'], [-18, 'DRINKS', '#1f7ae0'], [30, 'PIES', '#ffd21f']].forEach(([x, t, c]) => {
+    el('rect', { x, y: 462, width: 40, height: 26, fill: '#e9edf1' }, g);
+    el('rect', { x: x + 4, y: 470, width: 32, height: 10, fill: '#3b4a5b' }, g);
+    el('path', { d: `M${x - 4} 462 h48 l-4 -12 h-40z`, fill: c }, g);
+    for (let i = 0; i < 6; i++) el('rect', { x: x - 3 + i * 8, y: 450, width: 4, height: 12, fill: '#fff', opacity: .85 }, g);
+    label(g, x + 20, 486, t, 5.4, '#14171b', 'middle', 800);
+    person(g, x + 20, 497, 1.2, ['#222', '#e5322d', '#1f7ae0'][Math.floor(Math.random() * 3)]);
+  });
+}, 450);
+add('fanZone', 'Fan zone', 'Outside', [], g => {
+  el('polygon', { points: poly([[-205, 520], [-20, 520], [10, 590], [-205, 590]]), fill: dn('#bfc7cf', '#27313b') }, g);
+  el('path', { d: 'M-190 516 l45 -40 l45 40z', fill: '#fff', stroke: '#c7d0d8' }, g);
+  el('path', { d: 'M-190 516 l45 -40 l22.5 20 l-22.5 20z', fill: '#e5322d', opacity: .9 }, g);
+  el('rect', { x: -190, y: 516, width: 90, height: 24, fill: dn('#f3f6f8', '#aab3bc') }, g);
+  el('line', { x1: -145, y1: 476, x2: -145, y2: 462, stroke: '#555' }, g);
+  flag(g, -145, 476, 14, '#e5322d');
+  for (let i = 0; i < 14; i++) el('path', { d: `M${-200 + i * 14} 470 l5 8 l5 -8z`, fill: ['#e5322d', '#fff', '#1f7ae0', '#ffd21f'][i % 4] }, g);
+  el('path', { d: 'M-200 470 q100 18 200 0', stroke: '#444', 'stroke-width': .8, fill: 'none' }, g);
+  const r = rng(13); for (let i = 0; i < 22; i++) person(g, -190 + r() * 190, 545 + r() * 40, 1.3, ['#e5322d', '#1f7ae0', '#fff', '#ffd21f'][Math.floor(r() * 4)]);
+  el('rect', { x: -50, y: 530, width: 44, height: 26, rx: 4, fill: '#ff7a1a' }, g);
+  el('path', { d: 'M-50 530 q22 -26 44 0', fill: '#ffb066' }, g);
+  label(g, -28, 548, sp('FRESHO'), 6, '#fff');
+}, 600);
+add('statue', 'Legend statue', 'Outside', [], g => {
+  el('rect', { x: -8, y: 590, width: 38, height: 22, fill: lg([[0, dn('#d8dde2', '#59636d')], [1, dn('#98a2ac', '#2f3841')]]) }, g);
+  const bronze = lg([[0, '#c9a24a'], [1, '#7a5c1c']]);
+  el('rect', { x: 6, y: 560, width: 10, height: 30, rx: 3, fill: bronze }, g);
+  el('circle', { cx: 11, cy: 553, r: 6, fill: bronze }, g);
+  el('path', { d: 'M16 566 l16 -14', stroke: '#b38f36', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  el('circle', { cx: 35, cy: 548, r: 4, fill: '#fff', stroke: '#555' }, g);
+  label(g, 11, 604, 'LEGEND', 4.5, '#14171b', 'middle', 800);
+}, 500);
+add('museum', 'Trophy museum', 'Outside', [], g => {
+  building(g, 800, 330, 128, 74, '#dfe5ea', { dark: '#aeb7c0', roof: '#4a525b' });
+  el('rect', { x: 806, y: 344, width: 116, height: 54, fill: lg([[0, dn('#b9e0ff', '#ffd98a')], [1, dn('#6fa7d8', '#d9a84a')]]) }, g);
+  for (let i = 0; i < 4; i++) { const x = 820 + i * 28; el('rect', { x: x - 3, y: 380, width: 6, height: 14, fill: '#8a5a2b' }, g); el('path', { d: `M${x - 6} 368 h12 q0 11 -6 12 q-6 -1 -6 -12z`, fill: '#ffd21f' }, g); el('rect', { x: x - 4, y: 392, width: 8, height: 3, fill: '#c9a24a' }, g); }
+  label(g, 864, 340, 'MUSEUM', 9, '#14171b', 'middle', 800);
+}, 800);
+add('hotel', 'Stadium hotel', 'Outside', [], g => {
+  building(g, 830, 70, 150, 232, '#e6e0d3', { dark: '#b9b09c', roof: '#6a5a46' });
+  windows(g, 840, 90, 7, 10, 12, 13, 7.5, 8.5);
+  el('rect', { x: 840, y: 268, width: 130, height: 34, fill: dn('#4a525b', '#20272f') }, g);
+  el('rect', { x: 892, y: 276, width: 26, height: 26, fill: '#14171b' }, g);
+  label(g, 905, 80, 'HOTEL', 10, '#fff', 'middle', 800);
+  el('rect', { x: 860, y: 62, width: 90, height: 14, rx: 3, fill: '#8a3ffc' }, g);
+  label(g, 905, 73, sp('ORBIT HOTEL'), 8, '#fff', 'middle', 800);
+}, 900);
+add('carPark', 'Car park', 'Outside', [], g => {
+  el('polygon', { points: poly([[790, 430], [1010, 430], [1010, 590], [790, 590]]), fill: dn('#7d8791', '#232a31') }, g);
+  for (let i = 0; i <= 7; i++) el('line', { x1: 800 + i * 29, y1: 445, x2: 796 + i * 30, y2: 480, stroke: '#fff', 'stroke-width': 1.3, opacity: .8 }, g);
+  for (let i = 0; i <= 7; i++) el('line', { x1: 794 + i * 30, y1: 520, x2: 788 + i * 31, y2: 575, stroke: '#fff', 'stroke-width': 1.6, opacity: .85 }, g);
+  const cols = ['#d33', '#2a6fd0', '#e8edf2', '#222', '#f1c40f', '#1fa65a', '#aab3bc', '#8a3ffc'];
+  [0, 1, 3, 4, 6].forEach((k, i) => car(g, 812 + k * 29, 474, .8, cols[i + 1]));
+  [0, 2, 3, 5, 6].forEach((k, i) => car(g, 810 + k * 31, 566, 1.12, cols[(i * 3) % 8], true));
+  el('rect', { x: 898, y: 492, width: 6, height: 26, fill: '#555' }, g); el('rect', { x: 884, y: 484, width: 34, height: 12, rx: 2, fill: '#1f7ae0' }, g); label(g, 901, 493, 'P', 10, '#fff', 'middle', 800);
+}, 450);
+add('bus', 'Team bus', 'Outside', [], g => {
+  const c = el('g', { transform: 'translate(790 596)' }, g);
+  el('ellipse', { cx: 70, cy: 44, rx: 72, ry: 6, fill: 'rgba(0,0,0,.3)' }, c);
+  el('rect', { x: 0, y: 0, width: 140, height: 40, rx: 9, fill: lg([[0, '#f6f8fa'], [1, '#c9d1d8']]) }, c);
+  el('rect', { x: 0, y: 24, width: 140, height: 10, fill: '#e5322d' }, c);
+  for (let i = 0; i < 8; i++) el('rect', { x: 8 + i * 15, y: 6, width: 12, height: 13, rx: 2, fill: lg([[0, '#9ed0f5'], [1, '#2a4a6a']]) }, c);
+  el('rect', { x: 118, y: 5, width: 18, height: 18, rx: 3, fill: '#233546' }, c);
+  label(c, 62, 32, sp('ZENITH  ·  TEAM BUS'), 6.5, '#fff', 'middle', 800);
+  for (const wx of [24, 104]) { el('circle', { cx: wx, cy: 40, r: 7.5, fill: '#15181c' }, c); el('circle', { cx: wx, cy: 40, r: 3.2, fill: '#aab3bc' }, c); }
+}, 650);
+add('ambulance', 'Medical team', 'Outside', [], g => {
+  car(g, 960, 622, 1.3, '#f6f8fa');
+  el('rect', { x: 944, y: 600, width: 30, height: 4, fill: '#e5322d' }, g);
+  el('circle', { cx: 954, cy: 596, r: 3, fill: night ? '#3cb4ff' : '#8fb7d8' }, g);
+  label(g, 962, 610, '+', 10, '#e5322d', 'middle', 900);
+}, 250);
+add('blimp', 'Sponsor blimp', 'Outside', [], g => {
+  const c = el('g', { transform: 'translate(610 12)' }, g);
+  el('ellipse', { cx: 0, cy: 0, rx: 78, ry: 26, fill: lg([[0, '#ffffff'], [1, '#9db4c8']]) }, c);
+  el('path', { d: 'M-78 0 l-16 -20 l8 22 l-8 22z', fill: '#e5322d' }, c);
+  el('ellipse', { cx: -6, cy: 0, rx: 60, ry: 10, fill: BC[0], opacity: .0 }, c);
+  label(c, 0, 5, sp('ZENITH'), 17, '#e5322d', 'middle', 900);
+  el('rect', { x: -14, y: 24, width: 28, height: 10, rx: 4, fill: '#3a434d' }, c);
+  if (night) el('circle', { cx: 0, cy: 34, r: 3, fill: '#ffd21f' }, c);
+}, 1200);
+add('helicopter', 'TV helicopter', 'Outside', [], g => {
+  const c = el('g', { transform: 'translate(150 44)' }, g);
+  el('ellipse', { cx: 0, cy: 0, rx: 20, ry: 9, fill: '#e8edf2' }, c); el('path', { d: 'M12 -2 l34 -2 l0 6 l-34 2z', fill: '#c9d1d8' }, c);
+  el('path', { d: 'M-8 -5 q10 -6 20 0 v4 h-20z', fill: 'rgba(120,180,230,.9)' }, c);
+  el('line', { x1: -34, y1: -12, x2: 34, y2: -12, stroke: '#333', 'stroke-width': 2 }, c); el('line', { x1: 0, y1: -9, x2: 0, y2: -12, stroke: '#333', 'stroke-width': 2 }, c);
+  el('path', { d: 'M-14 11 h28', stroke: '#555', 'stroke-width': 2 }, c);
+  label(c, -2, 4, sp('TV'), 6, '#e5322d', 'middle', 900);
+}, 900);
+
+const GROUPS = ['Pitch', 'Structure', 'Technology', 'Atmosphere', 'Outside'];
+const PRESETS = {
+  Empty: [],
+  Starter: ['stripes', 'lines', 'goals', 'dugouts', 'mainStand'],
+  Pro: ['stripes', 'lines', 'goals', 'corners', 'led', 'dugouts', 'tunnel', 'mainStand', 'sideStands', 'seats', 'roof', 'floodlights', 'scoreboard', 'crowd', 'trees'],
+  Everything: ITEMS.map(i => i.id),
+};
+
+function render() {
+  st.innerHTML = '';
+  uidN = 0;
+  defs = el('defs', {}, st);
+  const root = el('g', {}, st);
+  const R = (t, a) => el(t, a, root);
+
+  /* sky and distance */
+  R('rect', { x: -210, y: -70, width: 1220, height: 320, fill: lg([[0, dn('#2f86dc', '#050a1a')], [.55, dn('#8ccbf5', '#16224a')], [1, dn('#e4f4ff', '#2b3a6b')]]) });
+  if (night) { const r = rng(7); for (let i = 0; i < 110; i++) R('circle', { cx: -210 + r() * 1220, cy: -70 + r() * 250, r: r() * 1.3 + .3, fill: '#fff', opacity: r() * .8 + .2 }); R('circle', { cx: 700, cy: 80, r: 18, fill: '#f4f1d8' }); R('circle', { cx: 700, cy: 80, r: 44, fill: rg([[0, '#f4f1d8', .3], [1, '#f4f1d8', 0]]) }); R('circle', { cx: 694, cy: 76, r: 16, fill: '#050a1a', opacity: .0 }); }
+  else {
+    R('circle', { cx: 90, cy: 70, r: 120, fill: rg([[0, '#fff6b0', .75], [1, '#fff6b0', 0]]) });
+    R('circle', { cx: 90, cy: 70, r: 26, fill: '#fffbd0' });
+    for (const [x, y, s] of [[200, 70, 1], [450, 30, 1.4], [820, 90, 1], [-100, 50, 1.2]]) { const c = el('g', { transform: `translate(${x} ${y}) scale(${s})`, opacity: .92 }, root); for (const [dx, dy, rx, ry] of [[0, 0, 44, 11], [24, -9, 26, 11], [-22, -7, 22, 10], [4, -14, 20, 9]]) el('ellipse', { cx: dx, cy: dy, rx, ry, fill: rg([[0, '#fff'], [1, '#e1ecf6']], .5, .3, .7) }, c); }
+  }
+  R('path', { d: 'M-210 255 q130 -80 290 -28 q150 -64 320 -8 q160 -56 300 4 q150 -50 320 20 v50 h-1230z', fill: dn('#9ecb98', '#12243a'), opacity: .85 });
+  R('path', { d: 'M-210 262 q150 -52 300 -14 q160 -46 330 0 q170 -38 340 6 q120 -26 240 14 v40 h-1210z', fill: dn('#6dba70', '#0e1c2e') });
+  const rc = rng(3); const city = el('g', { fill: dn('#a9bccd', '#0f1a33') }, root);
+  for (let x = -200; x < 1010; x += 32) { if (x > 790 && x < 990) continue; const h = 24 + rc() * 70; el('rect', { x, y: 250 - h, width: 22, height: h }, city); if (rc() > .6) el('rect', { x: x + 8, y: 250 - h - 12, width: 3, height: 12 }, city); }
+  if (night) { const r2 = rng(19); for (let x = -196; x < 1010; x += 32) { if (x > 790 && x < 990) continue; for (let k = 0; k < 4; k++) if (r2() > .5) R('rect', { x, y: 196 + k * 12, width: 4, height: 5, fill: '#ffd86b' }); } }
+
+  /* ground and plaza */
+  R('rect', { x: -210, y: 240, width: 1220, height: 430, fill: lg([[0, dn('#58b25f', '#143a22')], [1, dn('#2f8a3f', '#0c2a16')]]) });
+  R('polygon', { points: poly([[-30, 240], [830, 240], [900, 640], [-100, 640]]), fill: lg([[0, dn('#cfd5da', '#26303a')], [1, dn('#b6bec6', '#1c252e')]]) });
+  R('rect', { x: -210, y: 640, width: 1220, height: 40, fill: dn('#4a525b', '#151a20') });
+  for (let i = 0; i < 20; i++) R('rect', { x: -200 + i * 62, y: 658, width: 34, height: 3, fill: '#e8edf2', opacity: .7 });
+  R('rect', { x: -210, y: 636, width: 1220, height: 5, fill: dn('#e1e6ea', '#37424d') });
+
+  /* pitch base */
+  R('polygon', { points: poly([[236, 244], [564, 244], [740, 486], [60, 486]]), fill: lg([[0, dn('#d3d9de', '#222c36')], [1, dn('#b9c1c8', '#18222b')]]) });
+  R('polygon', { points: poly([TL, TR, BRt, BLt]), fill: rg([[0, dn('#4fb85d', '#1c6a36')], [1, dn('#2f8a3f', '#0f4224')]], .5, .5, .75) });
+  if (!on.has('stripes')) { const rt = rng(11); for (let i = 0; i < 60; i++) { const y = 262 + rt() * 200; const x = lerp(xl(y), xr(y), rt()); R('path', { d: `M${x} ${y} l-2 -5 M${x} ${y} l0 -6 M${x} ${y} l2 -5`, stroke: dn('#2a6d34', '#103a1d'), 'stroke-width': 1.2 }); } for (const [x, y, rx, ry] of [[400, 262, 30, 8], [400, 462, 40, 10], [400, 360, 14, 5]]) R('ellipse', { cx: x, cy: y, rx, ry, fill: '#8a6a3b', opacity: .45 }); }
+
+  /* the items, in order */
+  const sceneTop = [];
+  ITEMS.forEach(it => { if (on.has(it.id)) { const g = el('g', { 'data-item': it.id }, root); it.draw(g); } });
+
+  /* light */
+  if (night) {
+    R('rect', { x: -210, y: -70, width: 1220, height: 730, fill: '#06102c', opacity: on.has('floodlights') ? .08 : .34 });
+    if (on.has('floodlights')) R('polygon', { points: poly([TL, TR, BRt, BLt]), fill: rg([[0, '#ffffd0', .22], [1, '#ffffd0', 0]], .5, .45, .6) });
+  } else {
+    R('polygon', { points: poly([TL, TR, BRt, BLt]), fill: lg([[0, '#fff', .08], [1, '#000', .1]]) });
+  }
+  const sel = ITEMS.filter(i => on.has(i.id)).length;
+  document.getElementById('count').textContent = `${sel} of ${ITEMS.length} pieces owned`;
+  document.querySelectorAll('#shop button').forEach(b => b.setAttribute('aria-pressed', on.has(b.dataset.id)));
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', PRESETS[b.dataset.k].length === on.size && PRESETS[b.dataset.k].every(x => on.has(x))));
+  document.getElementById('day').setAttribute('aria-pressed', !night); document.getElementById('night').setAttribute('aria-pressed', night);
+  document.getElementById('sp').setAttribute('aria-pressed', sponsors);
+}
+
+function toggle(id) {
+  const it = ITEMS.find(i => i.id === id);
+  if (on.has(id)) { on.delete(id); let ch = true; while (ch) { ch = false; ITEMS.forEach(o => { if (on.has(o.id) && o.needs.some(n => !on.has(n))) { on.delete(o.id); ch = true; } }); } }
+  else { const add2 = i => { i.needs.forEach(n => add2(ITEMS.find(x => x.id === n))); on.add(i.id); }; add2(it); }
+  render();
+}
+const shop = document.getElementById('shop');
+GROUPS.forEach(gr => {
+  const h = document.createElement('div'); h.className = 'grp'; h.textContent = gr; shop.appendChild(h);
+  const row = document.createElement('div'); row.className = 'chips'; shop.appendChild(row);
+  ITEMS.filter(i => i.group === gr).forEach(i => { const b = document.createElement('button'); b.dataset.id = i.id; b.textContent = i.name; b.title = `$${i.cost}`; b.onclick = () => toggle(i.id); row.appendChild(b); });
+});
+const pr = document.getElementById('presets');
+Object.keys(PRESETS).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.k = k; b.onclick = () => { on.clear(); PRESETS[k].forEach(x => on.add(x)); render(); }; pr.appendChild(b); });
+document.getElementById('day').onclick = () => { night = false; render(); };
+document.getElementById('night').onclick = () => { night = true; render(); };
+document.getElementById('sp').onclick = () => { sponsors = !sponsors; render(); };
+const VIEWS = { 'Whole stadium': '-210 -70 1220 730', 'Main stand': '190 20 420 270', 'Pitch': '90 225 620 300', 'Scoreboard': '300 -10 200 130', 'Fan zone': '-210 440 280 220', 'Club shop & food': '-210 380 280 130', 'Hotel & car park': '780 50 230 560', 'Trophy museum': '790 320 150 100' };
+const vw = document.getElementById('views');
+Object.keys(VIEWS).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { st.setAttribute('viewBox', VIEWS[k]); vw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; if (!i) b.setAttribute('aria-pressed', true); vw.appendChild(b); });
+PRESETS.Pro.forEach(x => on.add(x));
+render();
+
+/* Used by scripts/stadium-art.mjs to cut each piece into its own transparent picture. */
+window.__art = {
+  items: () => ITEMS.map(i => ({ id: i.id, name: i.name, group: i.group, needs: i.needs, cost: i.cost })),
+  prepare(S) {
+    night = false; sponsors = true; on.clear(); ITEMS.forEach(i => on.add(i.id)); render();
+    document.body.style.background = 'transparent';
+    document.querySelectorAll('main > *').forEach(n => { if (!n.contains(st)) n.style.display = 'none'; });
+    document.querySelectorAll('.card').forEach(c => { c.style.cssText = 'background:none;border:0;padding:0;margin:0;position:fixed;left:0;top:0'; });
+    document.querySelectorAll('.card > *').forEach(n => { if (n !== st) n.style.display = 'none'; });
+    document.querySelector('main').style.cssText = 'max-width:none;padding:0;margin:0';
+    st.setAttribute('viewBox', '-210 -70 1220 730');
+    st.style.cssText = `position:fixed;left:0;top:0;width:${1220 * S}px;height:${730 * S}px;display:block`;
+  },
+  only(id) {
+    const root = st.querySelector(':scope > g');
+    [...root.children].forEach(ch => { const it = ch.getAttribute('data-item'); ch.style.display = id === 'base' ? (it ? 'none' : '') : (it === id ? '' : 'none'); });
+    if (id === 'base') return { x: 0, y: 0, w: 1220, h: 730 };
+    const g = root.querySelector(`g[data-item="${id}"]`);
+    const r = g.getBoundingClientRect(), s0 = st.getBoundingClientRect();
+    const k = 1220 / s0.width;
+    return { x: (r.left - s0.left) * k, y: (r.top - s0.top) * k, w: r.width * k, h: r.height * k };
+  },
+  setBaseRough() { on.clear(); render(); document.querySelectorAll('main > *').forEach(n => { if (!n.contains(st)) n.style.display = 'none'; }); },
+};
+
+</script>
+</body>
+</html>
