@@ -65,6 +65,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-secure-store',
+    // Google sign-in for the game account: Android's Credential Manager. The Android client comes from google-services.json (set above).
+    'react-native-nitro-google-signin',
     'expo-localization',
     [
       'expo-notifications',

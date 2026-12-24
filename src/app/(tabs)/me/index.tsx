@@ -15,6 +15,7 @@ import { useLanguage } from '@/features/language/i18n';
 import { LANGUAGES } from '@/features/language/languages';
 import type { PermissionState } from '@/features/notifications/permission';
 import { getPermissionState } from '@/features/notifications/setup';
+import { useAccount } from '@/features/account/store';
 import { useThemeChoice } from '@/features/theme/store';
 import { openSitePage } from '@/lib/open-page';
 
@@ -24,6 +25,7 @@ export default function MeScreen() {
   const choice = useLanguage((s) => s.choice);
   const theme = useThemeChoice((s) => s.choice);
   const clubs = useClub((s) => s.clubs);
+  const account = useAccount((s) => s);
   const [permission, setPermission] = useState<PermissionState | null>(null);
   // Where the law applies (Europe, the UK, Switzerland), the ad consent choice must be changeable from inside the app.
   const [adChoices, setAdChoices] = useState(false);
@@ -50,6 +52,16 @@ export default function MeScreen() {
           value={clubs.length === 0 ? t('me.noClubs') : t('me.clubCount', { count: clubs.length })}
           divider={false}
           onPress={() => router.push('/me/clubs')}
+        />
+      </Section>
+
+      <Section title={t('account.title')}>
+        <Row
+          icon="user"
+          label={t('me.account')}
+          value={account.status === 'ready' && account.profile ? account.profile.nickname : t('me.accountSignedOut')}
+          divider={false}
+          onPress={() => router.push('/me/account' as never)}
         />
       </Section>
 
