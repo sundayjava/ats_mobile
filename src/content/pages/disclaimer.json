@@ -1,7 +1,7 @@
 {
  "slug": "disclaimer",
  "title": "Disclaimer",
- "updated": "5 December 2026",
+ "updated": "23 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -155,7 +155,20 @@
   {
    "type": "h",
    "level": 2,
-   "text": "6. Articles and opinion"
+   "text": "6. Highlight videos"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Match highlights are published by official league, broadcaster and club channels on YouTube, and are played by YouTube's own player. We do not make, host or copy them. Whether a video can be played, and where, is up to its owner and to YouTube, so a match may have no video, or one that does not play in your country. A video is matched to a game by its title and date, and may occasionally be matched wrongly. If you are an owner and want a video removed from the site or app, email us and we will deal with it promptly."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "7. Articles and opinion"
   },
   {
    "type": "p",
@@ -168,7 +181,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "7. Links and other sites"
+   "text": "8. Links and other sites"
   },
   {
    "type": "p",
@@ -181,7 +194,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "8. Your responsibility"
+   "text": "9. Your responsibility"
   },
   {
    "type": "p",
@@ -201,7 +214,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "9. Contact"
+   "text": "10. Contact"
   },
   {
    "type": "p",

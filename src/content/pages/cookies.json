@@ -1,7 +1,7 @@
 {
  "slug": "cookies",
  "title": "Cookie Policy",
- "updated": "5 December 2026",
+ "updated": "23 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -12,7 +12,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "AllTimeScores does not set any cookies of its own. It remembers your light or dark theme in your browser, Google Analytics puts cookies in your browser to count visits, and the network service that protects the site may set short-lived security cookies. We use no advertising cookies. There is no cookie banner, but you can opt out of analytics at any time, as explained below. The mobile app does not use cookies; what it stores and sends is described in the "
+     "text": "AllTimeScores does not set any cookies of its own. It remembers your theme, the club you follow and a team you build in your browser, Google Analytics puts cookies in your browser to count visits, YouTube's player (on the match page of a finished game) may store its own data when a video is played, and the network service that protects the site may set short-lived security cookies. We use no advertising cookies. There is no cookie banner, but you can opt out of analytics at any time, as explained below. The mobile app does not use cookies; what it stores and sends is described in the "
     },
     {
      "text": "Privacy Policy",
@@ -45,7 +45,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "That is the complete list. The theme choice and the security cookies are needed for the site to work as you expect and to stay available and safe. The Analytics cookies are not needed for the site to work: they are there so that we can measure it, and you can refuse them."
+     "text": "That is the complete list. The saved choices and the security cookies are needed for the site to work as you expect and to stay available and safe. The Analytics cookies are not needed for the site to work: they are there so that we can measure it, and you can refuse them."
     }
    ]
   },
@@ -94,7 +94,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "You can block or delete cookies and site data in your browser settings. Doing so is safe here: the site works without any of it, though you would lose your theme choice and might be asked to pass a security check again. Each browser has its own steps; its help pages explain them, for example for "
+     "text": "You can block or delete cookies and site data in your browser settings. Doing so is safe here: the site works without any of it, though you would lose your saved theme, club and team and might be asked to pass a security check again. Each browser has its own steps; its help pages explain them, for example for "
     },
     {
      "text": "Chrome",

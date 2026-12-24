@@ -119,7 +119,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "12 competitions across 10 countries and regions get everything above: the Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League. We add a competition to that list only when we can cover it properly, and we would rather do fewer well than list many half empty."
+     "text": "15 competitions across 12 countries and regions get everything above: the Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League, Championship, Jupiler Pro League, Premiership. We add a competition to that list only when we can cover it properly, and we would rather do fewer well than list many half empty."
     }
    ]
   },
@@ -285,7 +285,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "12 competitions get the full treatment: fixtures, results, the table, top scorers and other statistics, team statistics and injuries. They are Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League. Fixtures, results and tables are also available for many other leagues and cups; search a country on the Competitions page to see its competitions."
+     "text": "15 competitions get the full treatment: fixtures, results, the table, top scorers and other statistics, team statistics and injuries. They are Premier League, La Liga, Bundesliga, UEFA Champions League, Serie A, Ligue 1, UEFA Europa League, UEFA Europa Conference League, Primeira Liga, Eredivisie, Süper Lig, Pro League, Championship, Jupiler Pro League, Premiership. Fixtures, results and tables are also available for many other leagues and cups; search a country on the Competitions page to see its competitions."
     }
    ]
   },
@@ -354,6 +354,19 @@
    "runs": [
     {
      "text": "Email us with the page address and what is wrong. Live data comes from our provider, so an error is often upstream, but we want to know and will check it against the source."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Get the app"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "AllTimeScores is on Android, with goal alerts for the clubs you follow and line-ups the moment they are out. It is free."
     }
    ]
   },

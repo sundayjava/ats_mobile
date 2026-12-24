@@ -1,7 +1,7 @@
 {
  "slug": "privacy",
  "title": "Privacy Policy",
- "updated": "5 December 2026",
+ "updated": "23 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -12,7 +12,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "You do not need an account to use AllTimeScores, and we do not ask for your name, your location or any payment details. The website uses no advertising trackers, and we do not sell personal information. Our mobile app does show ads, from Google AdMob, and it keeps a random install identifier and, if you allow notifications, a notification address, so that we can send the alerts you choose."
+     "text": "You do not need an account to use AllTimeScores, and we do not ask for your location or any payment details. The only account is an optional one in our mobile app, needed to play its game: it uses Google sign-in and a nickname, you must be 18 or over, and you can delete it at any time (see “The game account” below). The website uses no advertising trackers, and we do not sell personal information. Our mobile app does show ads, from Google AdMob, and it plays match highlight videos through YouTube's player. It keeps a random install identifier and, if you allow notifications, a notification address, so that we can send the alerts you choose. On the website, the match page of a finished game can show its highlights through YouTube's player."
     }
    ]
   },
@@ -78,10 +78,15 @@
    ]
   },
   {
+   "type": "h",
+   "level": 3,
+   "text": "The newsletter"
+  },
+  {
    "type": "p",
    "runs": [
     {
-     "text": "There is no newsletter sign-up on the site yet, so we collect no addresses for one. If we add it we will update this policy before it is switched on."
+     "text": "If you sign up to the newsletter, we receive the email address you type. We first send one email with a link to confirm it, and add you to the list only when you click that link. An address that is never confirmed is not kept. We use the list only to send the newsletter, and every email has a link to unsubscribe. The list is held by Resend, the email service we use to send it. To be removed, unsubscribe from any email or email us."
     }
    ]
   },
@@ -187,13 +192,55 @@
   {
    "type": "h",
    "level": 3,
+   "text": "Highlight videos on the website (YouTube)"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The Info tab of a finished match can show its highlights, played by YouTube's own player (we use YouTube API Services, and by using the player you also agree to be bound by the "
+    },
+    {
+     "text": "YouTube Terms of Service",
+     "href": "https://www.youtube.com/t/terms"
+    },
+    {
+     "text": "). We use YouTube's privacy-enhanced address (youtube-nocookie.com), but the player is still loaded from YouTube when the tab is open, so YouTube (Google) receives your IP address and details of your browser, and may store cookies or similar identifiers when a video is played, under the "
+    },
+    {
+     "text": "Google Privacy Policy",
+     "href": "https://policies.google.com/privacy"
+    },
+    {
+     "text": ". A match with no video, or one that cannot be shown where you are, loads nothing from YouTube."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "To pick a video that plays where you are, our network provider tells our server which country your request comes from, and our server uses it only to choose between the videos it knows of. We do not store it against you."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
    "text": "Your preferences"
   },
   {
    "type": "p",
    "runs": [
     {
-     "text": "If you choose the dark or light theme, your browser remembers it on your device. That choice is stored in your browser and is not sent to us."
+     "text": "If you choose the dark or light theme, follow a club, or build a team in the XI builder (with any pictures you add to it), your browser keeps that on your device. It is stored in your browser and is not sent to us. See the "
+    },
+    {
+     "text": "Cookie Policy",
+     "href": "/en/cookies"
+    },
+    {
+     "text": " for the names."
     }
    ]
   },
@@ -206,7 +253,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "This policy also covers the AllTimeScores app for Android. The parts above about our servers, logs and Contact apply to it too. The app has no accounts, and it does not use cookies. Here is what is different."
+     "text": "This policy also covers the AllTimeScores app for Android. The parts above about our servers, logs and Contact apply to it too. The app needs no account for scores, news and alerts. An optional account is needed only to play the game, and is described under “The game account” below. The app does not use cookies. Here is what is different."
     }
    ]
   },
@@ -228,6 +275,14 @@
    "runs": [
     {
      "text": "the type of phone system (Android), the app version, your language and time zone, and whether you allowed notifications;"
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "the country your phone is set to (a two-letter code), sent with requests for highlight videos so that we answer with the version that plays there. It is not stored against your install;"
     }
    ]
   },
@@ -284,7 +339,49 @@
    "type": "p",
    "runs": [
     {
-     "text": "Where the law requires your consent (the European Economic Area, the United Kingdom and some other places), the app shows Google's consent form first and asks for no ads until you have answered. You can change your answer later from Settings, Privacy and ads. On Android you can also reset your advertising identifier or switch off personalised ads in your phone's settings, under Google, Ads. The app asks for ads suitable for a general audience, rated no stronger than teen."
+     "text": "Where the law requires your consent (the European Economic Area, the United Kingdom and some other places), the app shows Google's consent form first and asks for no ads until you have answered. Where that form applies, you can change your answer later from Settings, Privacy and ads. On Android you can also reset your advertising identifier or switch off personalised ads in your phone's settings, under Google, Ads. The app asks for ads suitable for a general audience, rated no stronger than teen."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Highlight videos (YouTube)"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The app shows match highlights from the official YouTube channels of leagues and broadcasters. The videos are played by YouTube's own player inside the app, so we use YouTube API Services, and by using the player you are also agreeing to be bound by the "
+    },
+    {
+     "text": "YouTube Terms of Service",
+     "href": "https://www.youtube.com/t/terms"
+    },
+    {
+     "text": ". The player is provided by YouTube (Google), which may collect and use information such as your IP address, details of your phone and what you watch, under the "
+    },
+    {
+     "text": "Google Privacy Policy",
+     "href": "https://policies.google.com/privacy"
+    },
+    {
+     "text": ". This happens when you open a video, because the player is loaded then. The small picture shown for each video in a list is also loaded from YouTube's image servers, so YouTube sees your IP address when a list of highlights is on your screen."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We do not receive or keep what you watch, and we do not link it to your install identifier. The video titles and links we show are collected by our servers from the channels through YouTube API Services, with no information about you. You can stop YouTube using data about your use of its services, and review or revoke access it holds, in your Google account's "
+    },
+    {
+     "text": "security settings",
+     "href": "https://security.google.com/settings/security/permissions"
+    },
+    {
+     "text": ". Every video also has an “Open on YouTube” button, which takes you to YouTube, where its own policy applies."
     }
    ]
   },
@@ -304,13 +401,138 @@
   {
    "type": "h",
    "level": 2,
-   "text": "4. What we do not collect"
+   "text": "4. The game account (mobile app)"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The game in our app needs an account. Nothing else in the app or on the website does. You can use everything else without one, and creating one is your choice."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "What we collect"
   },
   {
    "type": "li",
    "runs": [
     {
-     "text": "There are no accounts, passwords or sign-ins."
+     "text": "From Google, when you sign in:",
+     "bold": true
+    },
+    {
+     "text": " your name, your email address, your profile picture address and an identifier Google gives us for your account. We never see your Google password."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "What you give us:",
+     "bold": true
+    },
+    {
+     "text": " the nickname you choose, and your confirmation that you are 18 or over (we keep the date you confirmed it, not your date of birth)."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "From your phone:",
+     "bold": true
+    },
+    {
+     "text": " the country set on your phone, taken from its region setting, to show your country on the leaderboards."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "From playing:",
+     "bold": true
+    },
+    {
+     "text": " your points, rewards, predictions and place on the leaderboards, as those features arrive."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Why, and who sees it"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "We use this to run your account, keep your progress, show the leaderboards, stop cheating and keep the game secure. Other players see only your nickname, your country and your results. Your name, email address and picture are never shown to other players. We do not sell this information."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Who we share it with"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Google provides the sign-in. The same hosting and email providers described elsewhere in this policy process the data on our behalf. We share it with no one else, except where the law requires."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Your age"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The game account is only for people aged 18 or over. If we learn that someone younger has an account, we will delete it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 3,
+   "text": "Deleting your account"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You can delete your account yourself, in the app, under Settings, Account, Delete my account. Or ask us from the "
+    },
+    {
+     "text": "Delete your account",
+     "href": "/en/delete-account"
+    },
+    {
+     "text": " page. Deleting it removes your nickname, progress and sign-ins, and clears your name, email address and picture from our records."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. What we do not collect"
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "There are no passwords. No account is needed for the website or for the app's scores, news and alerts; the only sign-in is Google sign-in for the game (see “The game account”)."
     }
    ]
   },
@@ -349,7 +571,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "5. How we use it, and why that is allowed"
+   "text": "6. How we use it, and why that is allowed"
   },
   {
    "type": "p",
@@ -426,7 +648,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "6. Who we share it with"
+   "text": "7. Who we share it with"
   },
   {
    "type": "p",
@@ -488,6 +710,18 @@
    "type": "li",
    "runs": [
     {
+     "text": "YouTube (Google)",
+     "bold": true
+    },
+    {
+     "text": ", whose player plays the highlight videos in the app and on the website, and which receives what is described under “Highlight videos (YouTube)” and “Highlight videos on the website (YouTube)” when you open a video or a list of highlights."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
      "text": "Google AdMob",
      "bold": true
     },
@@ -505,6 +739,18 @@
     },
     {
      "text": ", which holds the messages you send us."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Resend",
+     "bold": true
+    },
+    {
+     "text": ", which sends the confirmation email and the newsletter and holds the list of confirmed addresses."
     }
    ]
   },
@@ -527,7 +773,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "7. Your choices about analytics"
+   "text": "8. Your choices about analytics"
   },
   {
    "type": "p",
@@ -593,7 +839,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "8. Where it is processed"
+   "text": "9. Where it is processed"
   },
   {
    "type": "p",
@@ -606,7 +852,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "9. How long we keep it"
+   "text": "10. How long we keep it"
   },
   {
    "type": "li",
@@ -648,6 +894,18 @@
    "type": "li",
    "runs": [
     {
+     "text": "A game account",
+     "bold": true
+    },
+    {
+     "text": " is kept while you have it, and removed when you delete it (or ask us to). Parts of it may stay for a short while in our backups until they are overwritten."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
      "text": "Emails you send us",
      "bold": true
     },
@@ -659,7 +917,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "10. How we protect it"
+   "text": "11. How we protect it"
   },
   {
    "type": "p",
@@ -672,26 +930,41 @@
   {
    "type": "h",
    "level": 2,
-   "text": "11. Children"
+   "text": "12. Children"
   },
   {
    "type": "p",
    "runs": [
     {
-     "text": "The site is for a general audience and is not aimed at children under 13 (or 16 where your country sets that age). We do not knowingly collect their information. If you believe a child has written to us, email us and we will delete it."
+     "text": "The site is for a general audience and is not aimed at children under 13 (or 16 where your country sets that age). The game account is only for people aged 18 or over. We do not knowingly collect children's information. If you believe a child has written to us, email us and we will delete it."
     }
    ]
   },
   {
    "type": "h",
    "level": 2,
-   "text": "12. Your rights, and how to use them"
+   "text": "13. Your rights, and how to use them"
   },
   {
    "type": "p",
    "runs": [
     {
      "text": "Depending on where you live, you can ask us to tell you what we hold about you and give you a copy, to correct it, to delete it, to limit or stop how we use it, and to move it to another service; and you can withdraw any consent you gave. You can also object to our use of your information based on our legitimate interests."
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "You can delete your game account yourself in the app, or from the "
+    },
+    {
+     "text": "Delete your account",
+     "href": "/en/delete-account"
+    },
+    {
+     "text": " page."
     }
    ]
   },
@@ -728,7 +1001,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "13. Do Not Track"
+   "text": "14. Do Not Track"
   },
   {
    "type": "p",
@@ -741,7 +1014,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "14. Other websites"
+   "text": "15. Other websites"
   },
   {
    "type": "p",
@@ -754,7 +1027,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "15. Changes to this policy"
+   "text": "16. Changes to this policy"
   },
   {
    "type": "p",
@@ -767,7 +1040,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "16. Contact us"
+   "text": "17. Contact us"
   },
   {
    "type": "p",

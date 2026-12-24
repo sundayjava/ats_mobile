@@ -1,7 +1,7 @@
 {
  "slug": "terms",
  "title": "Terms of Service",
- "updated": "5 December 2026",
+ "updated": "23 December 2026",
  "blocks": [
   {
    "type": "h",
@@ -59,7 +59,7 @@
    "type": "p",
    "runs": [
     {
-     "text": "AllTimeScores is an information service about football: scores, fixtures, results, tables, statistics, team and player pages and news. It is free to use and does not need an account. The app shows ads, which help pay for it."
+     "text": "AllTimeScores is an information service about football: scores, fixtures, results, tables, statistics, team and player pages and news, and match highlight videos from official channels. It is free to use. The website and the app's scores and news need no account; the game in the app needs an optional one. The app shows ads, which help pay for it."
     }
    ]
   },
@@ -135,7 +135,67 @@
   {
    "type": "h",
    "level": 2,
-   "text": "4. Who owns what"
+   "text": "4. The game account"
+  },
+  {
+   "type": "p",
+   "runs": [
+    {
+     "text": "The game in our app needs an account, which you create by signing in with Google. By creating one you confirm that you are 18 or over, that the information you give is true, and that you will keep your sign-in to yourself. One person may have one account."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Your nickname is shown to other players. It must not be offensive, misleading, someone else's name, or contain contact details, and we may refuse or change one that is."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Points, dollars and rewards in the game are virtual. They have no cash value, cannot be bought, sold or transferred, and cannot be exchanged for money or prizes. We may change, reset or remove them as the game changes."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "Do not cheat: no scripts, automatic tapping, extra accounts or anything that gets points unfairly. We may take points away, lock a game for a time, or close an account that does."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "The game and its leaderboards are for fun. They are not betting, and nothing is won or lost except points."
+    }
+   ]
+  },
+  {
+   "type": "li",
+   "runs": [
+    {
+     "text": "You can delete your account at any time, in the app or from the "
+    },
+    {
+     "text": "Delete your account",
+     "href": "/en/delete-account"
+    },
+    {
+     "text": " page."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "5. Who owns what"
   },
   {
    "type": "p",
@@ -154,9 +214,24 @@
    ]
   },
   {
+   "type": "p",
+   "runs": [
+    {
+     "text": "Highlight videos belong to the leagues, broadcasters and channels that published them on YouTube. We do not host or copy them: they are played by YouTube's own player, so their availability, and any ads in them, are decided by their owners and by YouTube. By playing one you also agree to be bound by the "
+    },
+    {
+     "text": "YouTube Terms of Service",
+     "href": "https://www.youtube.com/t/terms"
+    },
+    {
+     "text": "."
+    }
+   ]
+  },
+  {
    "type": "h",
    "level": 2,
-   "text": "5. What you send us"
+   "text": "6. What you send us"
   },
   {
    "type": "p",
@@ -176,7 +251,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "6. Accuracy, and not advice"
+   "text": "7. Accuracy, and not advice"
   },
   {
    "type": "p",
@@ -196,7 +271,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "7. Links to other sites"
+   "text": "8. Links to other sites"
   },
   {
    "type": "p",
@@ -209,7 +284,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "8. No warranties"
+   "text": "9. No warranties"
   },
   {
    "type": "p",
@@ -222,7 +297,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "9. Limits on our responsibility"
+   "text": "10. Limits on our responsibility"
   },
   {
    "type": "p",
@@ -243,7 +318,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "10. Changes to these terms"
+   "text": "11. Changes to these terms"
   },
   {
    "type": "p",
@@ -256,7 +331,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "11. Governing law"
+   "text": "12. Governing law"
   },
   {
    "type": "p",
@@ -269,7 +344,7 @@
   {
    "type": "h",
    "level": 2,
-   "text": "12. Contact"
+   "text": "13. Contact"
   },
   {
    "type": "p",
