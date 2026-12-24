@@ -61,6 +61,7 @@ export const useAccount = create<AccountState>((set) => ({
       set(settled(user, profile));
       return 'ok';
     } catch (error) {
+      if (__DEV__) console.warn('[account] sign-in failed', error instanceof ApiError ? `${error.status} ${error.message} ${error.detail ?? ''}` : error);
       return error instanceof ApiError && error.isNetwork ? 'network' : 'error';
     }
   },
