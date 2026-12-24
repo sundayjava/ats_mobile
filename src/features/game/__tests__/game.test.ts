@@ -1,5 +1,17 @@
 import { PIECES } from '../art/layers.generated';
-import { DOLLARS_PER_ITEM, NEXT_BATCH_MS, onPitch, sizeAt, SPOTLESS_BONUS, spawnLitter, touched } from '../litter';
+import {
+  BATCH_SIZE,
+  DOLLARS_PER_ITEM,
+  dayNumber,
+  kindsForDay,
+  LITTER_KINDS,
+  onPitch,
+  sizeAt,
+  SPOTLESS_BONUS,
+  spawnLitter,
+  startOfNextDay,
+  touched,
+} from '../litter';
 import { canBuy, useGame } from '../store';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -16,12 +28,12 @@ describe('the litter', () => {
     expect(onPitch(400, 100)).toBe(false);
   });
 
-  it('drops one of every kind, all on the pitch and apart from each other', () => {
+  it('drops ten different things, all on the pitch and apart from each other', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const items = spawnLitter(seeded(seed), 1);
-      expect(items).toHaveLength(10);
-      expect(new Set(items.map((i) => i.kind)).size).toBe(10);
-      expect(new Set(items.map((i) => i.id)).size).toBe(10);
+      expect(items).toHaveLength(BATCH_SIZE);
+      expect(new Set(items.map((i) => i.kind)).size).toBe(BATCH_SIZE);
+      expect(new Set(items.map((i) => i.id)).size).toBe(BATCH_SIZE);
       expect(items.every((i) => onPitch(i.x, i.y))).toBe(true);
     }
   });
@@ -33,6 +45,22 @@ describe('the litter', () => {
     expect(touched(items, a.x + 400, a.y, 10)).not.toContain(a);
   });
 
+  it('picks the same ten kinds all day and different ones on other days', () => {
+    const today = Date.UTC(2026, 11, 24, 12);
+    expect(kindsForDay(dayNumber(today))).toEqual(kindsForDay(dayNumber(today + 3600000)));
+    expect(kindsForDay(dayNumber(today))).toHaveLength(BATCH_SIZE);
+    const seen = new Set<string>();
+    for (let d = 0; d < 40; d++) kindsForDay(20000 + d).forEach((k) => seen.add(k));
+    expect(seen.size).toBe(LITTER_KINDS.length);
+    expect(kindsForDay(20000).join()).not.toBe(kindsForDay(20001).join());
+  });
+
+  it('drops the next mess at the start of the next day', () => {
+    const noon = new Date(2026, 11, 24, 12, 30).getTime();
+    expect(startOfNextDay(noon)).toBe(new Date(2026, 11, 25).getTime());
+    expect(startOfNextDay(new Date(2026, 11, 31, 23, 59).getTime())).toBe(new Date(2027, 0, 1).getTime());
+  });
+
   it('looks bigger nearer the viewer', () => {
     expect(sizeAt(460)).toBeGreaterThan(sizeAt(260));
   });
@@ -41,7 +69,7 @@ describe('the litter', () => {
 describe('picking up', () => {
   beforeEach(() => useGame.setState({ balance: 0, earned: 0, owned: [], litter: [], nextBatchAt: 0, hydrated: true }));
 
-  it('drops a batch when the pitch is clean and the wait is over, not before', () => {
+  it('drops a batch when the pitch is clean and the day has come, not before', () => {
     useGame.setState({ nextBatchAt: 5000 });
     useGame.getState().ensureBatch(1000);
     expect(useGame.getState().litter).toHaveLength(0);
@@ -56,7 +84,7 @@ describe('picking up', () => {
     expect(useGame.getState().nextBatchAt).toBe(0);
     expect(useGame.getState().pickUp(ids.slice(3), 100)).toBe(7 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
     expect(useGame.getState().balance).toBe(10 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
-    expect(useGame.getState().nextBatchAt).toBe(100 + NEXT_BATCH_MS);
+    expect(useGame.getState().nextBatchAt).toBe(startOfNextDay(100));
     expect(useGame.getState().litter).toHaveLength(0);
   });
 

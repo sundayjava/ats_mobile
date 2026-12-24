@@ -8,7 +8,7 @@ import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
-import { formatDollars, LITTER_KINDS } from '@/features/game/litter';
+import { formatDollars, BATCH_SIZE } from '@/features/game/litter';
 import { Shop } from '@/features/game/shop';
 import { StadiumView } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
@@ -92,7 +92,7 @@ function Play() {
             {t('game.cleanThePitch')}
           </ThemedText>
           <ThemedText style={{ fontWeight: '700' }}>
-            {litter.length > 0 ? t('game.collected', { done: LITTER_KINDS.length - litter.length, total: LITTER_KINDS.length }) : t('game.spotless')}
+            {litter.length > 0 ? t('game.collected', { done: BATCH_SIZE - litter.length, total: BATCH_SIZE }) : t('game.spotless')}
           </ThemedText>
         </View>
         <View style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
@@ -122,7 +122,7 @@ function Play() {
       <View style={styles.bottom}>
         <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
           {litter.length === 0 && wait > 0
-            ? t('game.nextLitter', { time: `${Math.floor(wait / 60000)}:${String(Math.floor((wait % 60000) / 1000)).padStart(2, '0')}` })
+            ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
             : t('game.hint')}
         </ThemedText>
         <Pressable accessibilityRole="button" onPress={() => setResetKey((k) => k + 1)} style={[styles.chip, { backgroundColor: theme.backgroundElement }]}>

@@ -462,7 +462,7 @@ export const en = {
     spotless: 'Spotless pitch',
     picked: '+{{amount}}',
     spotlessBonus: 'Spotless! +{{amount}} including the bonus',
-    nextLitter: 'Spotless. More rubbish arrives in {{time}}.',
+    nextLitter: 'Spotless. After tomorrow\'s match there will be more rubbish: {{time}}.',
     shop: 'Stadium shop',
     wholeStadium: 'Whole stadium',
     signInFirst: 'Sign in to play and keep your stadium.',

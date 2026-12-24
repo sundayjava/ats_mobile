@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import { PIECES } from './art/layers.generated';
-import { DOLLARS_PER_ITEM, LITTER_KINDS, type LitterItem, NEXT_BATCH_MS, SPOTLESS_BONUS, spawnLitter } from './litter';
+import { DOLLARS_PER_ITEM, LITTER_KINDS, type LitterItem, SPOTLESS_BONUS, spawnLitter, startOfNextDay } from './litter';
 
 const KEY = 'ats.game.v1';
 
@@ -106,7 +106,7 @@ export const useGame = create<GameState>((set, get) => ({
       litter: left,
       balance: round(s.balance + pay),
       earned: round(s.earned + pay),
-      nextBatchAt: left.length === 0 ? now + NEXT_BATCH_MS : s.nextBatchAt,
+      nextBatchAt: left.length === 0 ? startOfNextDay(now) : s.nextBatchAt,
     }));
     void save(get());
     return pay;
