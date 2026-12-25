@@ -47,6 +47,9 @@ export default function Onboarding() {
 
   // What is followed so far in this visit; starts from what was already followed, so it can be edited.
   const [selected, setSelected] = useState<Club[]>(() => useClub.getState().clubs);
+  // Which of them is "your club": the one the game fines you for, pinned first on Matches. Starts as the one already chosen.
+  const [pickedMain, setMain] = useState<number | null>(() => useClub.getState().clubs[0]?.id ?? null);
+  const mainId = selected.some((c) => c.id === pickedMain) ? pickedMain : (selected[0]?.id ?? null);
 
   // Which step: choosing clubs, or being offered notifications.
   const [step, setStep] = useState<'clubs' | 'notify'>('clubs');
@@ -103,7 +106,7 @@ export default function Onboarding() {
   };
 
   const done = () => {
-    setClubs(selected);
+    setClubs([...selected.filter((c) => c.id === mainId), ...selected.filter((c) => c.id !== mainId)]);
     void afterClubsStep();
   };
 
@@ -157,6 +160,11 @@ export default function Onboarding() {
           <ThemedText themeColor="textSecondary">{t('onboarding.noResults')}</ThemedText>
         )}
         {atLimit && <ThemedText style={{ color: ACCENT }}>{t('onboarding.limit', { max: MAX_FOLLOWED })}</ThemedText>}
+        {selected.length > 1 && (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('onboarding.mainHint')}
+          </ThemedText>
+        )}
 
         <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
           data={searching ? (search.data ?? []) : POPULAR_CLUBS}
@@ -180,6 +188,11 @@ export default function Onboarding() {
             <TeamRow
               club={item}
               followed={isFollowed(item.id)}
+              isMain={item.id === mainId}
+              canChoose={selected.length > 1}
+              onMain={() => setMain(item.id)}
+              mainText={t('onboarding.yourClub')}
+              mainLabel={t(item.id === mainId ? 'onboarding.mainLabel' : 'onboarding.makeMainLabel', { name: item.name })}
               disabled={atLimit && !isFollowed(item.id)}
               onToggle={toggle}
               followText={t('onboarding.follow')}
@@ -245,6 +258,11 @@ export default function Onboarding() {
 function TeamRow({
   club,
   followed,
+  isMain,
+  canChoose,
+  onMain,
+  mainText,
+  mainLabel,
   disabled,
   onToggle,
   followText,
@@ -253,6 +271,11 @@ function TeamRow({
 }: {
   club: Club;
   followed: boolean;
+  isMain: boolean;
+  canChoose: boolean;
+  onMain: () => void;
+  mainText: string;
+  mainLabel: string;
   disabled: boolean;
   onToggle: (club: Club) => void;
   followText: string;
@@ -271,9 +294,15 @@ function TeamRow({
       <View style={{ flex: 1 }}>
         <ThemedText numberOfLines={1}>{club.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          {followed && isMain ? `${mainText} · ` : ''}
           {club.league.name} · {club.league.country}
         </ThemedText>
       </View>
+      {followed && canChoose && (
+        <Pressable accessibilityRole="button" accessibilityLabel={mainLabel} onPress={onMain} hitSlop={8} style={styles.main}>
+          <Icon name="star" size={22} color={isMain ? '#f5b301' : '#9ca3af'} solid={isMain} />
+        </Pressable>
+      )}
       <View style={[styles.follow, followed && styles.followed]}>
         <Icon name={followed ? 'check' : 'star'} size={12} color={followed ? '#fff' : ACCENT} />
         <ThemedText type="small" style={[styles.followText, followed && styles.followedText]}>
@@ -321,6 +350,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   followed: { backgroundColor: ACCENT },
+  main: { padding: 4 },
   // type="small" gives it the app's own font family and weight; only the size and line height are trimmed.
   followText: { color: ACCENT, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   followedText: { color: '#fff' },

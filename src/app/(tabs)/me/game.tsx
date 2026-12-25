@@ -1,7 +1,7 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Loading } from '@/components/loading';
 import { StackScreen } from '@/components/stack-screen';
@@ -13,7 +13,7 @@ import { FineCard } from '@/features/game/fine-card';
 import { Shop } from '@/features/game/shop';
 import { StadiumView, type TouchMode, type ViewCommand } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
-import { TeamPicker } from '@/features/game/team-picker';
+import { selectPrimary, useClub } from '@/features/club/store';
 import { useTheme } from '@/hooks/use-theme';
 
 /** The game: clean the pitch of your own stadium, earn dollars, and spend them on building it up. */
@@ -83,7 +83,9 @@ function Play() {
   const claim = useGame((s) => s.claim);
   const fines = useGame((s) => s.fines);
   const sentOff = useGame((s) => s.lockedDay === localDay(Date.now()));
-  const favourite = useGame((s) => s.favourite);
+  const favouriteId = useGame((s) => s.favourite?.teamId ?? null);
+  const chooseTeam = useGame((s) => s.chooseTeam);
+  const club = useClub(selectPrimary);
   const devFine = useGame((s) => s.devFine);
   const claimReward = useGame((s) => s.claimReward);
   const hydrated = useGame((s) => s.hydrated);
@@ -96,7 +98,6 @@ function Play() {
   const devNewLitter = useGame((s) => s.devNewLitter);
   const devReset = useGame((s) => s.devReset);
   const [shop, setShop] = useState(false);
-  const [picker, setPicker] = useState(false);
   const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
   const [mode, setMode] = useState<TouchMode>('clean');
   const [note, setNote] = useState<string | null>(null);
@@ -104,6 +105,12 @@ function Play() {
   useEffect(() => {
     if (userId) void hydrate(userId);
   }, [hydrate, userId]);
+  // The club the player starred as theirs is the one they support in the game: the server is told whenever it differs.
+  const clubId = club?.id ?? null;
+  const clubName = club?.name ?? null;
+  useEffect(() => {
+    if (hydrated && clubId !== null && clubName && favouriteId !== clubId) void chooseTeam(clubId, clubName);
+  }, [hydrated, clubId, clubName, favouriteId, chooseTeam]);
   // The reward was paid: say so once.
   useEffect(
     () =>
@@ -136,12 +143,23 @@ function Play() {
             {litter.length > 0 ? t('game.collected', { done: BATCH_SIZE - litter.length, total: BATCH_SIZE }) : t('game.spotless')}
           </ThemedText>
         </View>
-        <Pressable accessibilityRole="button" onPress={() => setPicker(true)} style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            club
+              ? Alert.alert(t('game.yourTeam'), t('game.teamRules'), [
+                  { text: t('game.close') },
+                  { text: t('game.changeClub'), onPress: () => router.push('/me/clubs' as never) },
+                ])
+              : router.push('/onboarding')
+          }
+          style={[styles.stat, { backgroundColor: theme.backgroundElement }]}
+        >
           <ThemedText type="small" themeColor="textSecondary">
             {t('game.yourTeam')}
           </ThemedText>
           <ThemedText style={{ fontWeight: '700' }} numberOfLines={1}>
-            {favourite ? favourite.teamName : t('game.chooseTeam')}
+            {club ? club.name : t('game.chooseTeam')}
           </ThemedText>
         </Pressable>
         <View style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
@@ -242,7 +260,6 @@ function Play() {
         </Pressable>
       </View>
 
-      <TeamPicker visible={picker} onClose={() => setPicker(false)} onChosen={setNote} />
       <Shop visible={shop} onClose={() => setShop(false)} onBought={(name) => setNote(t('game.bought', { name }))} />
     </View>
   );
