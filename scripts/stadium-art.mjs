@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(process.env.PLAYWRIGHT_CORE + '/index.mjs').href : 'playwright-core');
-const S = 1.5;
+const S = 2.5;
 const W = 1220, H = 730;
 const root = new URL('../', import.meta.url).pathname;
 const outDir = root + 'assets/game/stadium/';

@@ -13,7 +13,13 @@ const SURFACE = new Set(['stripes', 'diamond', 'lines', 'logo', 'sprinklers']);
 const MIN_ZOOM = 0.5;
 /** The "whole stadium" button: the artwork exactly as wide as the screen. */
 const WHOLE_ZOOM = 1;
-const MAX_ZOOM = 4;
+/** How far in the player can pinch: close enough to see the people in the stands. */
+const MAX_ZOOM = 8;
+/**
+ * The pictures are laid out this many times larger than the screen needs and shrunk back with the zoom, so the phone loads
+ * them sharp enough to still look good when zoomed in.
+ */
+const RENDER = 3;
 const START_ZOOM = 2;
 /** The brush, in dp on the screen, so it feels the same however far the stadium is zoomed. */
 const BRUSH_DP = 16;
@@ -45,7 +51,10 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
   const ch = CANVAS.height * k0;
   const offY = box ? (box.h - ch) / 2 : 0;
   const view = useRef({ s: START_ZOOM, tx: 0, ty: 0 });
-  const [anim] = useState(() => ({ s: new Animated.Value(START_ZOOM), tx: new Animated.Value(0), ty: new Animated.Value(0) }));
+  const [anim] = useState(() => {
+    const zoom = new Animated.Value(START_ZOOM);
+    return { s: zoom, shown: Animated.divide(zoom, RENDER), tx: new Animated.Value(0), ty: new Animated.Value(0) };
+  });
   const geo = useRef({ k0, cw, ch, offY, w: 0, h: 0 });
 
   const litterRef = useRef(litter);
@@ -239,7 +248,13 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
         key={id}
         source={l.source}
         contentFit="fill"
-        style={{ position: 'absolute', left: (l.x - CANVAS.originX) * k0, top: (l.y - CANVAS.originY) * k0, width: l.width * k0, height: l.height * k0 }}
+        style={{
+          position: 'absolute',
+          left: (l.x - CANVAS.originX) * k0 * RENDER,
+          top: (l.y - CANVAS.originY) * k0 * RENDER,
+          width: l.width * k0 * RENDER,
+          height: l.height * k0 * RENDER,
+        }}
       />
     );
   };
@@ -256,16 +271,21 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
           pointerEvents="none"
           style={{
             position: 'absolute',
-            left: 0,
-            top: offY,
-            width: cw,
-            height: ch,
-            transform: [{ translateX: anim.tx }, { translateY: anim.ty }, { scale: anim.s }],
+            left: (cw - cw * RENDER) / 2,
+            top: offY + (ch - ch * RENDER) / 2,
+            width: cw * RENDER,
+            height: ch * RENDER,
+            transform: [{ translateX: anim.tx }, { translateY: anim.ty }, { scale: anim.shown }],
           }}
         >
           {layer('base')}
           {surface.map((p) => layer(p.id))}
-          <Svg width={cw} height={ch} viewBox={`${CANVAS.originX} ${CANVAS.originY} ${CANVAS.width} ${CANVAS.height}`} style={StyleSheet.absoluteFill}>
+          <Svg
+            width={cw * RENDER}
+            height={ch * RENDER}
+            viewBox={`${CANVAS.originX} ${CANVAS.originY} ${CANVAS.width} ${CANVAS.height}`}
+            style={StyleSheet.absoluteFill}
+          >
             {litter.map((i) => (
               <Litter key={i.id} kind={i.kind} x={i.x} y={i.y} angle={i.angle} />
             ))}
