@@ -4,12 +4,24 @@ import { create } from 'zustand';
 import { ApiError } from '@/lib/api';
 
 import { PIECES } from './art/layers.generated';
-import { buyPiece, completeRound, fetchWallet, grantTestCents, resetTestWallet, startRound, type Wallet } from './api';
+import {
+  buyPiece,
+  completeRound,
+  fetchWallet,
+  grantTestCents,
+  payFineOnServer,
+  resetTestWallet,
+  setFavouriteTeam,
+  startRound,
+  testFine,
+  type Fine,
+  type Wallet,
+} from './api';
 import { CLEANUP_REWARD, LITTER_KINDS, type LitterItem, localDay, spawnLitter, startOfNextDay } from './litter';
 
 const KEY = 'ats.game.v2';
 
-export type BuyResult = 'ok' | 'owned' | 'poor' | 'needs' | 'unknown' | 'network' | 'error';
+export type BuyResult = 'fined' | 'ok' | 'owned' | 'poor' | 'needs' | 'unknown' | 'network' | 'error';
 
 /** Whether a piece can be bought now, and if not why. Pure, so the shop and the tests share one rule. */
 export function canBuy(id: string, owned: readonly string[], balance: number): BuyResult {
@@ -34,6 +46,10 @@ interface GameState {
   owned: string[];
   /** The last day whose pitch was cleaned and paid for. */
   cleanDay: string | null;
+  /** Fines to pay (nothing can be bought or earned until they are), and the day a red card ends. */
+  fines: Fine[];
+  lockedDay: string | null;
+  favourite: Wallet['favourite'];
   /** The rubbish on the pitch right now. Empty while the pitch is spotless. */
   litter: LitterItem[];
   /** The day that rubbish belongs to. */
@@ -50,6 +66,9 @@ interface GameState {
   ensureBatch: (now?: number) => void;
   pickUp: (ids: readonly string[]) => void;
   claimReward: (attempt?: number) => Promise<void>;
+  pay: (id: string) => Promise<void>;
+  chooseTeam: (teamId: number, teamName: string) => Promise<string | null>;
+  devFine: (card: Fine['card']) => Promise<string | null>;
   buy: (id: string) => Promise<BuyResult>;
   /** Testing only (the screen shows these in development builds, never in a release). Return an error message, or null. */
   devGrant: (dollars: number) => Promise<string | null>;
@@ -78,6 +97,9 @@ const isLitter = (v: unknown): v is LitterItem => {
 };
 
 const fromWallet = (w: Wallet) => ({
+  fines: w.fines ?? [],
+  lockedDay: w.lockedDay ?? null,
+  favourite: w.favourite ?? null,
   balance: w.balanceCents / 100,
   earned: w.earnedCents / 100,
   owned: w.owned.filter((id) => PIECES.some((p) => p.id === id)),
@@ -95,6 +117,9 @@ export const useGame = create<GameState>((set, get) => ({
   earned: 0,
   owned: [],
   cleanDay: null,
+  fines: [],
+  lockedDay: null,
+  favourite: null,
   litter: [],
   litterDay: null,
   nextBatchAt: 0,
@@ -112,6 +137,9 @@ export const useGame = create<GameState>((set, get) => ({
         earned: 0,
         owned: [],
         cleanDay: null,
+        fines: [],
+        lockedDay: null,
+        favourite: null,
         litter: [],
         litterDay: null,
         nextBatchAt: 0,
@@ -177,7 +205,8 @@ export const useGame = create<GameState>((set, get) => ({
   },
 
   pickUp(ids) {
-    const { litter } = get();
+    const { litter, fines, lockedDay } = get();
+    if (fines.length > 0 || lockedDay === localDay(Date.now())) return;
     if (!litter.some((i) => ids.includes(i.id))) return;
     const left = litter.filter((i) => !ids.includes(i.id));
     set({ litter: left });
@@ -226,6 +255,7 @@ export const useGame = create<GameState>((set, get) => ({
 
   /** Shows the piece as built at once; the server confirms in the background and the purchase is taken back if it refuses. */
   async buy(id) {
+    if (get().fines.length > 0) return 'fined';
     const before = canBuy(id, get().owned, get().balance);
     if (before !== 'ok') return before;
     const cost = PIECES.find((p) => p.id === id)?.cost ?? 0;
@@ -249,6 +279,41 @@ export const useGame = create<GameState>((set, get) => ({
       },
     );
     return 'ok';
+  },
+
+  /** Tapping the fine pays it at once; the server confirms, and gives it back (with the fine) if it cannot be reached. */
+  async pay(id) {
+    const fine = get().fines.find((f) => f.id === id);
+    if (!fine) return;
+    const take = Math.min(fine.amountCents / 100, get().balance);
+    const before = { balance: get().balance, fines: get().fines, lockedDay: get().lockedDay };
+    set((s) => ({ balance: s.balance - take, fines: s.fines.filter((f) => f.id !== id), lockedDay: fine.card === 'RED' ? localDay(Date.now()) : s.lockedDay }));
+    try {
+      set(fromWallet(await payFineOnServer(id, localDay(Date.now()))));
+      void save(get());
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) return void get().refresh();
+      set(before);
+    }
+  },
+
+  async chooseTeam(teamId, teamName) {
+    try {
+      set(fromWallet(await setFavouriteTeam(teamId, teamName)));
+      return null;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) return error.message;
+      return error instanceof ApiError && error.isNetwork ? 'No connection. Check your internet and try again.' : 'That did not work. Please try again.';
+    }
+  },
+
+  async devFine(card) {
+    try {
+      set(fromWallet(await testFine(card)));
+      return null;
+    } catch (error) {
+      return error instanceof ApiError && error.status === 403 ? NOT_A_TESTER : 'Could not add a test fine.';
+    }
   },
 
   async devGrant(dollars) {

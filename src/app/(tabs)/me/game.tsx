@@ -8,10 +8,12 @@ import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
-import { formatDollars, BATCH_SIZE } from '@/features/game/litter';
+import { formatDollars, BATCH_SIZE, localDay } from '@/features/game/litter';
+import { FineCard } from '@/features/game/fine-card';
 import { Shop } from '@/features/game/shop';
 import { StadiumView, type TouchMode, type ViewCommand } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
+import { TeamPicker } from '@/features/game/team-picker';
 import { useTheme } from '@/hooks/use-theme';
 
 /** The game: clean the pitch of your own stadium, earn dollars, and spend them on building it up. */
@@ -79,6 +81,10 @@ function Play() {
   const userId = useAccount((s) => s.user?.id ?? null);
   const hydrate = useGame((s) => s.hydrate);
   const claim = useGame((s) => s.claim);
+  const fines = useGame((s) => s.fines);
+  const sentOff = useGame((s) => s.lockedDay === localDay(Date.now()));
+  const favourite = useGame((s) => s.favourite);
+  const devFine = useGame((s) => s.devFine);
   const claimReward = useGame((s) => s.claimReward);
   const hydrated = useGame((s) => s.hydrated);
   const balance = useGame((s) => s.balance);
@@ -90,6 +96,7 @@ function Play() {
   const devNewLitter = useGame((s) => s.devNewLitter);
   const devReset = useGame((s) => s.devReset);
   const [shop, setShop] = useState(false);
+  const [picker, setPicker] = useState(false);
   const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
   const [mode, setMode] = useState<TouchMode>('clean');
   const [note, setNote] = useState<string | null>(null);
@@ -129,6 +136,14 @@ function Play() {
             {litter.length > 0 ? t('game.collected', { done: BATCH_SIZE - litter.length, total: BATCH_SIZE }) : t('game.spotless')}
           </ThemedText>
         </View>
+        <Pressable accessibilityRole="button" onPress={() => setPicker(true)} style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('game.yourTeam')}
+          </ThemedText>
+          <ThemedText style={{ fontWeight: '700' }} numberOfLines={1}>
+            {favourite ? favourite.teamName : t('game.chooseTeam')}
+          </ThemedText>
+        </Pressable>
         <View style={[styles.stat, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText type="small" themeColor="textSecondary">
             $
@@ -153,7 +168,15 @@ function Play() {
         ))}
       </View>
 
-      <StadiumView owned={owned} litter={litter} onPickUp={pickUp} mode={mode} command={command} />
+      <View style={{ flex: 1 }}>
+        <StadiumView owned={owned} litter={litter} onPickUp={pickUp} mode={mode} command={command} />
+        {fines.length > 0 ? <FineCard fine={fines[0]} more={fines.length - 1} /> : null}
+        {fines.length === 0 && sentOff ? (
+          <View style={styles.sentOff} pointerEvents="none">
+            <ThemedText style={{ color: '#fff', fontWeight: '700', textAlign: 'center' }}>{t('game.sentOff')}</ThemedText>
+          </View>
+        ) : null}
+      </View>
 
       {note ? (
         <View style={styles.note} pointerEvents="none">
@@ -179,6 +202,9 @@ function Play() {
             ['+$500', () => void devGrant(500).then((e) => e && setNote(e))],
             ['+$5,000', () => void devGrant(5000).then((e) => e && setNote(e))],
             ['New rubbish', () => devNewLitter()],
+            ['Yellow', () => void devFine('YELLOW').then((e) => e && setNote(e))],
+            ['Red', () => void devFine('RED').then((e) => e && setNote(e))],
+            ['Penalty', () => void devFine('PENALTY').then((e) => e && setNote(e))],
             ['Reset all', () => void devReset().then((e) => e && setNote(e))],
           ].map(([label, run]) => (
             <Pressable
@@ -216,6 +242,7 @@ function Play() {
         </Pressable>
       </View>
 
+      <TeamPicker visible={picker} onClose={() => setPicker(false)} onChosen={setNote} />
       <Shop visible={shop} onClose={() => setShop(false)} onBought={(name) => setNote(t('game.bought', { name }))} />
     </View>
   );
@@ -264,6 +291,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: 999,
+  },
+  sentOff: {
+    position: 'absolute',
+    top: Spacing.three,
+    left: Spacing.three,
+    right: Spacing.three,
+    backgroundColor: 'rgba(220,38,38,0.92)',
+    padding: Spacing.three,
+    borderRadius: 12,
   },
   note: {
     position: 'absolute',

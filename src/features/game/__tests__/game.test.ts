@@ -61,7 +61,17 @@ describe('the litter', () => {
 });
 
 describe('the game on the phone', () => {
-  const wallet = (over: Partial<Wallet> = {}): Wallet => ({ balanceCents: 0, earnedCents: 0, owned: [], cleanDay: null, serverTime: '', ...over });
+  const wallet = (over: Partial<Wallet> = {}): Wallet => ({
+    balanceCents: 0,
+    earnedCents: 0,
+    owned: [],
+    cleanDay: null,
+    lockedDay: null,
+    fines: [],
+    favourite: null,
+    serverTime: '',
+    ...over,
+  });
   const day = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
   const reset = () => {
     jest.clearAllMocks();
@@ -186,6 +196,52 @@ describe('the game on the phone', () => {
     useGame.getState().pickUp(useGame.getState().litter.map((i) => i.id));
     expect(useGame.getState().balance).toBe(25);
     expect(useGame.getState().lastReward?.dollars).toBe(25);
+  });
+
+  const fine = { id: 'f1', card: 'YELLOW' as const, player: 'A Player', minute: 40, teamName: 'Team', amountCents: 500 };
+
+  it('stops the shop and the cleaning while a fine is unpaid', async () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    useGame.getState().ensureBatch();
+    useGame.setState({ balance: 500, fines: [fine] });
+    expect(await useGame.getState().buy('lines')).toBe('fined');
+    const before = useGame.getState().litter.length;
+    useGame.getState().pickUp(useGame.getState().litter.map((i) => i.id));
+    expect(useGame.getState().litter).toHaveLength(before);
+  });
+
+  it('pays a fine at once, never more than the balance, and gives it back when the server cannot be reached', async () => {
+    useGame.setState({ balance: 3, fines: [fine] });
+    mocked.payFineOnServer.mockRejectedValueOnce(new ApiError('offline', 0));
+    await useGame.getState().pay('f1');
+    expect(useGame.getState().fines).toHaveLength(1);
+    expect(useGame.getState().balance).toBe(3);
+
+    mocked.payFineOnServer.mockResolvedValueOnce(wallet({ balanceCents: 0 }));
+    await useGame.getState().pay('f1');
+    expect(useGame.getState().fines).toHaveLength(0);
+    expect(useGame.getState().balance).toBe(0);
+  });
+
+  it('sends the player off for the day when a red card is paid', async () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    useGame.setState({ balance: 50, fines: [{ ...fine, card: 'RED', amountCents: 1500 }] });
+    mocked.payFineOnServer.mockReturnValue(new Promise(() => undefined));
+    void useGame.getState().pay('f1');
+    expect(useGame.getState().lockedDay).toBe(localDay(Date.now()));
+    expect(useGame.getState().balance).toBe(35);
+    useGame.getState().ensureBatch();
+    useGame.getState().pickUp(useGame.getState().litter.map((i) => i.id));
+    expect(useGame.getState().litter.length).toBe(BATCH_SIZE);
+  });
+
+  it('keeps the team the server says, and says why a change is refused', async () => {
+    mocked.setFavouriteTeam.mockResolvedValueOnce(wallet({ favourite: { teamId: 33, teamName: 'United', since: null } }));
+    expect(await useGame.getState().chooseTeam(33, 'United')).toBeNull();
+    expect(useGame.getState().favourite?.teamName).toBe('United');
+    mocked.setFavouriteTeam.mockRejectedValueOnce(new ApiError('You can change your team once every 30 days.', 409));
+    expect(await useGame.getState().chooseTeam(40, 'Other')).toMatch(/30 days/);
+    expect(useGame.getState().favourite?.teamName).toBe('United');
   });
 
   it('shows the server copy when the phone opens a game, and starts clean for a different player', async () => {

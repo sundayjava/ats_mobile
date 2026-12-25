@@ -173,7 +173,7 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
 
   // What you can buy now comes first, cheapest first; then what you are saving for; then what is locked; what you have is last.
   const cards = useMemo(() => {
-    const rank: Record<BuyResult, number> = { ok: 0, poor: 1, needs: 2, owned: 3, unknown: 4, network: 4, error: 4 };
+    const rank: Record<BuyResult, number> = { fined: 0, ok: 0, poor: 1, needs: 2, owned: 3, unknown: 4, network: 4, error: 4 };
     return PIECES.filter((p) => p.group === tab)
       .map((piece) => ({ piece, state: canBuy(piece.id, owned, balance) }))
       .sort((a, b) => rank[a.state] - rank[b.state] || a.piece.cost - b.piece.cost);
@@ -182,7 +182,10 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
   const [problem, setProblem] = useState(false);
   const press = async (piece: Piece) => {
     const result = await buy(piece.id);
-    if (result === 'ok') {
+    if (result === 'fined') {
+      setProblem(true);
+      setToast(t('game.payFineFirst'));
+    } else if (result === 'ok') {
       setProblem(false);
       setToast(t('game.bought', { name: piece.name }));
       onBought?.(piece.name);
