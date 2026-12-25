@@ -1,17 +1,5 @@
 import { PIECES } from '../art/layers.generated';
-import {
-  BATCH_SIZE,
-  DOLLARS_PER_ITEM,
-  dayNumber,
-  kindsForDay,
-  LITTER_KINDS,
-  onPitch,
-  sizeAt,
-  SPOTLESS_BONUS,
-  spawnLitter,
-  startOfNextDay,
-  touched,
-} from '../litter';
+import { BATCH_SIZE, CLEANUP_REWARD, dayNumber, kindsForDay, LITTER_KINDS, onPitch, sizeAt, spawnLitter, startOfNextDay, touched } from '../litter';
 import { canBuy, useGame } from '../store';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -77,23 +65,35 @@ describe('picking up', () => {
     expect(useGame.getState().litter).toHaveLength(10);
   });
 
-  it('pays for each piece, and adds the bonus for the last one', () => {
+  it('pays nothing for single pieces and the reward only when the whole pitch is clean', () => {
     useGame.getState().ensureBatch(0);
     const ids = useGame.getState().litter.map((i) => i.id);
-    expect(useGame.getState().pickUp(ids.slice(0, 3), 100)).toBe(3 * DOLLARS_PER_ITEM);
+    expect(useGame.getState().pickUp(ids.slice(0, 9), 100)).toBe(0);
+    expect(useGame.getState().balance).toBe(0);
+    expect(useGame.getState().litter).toHaveLength(1);
     expect(useGame.getState().nextBatchAt).toBe(0);
-    expect(useGame.getState().pickUp(ids.slice(3), 100)).toBe(7 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
-    expect(useGame.getState().balance).toBe(10 * DOLLARS_PER_ITEM + SPOTLESS_BONUS);
+    expect(useGame.getState().pickUp(ids.slice(9), 100)).toBe(CLEANUP_REWARD);
+    expect(useGame.getState().balance).toBe(CLEANUP_REWARD);
+    expect(useGame.getState().earned).toBe(CLEANUP_REWARD);
     expect(useGame.getState().nextBatchAt).toBe(startOfNextDay(100));
     expect(useGame.getState().litter).toHaveLength(0);
   });
 
-  it('pays nothing twice for the same piece', () => {
+  it('pays the reward once, however many times the same piece is reported', () => {
     useGame.getState().ensureBatch(0);
-    const id = useGame.getState().litter[0].id;
-    expect(useGame.getState().pickUp([id])).toBe(DOLLARS_PER_ITEM);
-    expect(useGame.getState().pickUp([id])).toBe(0);
-    expect(useGame.getState().balance).toBe(DOLLARS_PER_ITEM);
+    const ids = useGame.getState().litter.map((i) => i.id);
+    useGame.getState().pickUp(ids);
+    expect(useGame.getState().pickUp(ids)).toBe(0);
+    expect(useGame.getState().balance).toBe(CLEANUP_REWARD);
+  });
+
+  it('keeps the pieces picked up so far when the player leaves and comes back', () => {
+    useGame.getState().ensureBatch(0);
+    const ids = useGame.getState().litter.map((i) => i.id);
+    useGame.getState().pickUp(ids.slice(0, 4), 50);
+    expect(useGame.getState().litter).toHaveLength(6);
+    useGame.getState().ensureBatch(60);
+    expect(useGame.getState().litter).toHaveLength(6);
   });
 });
 

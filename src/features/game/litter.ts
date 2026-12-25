@@ -27,10 +27,8 @@ export const LITTER_KINDS = [
 export const BATCH_SIZE = 10;
 export type LitterKind = (typeof LITTER_KINDS)[number];
 
-/** Dollars for picking up one piece. */
-export const DOLLARS_PER_ITEM = 2;
-/** Extra for leaving the pitch spotless. */
-export const SPOTLESS_BONUS = 5;
+/** Dollars paid once, when the last piece is picked up and the pitch is clean. Nothing is paid for single pieces. */
+export const CLEANUP_REWARD = 25;
 
 /** A number for the local calendar day, the same all day and different tomorrow. */
 export const dayNumber = (now: number): number => {

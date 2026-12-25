@@ -125,7 +125,7 @@ function Play() {
         litter={litter}
         onPickUp={(ids) => {
           const pay = pickUp(ids);
-          if (pay > 0) setNote(t(useGame.getState().litter.length === 0 ? 'game.spotlessBonus' : 'game.picked', { amount: formatDollars(pay) }));
+          if (pay > 0) setNote(t('game.cleanedUp', { amount: formatDollars(pay) }));
         }}
         mode={mode}
         command={command}

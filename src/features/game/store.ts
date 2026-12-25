@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import { PIECES } from './art/layers.generated';
-import { DOLLARS_PER_ITEM, LITTER_KINDS, type LitterItem, SPOTLESS_BONUS, spawnLitter, startOfNextDay } from './litter';
+import { CLEANUP_REWARD, LITTER_KINDS, type LitterItem, spawnLitter, startOfNextDay } from './litter';
 
 const KEY = 'ats.game.v1';
 
@@ -31,7 +31,7 @@ interface GameState {
   hydrate: () => Promise<void>;
   /** Drops a new batch if the pitch is clean and the wait is over. */
   ensureBatch: (now?: number) => void;
-  /** Picks up the given pieces and pays for them. Returns the dollars earned, the spotless bonus included. */
+  /** Picks up the given pieces. Pays the cleanup reward, and returns it, only when the last piece is gone; otherwise returns 0. */
   pickUp: (ids: readonly string[], now?: number) => number;
   buy: (id: string) => BuyResult;
 }
@@ -100,13 +100,14 @@ export const useGame = create<GameState>((set, get) => ({
     const taken = litter.filter((i) => ids.includes(i.id));
     if (taken.length === 0) return 0;
     const left = litter.filter((i) => !ids.includes(i.id));
-    const bonus = left.length === 0 ? SPOTLESS_BONUS : 0;
-    const pay = taken.length * DOLLARS_PER_ITEM + bonus;
+    // The reward comes only once the whole pitch is clean.
+    const done = left.length === 0;
+    const pay = done ? CLEANUP_REWARD : 0;
     set((s) => ({
       litter: left,
       balance: round(s.balance + pay),
       earned: round(s.earned + pay),
-      nextBatchAt: left.length === 0 ? startOfNextDay(now) : s.nextBatchAt,
+      nextBatchAt: done ? startOfNextDay(now) : s.nextBatchAt,
     }));
     void save(get());
     return pay;
