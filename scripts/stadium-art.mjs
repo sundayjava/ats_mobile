@@ -35,6 +35,56 @@ await cut('base');
 // Then every piece, drawn on a fully built stadium so each one is complete.
 await page.evaluate((s) => window.__art.prepare(s), S);
 for (const it of items) await cut(it.id);
+
+// Pieces made of several parts spread over the stadium are shown by one typical part: [x, y, width, height] in the artwork's units.
+const FOCUS = {
+  cameras: [95, 436, 62, 42],
+  crew: [152, 474, 80, 34],
+  corners: [92, 438, 44, 40],
+  floodlights: [0, 288, 80, 238],
+  crowd: [330, 168, 150, 84],
+  led: [98, 468, 110, 20],
+  fireworks: [125, 35, 70, 70],
+  trees: [-142, 272, 64, 46],
+  dugouts: [118, 474, 118, 36],
+  sprinklers: [200, 268, 60, 42],
+  smoke: [265, 150, 70, 70],
+  screens: [50, 250, 40, 90],
+  diamond: [220, 290, 360, 160],
+  goals: [318, 452, 164, 52],
+};
+
+// Sharp close-ups of each piece for the shop: the page is zoomed onto the piece, so small things stay crisp.
+const thumbs = {};
+mkdirSync(root + 'assets/game/shop/', { recursive: true });
+await page.evaluate((s) => window.__art.prepare(s), S);
+for (const it of items) {
+  // Back to the whole picture, so the piece can be measured against the full canvas.
+  await page.setViewportSize({ width: Math.ceil(W * S), height: Math.ceil(H * S) });
+  await page.evaluate((s) => {
+    const st = document.getElementById('stadium');
+    st.setAttribute('viewBox', '-210 -70 1220 730');
+    st.style.width = 1220 * s + 'px';
+    st.style.height = 730 * s + 'px';
+  }, S);
+  const b = await page.evaluate((i) => window.__art.only(i), it.id);
+  if (b.w < 1 || b.h < 1) continue;
+  const pad = Math.max(b.w, b.h) * 0.08;
+  const f = FOCUS[it.id];
+  const [vx, vy, vw, vh] = f ?? [b.x - 210 - pad, b.y - 70 - pad, b.w + pad * 2, b.h + pad * 2];
+  const scale = Math.min(10, 360 / Math.max(vw, vh));
+  const pw = Math.max(2, Math.round(vw * scale)), ph = Math.max(2, Math.round(vh * scale));
+  await page.setViewportSize({ width: pw, height: ph });
+  await page.evaluate(([x, y, w, h, pw2, ph2]) => {
+    const st = document.getElementById('stadium');
+    st.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    st.style.width = pw2 + 'px';
+    st.style.height = ph2 + 'px';
+  }, [vx, vy, vw, vh, pw, ph]);
+  await page.screenshot({ path: `${root}assets/game/shop/${it.id}.png`, clip: { x: 0, y: 0, width: pw, height: ph }, omitBackground: true });
+  thumbs[it.id] = { width: pw, height: ph };
+  console.log('thumb', it.id.padEnd(14), `${pw}x${ph}`);
+}
 await browser.close();
 
 const ids = ['base', ...items.map((i) => i.id)].filter((id) => layers[id]);
@@ -50,6 +100,10 @@ for (const id of ids) {
   const l = layers[id];
   lines.push(`  ${JSON.stringify(id)}: { x: ${l.x}, y: ${l.y}, width: ${l.w}, height: ${l.h}, source: require('../../../../assets/game/stadium/${id}.png') },`);
 }
+lines.push('};', '');
+lines.push('/** A close-up of each piece for the shop: the picture and its size in pixels. */');
+lines.push('export const THUMBS: Record<string, { width: number; height: number; source: ImageSource }> = {');
+for (const id of Object.keys(thumbs)) lines.push(`  ${JSON.stringify(id)}: { width: ${thumbs[id].width}, height: ${thumbs[id].height}, source: require('../../../../assets/game/shop/${id}.png') },`);
 lines.push('};', '');
 lines.push("export type PieceGroup = 'Pitch' | 'Structure' | 'Technology' | 'Atmosphere' | 'Outside';");
 lines.push('export type Piece = { id: string; name: string; group: PieceGroup; needs: string[]; cost: number };');
