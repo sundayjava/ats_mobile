@@ -27,6 +27,8 @@ export async function signInWithGoogle(): Promise<GoogleResult> {
     if (isSuccessResponse(response) && response.data.idToken) return { idToken: response.data.idToken };
     return { failure: 'cancelled' };
   } catch (error) {
+    // Development builds only: the player sees a friendly line, the developer sees the real reason.
+    if (__DEV__) console.warn('[google] sign-in failed', error);
     const text = error instanceof Error ? `${error.name} ${error.message}`.toLowerCase() : '';
     return { failure: text.includes('cancel') ? 'cancelled' : 'unavailable' };
   }

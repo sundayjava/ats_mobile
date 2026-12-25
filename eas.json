@@ -14,7 +14,8 @@
         "APP_VARIANT": "development",
         "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1",
         "ANDROID_ARCHS": "arm64-v8a",
-        "DEV_CLIENT": "1"
+        "DEV_CLIENT": "1",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "29583412555-3ssu4jimv703spa5tr26tjhv84coeggo.apps.googleusercontent.com"
       }
     },
     "preview": {
@@ -25,7 +26,8 @@
       "env": {
         "APP_VARIANT": "development",
         "ANDROID_ARCHS": "arm64-v8a",
-        "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://api.alltimescores.com/api/v1",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "29583412555-3ssu4jimv703spa5tr26tjhv84coeggo.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -36,7 +38,8 @@
         "ADMOB_ANDROID_APP_ID": "ca-app-pub-1768469480441311~8100432273",
         "EXPO_PUBLIC_ADMOB_ANDROID_BANNER": "ca-app-pub-1768469480441311/4161187269",
         "EXPO_PUBLIC_ADMOB_ANDROID_INLINE": "ca-app-pub-1768469480441311/7182102278",
-        "EXPO_PUBLIC_ADMOB_ANDROID_REWARDED": "ca-app-pub-1768469480441311/2304497921"
+        "EXPO_PUBLIC_ADMOB_ANDROID_REWARDED": "ca-app-pub-1768469480441311/2304497921",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "29583412555-3ssu4jimv703spa5tr26tjhv84coeggo.apps.googleusercontent.com"
       },
       "android": {
         "buildType": "app-bundle"
