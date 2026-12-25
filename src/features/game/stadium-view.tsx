@@ -15,21 +15,25 @@ const START_ZOOM = 2;
 /** The brush, in dp on the screen, so it feels the same however far the stadium is zoomed. */
 const BRUSH_DP = 16;
 
+/** What one finger does: sweeps up rubbish, or moves the stadium. Two fingers always pinch and move. */
+export type TouchMode = 'clean' | 'move';
+/** Asks the view to jump: to the pitch (zoomed in, centred) or to the whole stadium. `n` changes each time, so asking twice works. */
+export type ViewCommand = { kind: 'pitch' | 'whole'; n: number };
+
 interface Props {
   owned: readonly string[];
   /** The rubbish lying on the pitch. */
   litter: readonly LitterItem[];
   /** Called with the ids of pieces the player has just swept up. */
   onPickUp: (ids: string[]) => void;
-  /** Counts up each time the player asks to see the whole stadium again. */
-  resetKey?: number;
+  mode: TouchMode;
+  command: ViewCommand;
 }
 
-/**
- * The player's stadium: the layered artwork, the rubbish on the pitch, and the touch handling.
- * One finger sweeps rubbish away; two fingers pinch to zoom and drag to move.
- */
-export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
+type Touch = { pageX: number; pageY: number; locationX: number; locationY: number };
+
+/** The player's stadium: the layered artwork, the rubbish on the pitch, and the touch handling. */
+export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
 
   /* where the stadium sits: scale s and offset (tx, ty) from centred; the base size fits the width */
@@ -43,11 +47,13 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
 
   const litterRef = useRef(litter);
   const onPickUpRef = useRef(onPickUp);
+  const modeRef = useRef(mode);
   /** Pieces already reported, so a slow swipe over one does not report it twice. */
   const reported = useRef(new Set<string>());
   useEffect(() => {
     litterRef.current = litter;
     onPickUpRef.current = onPickUp;
+    modeRef.current = mode;
   });
 
   const clamp = (s: number, tx: number, ty: number) => {
@@ -66,16 +72,27 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
     anim.ty.setValue(v.ty);
   };
 
+  /* jumping: to the pitch, centred, or back to the whole stadium */
   useEffect(() => {
     geo.current = { k0, cw, ch, offY, w: box?.w ?? 0, h: box?.h ?? 0 };
     if (!box) return;
-    // Opens zoomed in on the pitch, not on the sky above it.
-    const pitchMidY = (PITCH[0][1] + PITCH[3][1]) / 2;
-    apply(START_ZOOM, 0, -(pitchMidY - (CANVAS.originY + CANVAS.height / 2)) * k0 * START_ZOOM);
+    if (command.kind === 'whole') {
+      apply(MIN_ZOOM, 0, 0);
+    } else {
+      // The pitch's middle is a little below the artwork's middle, so lift the picture by that much.
+      const pitchMidX = (PITCH[0][0] + PITCH[1][0]) / 2;
+      const pitchMidY = (PITCH[0][1] + PITCH[3][1]) / 2;
+      apply(
+        START_ZOOM,
+        -(pitchMidX - (CANVAS.originX + CANVAS.width / 2)) * k0 * START_ZOOM,
+        -(pitchMidY - (CANVAS.originY + CANVAS.height / 2)) * k0 * START_ZOOM,
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [box?.w, box?.h, resetKey]);
+  }, [box?.w, box?.h, command.n]);
 
-  /* touch: container coordinates -> the artwork's units */
+  /* touch: positions are measured on the screen (pageX/Y) and turned into the container's own coordinates */
+  const origin = useRef({ x: 0, y: 0 });
   const toCanvas = (x: number, y: number) => {
     const g = geo.current;
     const v = view.current;
@@ -83,11 +100,28 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
     const py = g.ch / 2 + (y - g.offY - g.ch / 2 - v.ty) / v.s;
     return { x: px / g.k0 + CANVAS.originX, y: py / g.k0 + CANVAS.originY };
   };
+  const local = (t: Touch) => ({ x: t.pageX - origin.current.x, y: t.pageY - origin.current.y });
 
-  const gesture = useRef<{ mode: 'none' | 'sweep' | 'pinch'; lx: number; ly: number; dist: number; s: number; px: number; py: number }>({
+  const gesture = useRef<{
+    mode: 'none' | 'sweep' | 'drag' | 'pinch';
+    lx: number;
+    ly: number;
+    x0: number;
+    y0: number;
+    tx0: number;
+    ty0: number;
+    dist: number;
+    s: number;
+    px: number;
+    py: number;
+  }>({
     mode: 'none',
     lx: 0,
     ly: 0,
+    x0: 0,
+    y0: 0,
+    tx0: 0,
+    ty0: 0,
     dist: 0,
     s: 1,
     px: 0,
@@ -105,27 +139,39 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
   };
 
   const startFrom = (e: GestureResponderEvent) => {
-    const t = e.nativeEvent.touches;
+    const t = e.nativeEvent.touches as unknown as Touch[];
     const g = gesture.current;
+    if (t.length === 0) {
+      g.mode = 'none';
+      return;
+    }
+    // The first finger tells where the container is on the screen: its place inside the container is known.
+    origin.current = { x: t[0].pageX - t[0].locationX, y: t[0].pageY - t[0].locationY };
     if (t.length >= 2) {
-      const a = t[0];
-      const b = t[1];
-      const p = toCanvas((a.locationX + b.locationX) / 2, (a.locationY + b.locationY) / 2);
+      const a = local(t[0]);
+      const b = local(t[1]);
+      const p = toCanvas((a.x + b.x) / 2, (a.y + b.y) / 2);
       g.mode = 'pinch';
-      g.dist = Math.hypot(a.locationX - b.locationX, a.locationY - b.locationY) || 1;
+      g.dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       g.s = view.current.s;
       g.px = p.x;
       g.py = p.y;
-    } else if (t.length === 1) {
-      const p = toCanvas(t[0].locationX, t[0].locationY);
+    } else if (modeRef.current === 'move') {
+      const a = local(t[0]);
+      g.mode = 'drag';
+      g.x0 = a.x;
+      g.y0 = a.y;
+      g.tx0 = view.current.tx;
+      g.ty0 = view.current.ty;
+    } else {
+      const a = local(t[0]);
+      const p = toCanvas(a.x, a.y);
       g.mode = 'sweep';
       g.lx = p.x;
       g.ly = p.y;
       const found: string[] = [];
       sweepAt(p.x, p.y, found);
       if (found.length) onPickUpRef.current(found);
-    } else {
-      g.mode = 'none';
     }
   };
 
@@ -138,24 +184,29 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: startFrom,
       onPanResponderMove: (e) => {
-        const t = e.nativeEvent.touches;
+        const t = e.nativeEvent.touches as unknown as Touch[];
         const g = gesture.current;
+        // A finger added or lifted: start the gesture again from the fingers that are down now.
         if ((t.length >= 2 && g.mode !== 'pinch') || (t.length === 1 && g.mode === 'pinch')) return startFrom(e);
         if (g.mode === 'sweep' && t.length === 1) {
-          const p = toCanvas(t[0].locationX, t[0].locationY);
+          const a = local(t[0]);
+          const p = toCanvas(a.x, a.y);
           const steps = Math.max(1, Math.ceil(Math.hypot(p.x - g.lx, p.y - g.ly) / 6));
           const found: string[] = [];
           for (let i = 1; i <= steps; i++) sweepAt(g.lx + ((p.x - g.lx) * i) / steps, g.ly + ((p.y - g.ly) * i) / steps, found);
           g.lx = p.x;
           g.ly = p.y;
           if (found.length) onPickUpRef.current(found);
+        } else if (g.mode === 'drag' && t.length === 1) {
+          const a = local(t[0]);
+          apply(view.current.s, g.tx0 + (a.x - g.x0), g.ty0 + (a.y - g.y0));
         } else if (g.mode === 'pinch' && t.length >= 2) {
-          const a = t[0];
-          const b = t[1];
-          const d = Math.hypot(a.locationX - b.locationX, a.locationY - b.locationY) || 1;
+          const a = local(t[0]);
+          const b = local(t[1]);
+          const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
           const s = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (g.s * d) / g.dist));
-          const mx = (a.locationX + b.locationX) / 2;
-          const my = (a.locationY + b.locationY) / 2;
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
           // Keep the point that started under the fingers under them now.
           const now = geo.current;
           const lx = (g.px - CANVAS.originX) * now.k0;

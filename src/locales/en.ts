@@ -457,7 +457,11 @@ export const en = {
   game: {
     title: "Referee's Corner",
     cleanThePitch: 'Clean the pitch',
-    hint: 'Sweep the rubbish off the pitch with one finger. Pinch with two to zoom.',
+    hintClean: 'Sweep the rubbish off the pitch with one finger. Pinch with two fingers to zoom.',
+    hintMove: 'Drag with one finger to move the stadium. Pinch with two fingers to zoom.',
+    modeClean: 'Clean',
+    modeMove: 'Move',
+    centrePitch: 'Pitch',
     collected: '{{done}} of {{total}} picked up',
     spotless: 'Spotless pitch',
     picked: '+{{amount}}',

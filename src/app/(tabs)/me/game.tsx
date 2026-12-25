@@ -10,7 +10,7 @@ import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
 import { formatDollars, BATCH_SIZE } from '@/features/game/litter';
 import { Shop } from '@/features/game/shop';
-import { StadiumView } from '@/features/game/stadium-view';
+import { StadiumView, type TouchMode, type ViewCommand } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -60,7 +60,8 @@ function Play() {
   const ensureBatch = useGame((s) => s.ensureBatch);
   const [now, setNow] = useState(() => Date.now());
   const [shop, setShop] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
+  const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
+  const [mode, setMode] = useState<TouchMode>('clean');
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -103,6 +104,22 @@ function Play() {
         </View>
       </View>
 
+      <View style={styles.modes}>
+        {(['clean', 'move'] as const).map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === m }}
+            onPress={() => setMode(m)}
+            style={[styles.mode, { backgroundColor: mode === m ? ACCENT : theme.backgroundElement }]}
+          >
+            <ThemedText style={{ fontWeight: '700', color: mode === m ? '#fff' : theme.text }}>
+              {t(m === 'clean' ? 'game.modeClean' : 'game.modeMove')}
+            </ThemedText>
+          </Pressable>
+        ))}
+      </View>
+
       <StadiumView
         owned={owned}
         litter={litter}
@@ -110,7 +127,8 @@ function Play() {
           const pay = pickUp(ids);
           if (pay > 0) setNote(t(useGame.getState().litter.length === 0 ? 'game.spotlessBonus' : 'game.picked', { amount: formatDollars(pay) }));
         }}
-        resetKey={resetKey}
+        mode={mode}
+        command={command}
       />
 
       {note ? (
@@ -119,15 +137,28 @@ function Play() {
         </View>
       ) : null}
 
+      <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+        {litter.length === 0 && wait > 0
+          ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
+          : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove')}
+      </ThemedText>
+
       <View style={styles.bottom}>
-        <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
-          {litter.length === 0 && wait > 0
-            ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
-            : t('game.hint')}
-        </ThemedText>
-        <Pressable accessibilityRole="button" onPress={() => setResetKey((k) => k + 1)} style={[styles.chip, { backgroundColor: theme.backgroundElement }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setCommand((c) => ({ kind: 'pitch', n: c.n + 1 }))}
+          style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
+        >
+          <ThemedText style={{ fontWeight: '600' }}>{t('game.centrePitch')}</ThemedText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setCommand((c) => ({ kind: 'whole', n: c.n + 1 }))}
+          style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
+        >
           <ThemedText style={{ fontWeight: '600' }}>{t('game.wholeStadium')}</ThemedText>
         </Pressable>
+        <View style={{ flex: 1 }} />
         <Pressable accessibilityRole="button" onPress={() => setShop(true)} style={[styles.chip, { backgroundColor: ACCENT }]}>
           <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.shop')}</ThemedText>
         </Pressable>
@@ -166,6 +197,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     gap: 2,
   },
+  modes: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
+  mode: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 999 },
+  hint: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
   bottom: {
     flexDirection: 'row',
     alignItems: 'center',
