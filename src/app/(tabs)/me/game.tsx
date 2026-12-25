@@ -50,7 +50,10 @@ function SignInFirst() {
 function Play() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const userId = useAccount((s) => s.user?.id ?? null);
   const hydrate = useGame((s) => s.hydrate);
+  const claim = useGame((s) => s.claim);
+  const claimReward = useGame((s) => s.claimReward);
   const hydrated = useGame((s) => s.hydrated);
   const balance = useGame((s) => s.balance);
   const owned = useGame((s) => s.owned);
@@ -68,8 +71,16 @@ function Play() {
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+    if (userId) void hydrate(userId);
+  }, [hydrate, userId]);
+  // The reward was paid: say so once.
+  useEffect(
+    () =>
+      useGame.subscribe((state, prev) => {
+        if (state.lastReward && state.lastReward !== prev.lastReward) setNote(t('game.cleanedUp', { amount: formatDollars(state.lastReward.dollars) }));
+      }),
+    [t],
+  );
   // Once a second: the countdown to the next batch, and the new batch itself when it is due.
   useEffect(() => {
     const id = setInterval(() => {
@@ -123,16 +134,7 @@ function Play() {
         ))}
       </View>
 
-      <StadiumView
-        owned={owned}
-        litter={litter}
-        onPickUp={(ids) => {
-          const pay = pickUp(ids);
-          if (pay > 0) setNote(t('game.cleanedUp', { amount: formatDollars(pay) }));
-        }}
-        mode={mode}
-        command={command}
-      />
+      <StadiumView owned={owned} litter={litter} onPickUp={pickUp} mode={mode} command={command} />
 
       {note ? (
         <View style={styles.note} pointerEvents="none">
@@ -141,10 +143,23 @@ function Play() {
       ) : null}
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-        {litter.length === 0 && wait > 0
-          ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
-          : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove')}
+        {claim === 'claiming'
+          ? t('game.claiming')
+          : claim === 'failed'
+            ? t('game.claimFailed')
+            : litter.length === 0 && wait > 0
+              ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
+              : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove')}
       </ThemedText>
+      {claim === 'failed' ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void claimReward()}
+          style={[styles.chip, { backgroundColor: ACCENT, alignSelf: 'flex-start', marginLeft: Spacing.three, marginTop: Spacing.two }]}
+        >
+          <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.retry')}</ThemedText>
+        </Pressable>
+      ) : null}
 
       {__DEV__ ? (
         <View style={styles.dev}>
@@ -152,10 +167,10 @@ function Play() {
             Test tools
           </ThemedText>
           {[
-            ['+$500', () => devGrant(500)],
-            ['+$5,000', () => devGrant(5000)],
+            ['+$500', () => void devGrant(500).then((e) => e && setNote(e))],
+            ['+$5,000', () => void devGrant(5000).then((e) => e && setNote(e))],
             ['New rubbish', () => devNewLitter()],
-            ['Reset all', () => devReset()],
+            ['Reset all', () => void devReset().then((e) => e && setNote(e))],
           ].map(([label, run]) => (
             <Pressable
               key={label as string}

@@ -65,7 +65,7 @@ interface CardProps {
   state: BuyResult;
   missing: string;
   short: number;
-  onBuy: (piece: Piece) => void;
+  onBuy: (piece: Piece) => void | Promise<void>;
 }
 
 const Card = memo(function Card({ piece, state, missing, short, onBuy }: CardProps) {
@@ -173,16 +173,26 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
 
   // What you can buy now comes first, cheapest first; then what you are saving for; then what is locked; what you have is last.
   const cards = useMemo(() => {
-    const rank: Record<BuyResult, number> = { ok: 0, poor: 1, needs: 2, owned: 3, unknown: 4 };
+    const rank: Record<BuyResult, number> = { ok: 0, poor: 1, needs: 2, owned: 3, unknown: 4, network: 4, error: 4 };
     return PIECES.filter((p) => p.group === tab)
       .map((piece) => ({ piece, state: canBuy(piece.id, owned, balance) }))
       .sort((a, b) => rank[a.state] - rank[b.state] || a.piece.cost - b.piece.cost);
   }, [tab, owned, balance]);
 
-  const press = (piece: Piece) => {
-    if (buy(piece.id) === 'ok') {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(false);
+  const press = async (piece: Piece) => {
+    if (busy) return;
+    setBusy(true);
+    const result = await buy(piece.id);
+    setBusy(false);
+    if (result === 'ok') {
+      setProblem(false);
       setToast(t('game.bought', { name: piece.name }));
       onBought?.(piece.name);
+    } else if (result !== 'owned') {
+      setProblem(true);
+      setToast(t(result === 'network' ? 'game.noConnection' : result === 'poor' ? 'game.notEnough' : 'game.buyFailed'));
     }
   };
 
@@ -270,8 +280,8 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
           />
 
           {toast ? (
-            <View style={styles.toast} pointerEvents="none">
-              <Icon name="check" size={16} color="#fff" strokeWidth={3} />
+            <View style={[styles.toast, problem && { backgroundColor: 'rgba(185,28,28,0.96)' }]} pointerEvents="none">
+              <Icon name={problem ? 'close' : 'check'} size={16} color="#fff" strokeWidth={3} />
               <ThemedText style={{ color: '#fff', fontWeight: '700', flexShrink: 1 }}>{toast}</ThemedText>
             </View>
           ) : null}

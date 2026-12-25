@@ -1,7 +1,13 @@
 import { PIECES } from '../art/layers.generated';
-import { BATCH_SIZE, CLEANUP_REWARD, dayNumber, kindsForDay, LITTER_KINDS, onPitch, sizeAt, spawnLitter, startOfNextDay, touched } from '../litter';
+import { BATCH_SIZE, dayNumber, kindsForDay, LITTER_KINDS, localDay, onPitch, sizeAt, spawnLitter, startOfNextDay, touched } from '../litter';
 import { canBuy, useGame } from '../store';
+import * as api from '../api';
+import type { Wallet } from '../api';
+import { ApiError } from '@/lib/api';
 
+const mocked = jest.mocked(api);
+
+jest.mock('../api');
 jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: jest.fn(() => Promise.resolve()),
   getItem: jest.fn(() => Promise.resolve(null)),
@@ -54,46 +60,141 @@ describe('the litter', () => {
   });
 });
 
-describe('picking up', () => {
-  beforeEach(() => useGame.setState({ balance: 0, earned: 0, owned: [], litter: [], nextBatchAt: 0, hydrated: true }));
+describe('the game on the phone', () => {
+  const wallet = (over: Partial<Wallet> = {}): Wallet => ({ balanceCents: 0, earnedCents: 0, owned: [], cleanDay: null, serverTime: '', ...over });
+  const day = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
+  const reset = () => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+    mocked.fetchWallet.mockResolvedValue(wallet());
+    mocked.startRound.mockResolvedValue({ day: '', alreadyCleaned: false, startedAt: null });
+    useGame.setState({
+      hydrated: true,
+      userId: 'u1',
+      balance: 0,
+      earned: 0,
+      owned: [],
+      cleanDay: null,
+      litter: [],
+      litterDay: null,
+      nextBatchAt: 0,
+      claim: 'idle',
+      lastReward: null,
+    });
+  };
+  beforeEach(reset);
+  afterEach(() => jest.useRealTimers());
 
-  it('drops a batch when the pitch is clean and the day has come, not before', () => {
-    useGame.setState({ nextBatchAt: 5000 });
-    useGame.getState().ensureBatch(1000);
-    expect(useGame.getState().litter).toHaveLength(0);
-    useGame.getState().ensureBatch(6000);
-    expect(useGame.getState().litter).toHaveLength(10);
+  it('drops one mess a day and does not drop it again the same day', () => {
+    const monday = day(2026, 12, 21);
+    useGame.getState().ensureBatch(monday);
+    const first = useGame.getState().litter;
+    expect(first).toHaveLength(BATCH_SIZE);
+    useGame.getState().ensureBatch(monday + 3600_000);
+    expect(useGame.getState().litter).toBe(first);
+    useGame.getState().ensureBatch(day(2026, 12, 22));
+    expect(useGame.getState().litter).not.toBe(first);
+    expect(useGame.getState().litter).toHaveLength(BATCH_SIZE);
   });
 
-  it('pays nothing for single pieces and the reward only when the whole pitch is clean', () => {
-    useGame.getState().ensureBatch(0);
+  it('leaves the pitch spotless on a day the server says is already cleaned', () => {
+    const now = day(2026, 12, 21);
+    useGame.setState({ cleanDay: localDay(now) });
+    useGame.getState().ensureBatch(now);
+    expect(useGame.getState().litter).toHaveLength(0);
+    expect(useGame.getState().nextBatchAt).toBe(startOfNextDay(now));
+  });
+
+  it('asks the server for nothing until the last piece is picked up, then collects the reward once', async () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    useGame.getState().ensureBatch();
     const ids = useGame.getState().litter.map((i) => i.id);
-    expect(useGame.getState().pickUp(ids.slice(0, 9), 100)).toBe(0);
-    expect(useGame.getState().balance).toBe(0);
+    mocked.completeRound.mockResolvedValue({ ...wallet({ balanceCents: 2500, earnedCents: 2500, cleanDay: localDay(Date.now()) }), rewardCents: 2500 });
+
+    useGame.getState().pickUp(ids.slice(0, 9));
+    expect(mocked.completeRound).not.toHaveBeenCalled();
     expect(useGame.getState().litter).toHaveLength(1);
-    expect(useGame.getState().nextBatchAt).toBe(0);
-    expect(useGame.getState().pickUp(ids.slice(9), 100)).toBe(CLEANUP_REWARD);
-    expect(useGame.getState().balance).toBe(CLEANUP_REWARD);
-    expect(useGame.getState().earned).toBe(CLEANUP_REWARD);
-    expect(useGame.getState().nextBatchAt).toBe(startOfNextDay(100));
-    expect(useGame.getState().litter).toHaveLength(0);
+
+    useGame.getState().pickUp(ids.slice(9));
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mocked.completeRound).toHaveBeenCalledTimes(1);
+    expect(useGame.getState().balance).toBe(25);
+    expect(useGame.getState().earned).toBe(25);
+    expect(useGame.getState().lastReward?.dollars).toBe(25);
+    expect(useGame.getState().claim).toBe('idle');
   });
 
-  it('pays the reward once, however many times the same piece is reported', () => {
-    useGame.getState().ensureBatch(0);
-    const ids = useGame.getState().litter.map((i) => i.id);
-    useGame.getState().pickUp(ids);
-    expect(useGame.getState().pickUp(ids)).toBe(0);
-    expect(useGame.getState().balance).toBe(CLEANUP_REWARD);
+  it('keeps the player informed when the reward cannot be collected, and can try again', async () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    mocked.completeRound.mockRejectedValueOnce(new ApiError('offline', 0));
+    await useGame.getState().claimReward();
+    expect(useGame.getState().claim).toBe('failed');
+    mocked.completeRound.mockResolvedValueOnce({ ...wallet({ balanceCents: 2500, earnedCents: 2500, cleanDay: localDay(Date.now()) }), rewardCents: 2500 });
+    await useGame.getState().claimReward();
+    expect(useGame.getState().claim).toBe('idle');
+    expect(useGame.getState().balance).toBe(25);
   });
 
-  it('keeps the pieces picked up so far when the player leaves and comes back', () => {
-    useGame.getState().ensureBatch(0);
-    const ids = useGame.getState().litter.map((i) => i.id);
-    useGame.getState().pickUp(ids.slice(0, 4), 50);
-    expect(useGame.getState().litter).toHaveLength(6);
-    useGame.getState().ensureBatch(60);
-    expect(useGame.getState().litter).toHaveLength(6);
+  it('asks again a moment later when the server says the cleanup was too quick', async () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    mocked.completeRound.mockRejectedValueOnce(new ApiError('That was too quick. Keep cleaning.', 400));
+    await useGame.getState().claimReward();
+    expect(useGame.getState().claim).toBe('idle');
+    mocked.completeRound.mockResolvedValue({ ...wallet({ balanceCents: 2500, earnedCents: 2500, cleanDay: localDay(Date.now()) }), rewardCents: 2500 });
+    await jest.advanceTimersByTimeAsync(3100);
+    expect(mocked.completeRound).toHaveBeenCalledTimes(2);
+    expect(useGame.getState().balance).toBe(25);
+  });
+
+  it('buys through the server and shows what the server says', async () => {
+    useGame.setState({ balance: 500 });
+    mocked.buyPiece.mockResolvedValue(wallet({ balanceCents: 40000, owned: ['lines'] }));
+    expect(await useGame.getState().buy('lines')).toBe('ok');
+    expect(useGame.getState().balance).toBe(400);
+    expect(useGame.getState().owned).toEqual(['lines']);
+  });
+
+  it('does not bother the server when the answer is already known', async () => {
+    useGame.setState({ balance: 5 });
+    expect(await useGame.getState().buy('lines')).toBe('poor');
+    expect(await useGame.getState().buy('roof')).toBe('needs');
+    expect(await useGame.getState().buy('nothing')).toBe('unknown');
+    expect(mocked.buyPiece).not.toHaveBeenCalled();
+  });
+
+  it('explains why a purchase failed', async () => {
+    useGame.setState({ balance: 500 });
+    mocked.buyPiece.mockRejectedValueOnce(new ApiError('offline', 0));
+    expect(await useGame.getState().buy('lines')).toBe('network');
+    mocked.buyPiece.mockRejectedValueOnce(new ApiError('Not enough dollars.', 400));
+    expect(await useGame.getState().buy('lines')).toBe('poor');
+    mocked.buyPiece.mockRejectedValueOnce(new ApiError('boom', 500));
+    expect(await useGame.getState().buy('lines')).toBe('error');
+    expect(useGame.getState().owned).toEqual([]);
+  });
+
+  it('shows the server copy when the phone opens a game, and starts clean for a different player', async () => {
+    mocked.fetchWallet.mockResolvedValue(wallet({ balanceCents: 1234, earnedCents: 5000, owned: ['lines', 'ghost'] }));
+    await useGame.getState().hydrate('u1');
+    expect(useGame.getState().balance).toBe(12.34);
+    expect(useGame.getState().earned).toBe(50);
+    expect(useGame.getState().owned).toEqual(['lines']);
+
+    mocked.fetchWallet.mockRejectedValue(new ApiError('offline', 0));
+    await useGame.getState().hydrate('u2');
+    expect(useGame.getState().userId).toBe('u2');
+    expect(useGame.getState().balance).toBe(0);
+    expect(useGame.getState().owned).toEqual([]);
+  });
+
+  it('says plainly when the account is not a tester', async () => {
+    mocked.grantTestCents.mockRejectedValueOnce(new ApiError('Test tools are not available.', 403));
+    expect(await useGame.getState().devGrant(500)).toMatch(/testers/);
+    mocked.grantTestCents.mockResolvedValueOnce(wallet({ balanceCents: 50000 }));
+    expect(await useGame.getState().devGrant(500)).toBeNull();
+    expect(useGame.getState().balance).toBe(500);
   });
 });
 

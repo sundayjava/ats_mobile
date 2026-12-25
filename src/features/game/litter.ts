@@ -36,6 +36,12 @@ export const dayNumber = (now: number): number => {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 };
 
+/** The local calendar day written YYYY-MM-DD: what the server is told, so a day pays only once. */
+export const localDay = (now: number): string => {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 /** Midnight at the start of the next local day: when the next mess is dropped, as if another match had been played. */
 export const startOfNextDay = (now: number): number => {
   const d = new Date(now);
