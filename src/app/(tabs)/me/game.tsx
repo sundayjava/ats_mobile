@@ -58,6 +58,9 @@ function Play() {
   const nextBatchAt = useGame((s) => s.nextBatchAt);
   const pickUp = useGame((s) => s.pickUp);
   const ensureBatch = useGame((s) => s.ensureBatch);
+  const devGrant = useGame((s) => s.devGrant);
+  const devNewLitter = useGame((s) => s.devNewLitter);
+  const devReset = useGame((s) => s.devReset);
   const [now, setNow] = useState(() => Date.now());
   const [shop, setShop] = useState(false);
   const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
@@ -143,6 +146,31 @@ function Play() {
           : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove')}
       </ThemedText>
 
+      {__DEV__ ? (
+        <View style={styles.dev}>
+          <ThemedText type="small" themeColor="textSecondary">
+            Test tools
+          </ThemedText>
+          {[
+            ['+$500', () => devGrant(500)],
+            ['+$5,000', () => devGrant(5000)],
+            ['New rubbish', () => devNewLitter()],
+            ['Reset all', () => devReset()],
+          ].map(([label, run]) => (
+            <Pressable
+              key={label as string}
+              accessibilityRole="button"
+              onPress={run as () => void}
+              style={[styles.devChip, { backgroundColor: theme.backgroundElement }]}
+            >
+              <ThemedText type="small" style={{ fontWeight: '700' }}>
+                {label as string}
+              </ThemedText>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
       <View style={styles.bottom}>
         <Pressable
           accessibilityRole="button"
@@ -200,6 +228,8 @@ const styles = StyleSheet.create({
   modes: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   mode: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 999 },
   hint: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
+  dev: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
+  devChip: { paddingHorizontal: Spacing.two, paddingVertical: 6, borderRadius: 999 },
   bottom: {
     flexDirection: 'row',
     alignItems: 'center',

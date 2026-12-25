@@ -34,6 +34,10 @@ interface GameState {
   /** Picks up the given pieces. Pays the cleanup reward, and returns it, only when the last piece is gone; otherwise returns 0. */
   pickUp: (ids: readonly string[], now?: number) => number;
   buy: (id: string) => BuyResult;
+  /** Testing only (the screen shows these in development builds, never in a release): add dollars, drop new rubbish at once, or start over. */
+  devGrant: (amount: number) => void;
+  devNewLitter: () => void;
+  devReset: () => void;
 }
 
 type Saved = Pick<GameState, 'balance' | 'earned' | 'owned' | 'litter' | 'nextBatchAt'>;
@@ -121,5 +125,22 @@ export const useGame = create<GameState>((set, get) => ({
     set({ balance: round(balance - piece.cost), owned: [...owned, id] });
     void save(get());
     return 'ok';
+  },
+
+  // The money is added to the balance only, not to what counts as earned, so it can never reach a ranking.
+  devGrant(amount) {
+    set((s) => ({ balance: round(s.balance + amount) }));
+    void save(get());
+  },
+
+  devNewLitter() {
+    set({ litter: spawnLitter(Math.random, Date.now()), nextBatchAt: 0 });
+    void save(get());
+  },
+
+  devReset() {
+    set({ balance: 0, earned: 0, owned: [], litter: [], nextBatchAt: 0 });
+    get().ensureBatch();
+    void save(get());
   },
 }));
