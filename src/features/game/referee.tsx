@@ -6,6 +6,9 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+import { outfitById } from './outfits';
+import { useGame } from './store';
+
 /** How the referee looks. Each one is the same head with another face (and a card or a whistle). */
 export type Mood = 'idle' | 'whistle' | 'yellow' | 'red' | 'cheer' | 'point';
 
@@ -18,7 +21,9 @@ const MOUTH = '#7a2d2d';
  * The referee's head in a small circle, so he can stand beside a line of text without taking over the screen.
  * Drawn from the same artwork as the full referee (head, collar and whistle only).
  */
-export function RefereeFace({ mood = 'idle', size = 44 }: { mood?: Mood; size?: number }) {
+export function RefereeFace({ mood = 'idle', size = 44, outfit }: { mood?: Mood; size?: number; outfit?: string }) {
+  const worn = useGame((s) => s.outfit);
+  const kit = outfitById(outfit ?? worn);
   const id = useId().replace(/\W/g, '');
   const stern = mood === 'yellow' || mood === 'red';
   const card = mood === 'yellow' ? '#ffd21f' : mood === 'red' ? '#e5322d' : null;
@@ -38,8 +43,8 @@ export function RefereeFace({ mood = 'idle', size = 44 }: { mood?: Mood; size?: 
         <G clipPath={`url(#clip${id})`}>
           <Rect x={70} y={20} width={100} height={100} fill={`url(#bg${id})`} />
           {/* shoulders and collar */}
-          <Path d="M66 124 q8 -26 54 -28 q46 2 54 28 z" fill="#1d2127" />
-          <Path d="M98 98 l22 24 l22 -24" fill={SKIN} stroke="#ffd21f" strokeWidth={5} strokeLinejoin="round" />
+          <Path d="M66 124 q8 -26 54 -28 q46 2 54 28 z" fill={kit.shirt} />
+          <Path d="M98 98 l22 24 l22 -24" fill={SKIN} stroke={kit.collar} strokeWidth={5} strokeLinejoin="round" />
           <Path d="M104 112 q16 30 32 0" stroke="#9aa3ad" strokeWidth={2} fill="none" />
           {/* neck, ears, head */}
           <Rect x={109} y={90} width={22} height={22} rx={8} fill={SKIN_SHADE} />

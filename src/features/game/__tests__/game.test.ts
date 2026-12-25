@@ -244,6 +244,23 @@ describe('the game on the phone', () => {
     expect(useGame.getState().favourite?.teamName).toBe('United');
   });
 
+  it('lets the referee wear only a kit that is free or owned', () => {
+    useGame.setState({ owned: [], outfit: 'classic' });
+    useGame.getState().wear('ref_red');
+    expect(useGame.getState().outfit).toBe('classic');
+    useGame.setState({ owned: ['ref_red'] });
+    useGame.getState().wear('ref_red');
+    expect(useGame.getState().outfit).toBe('ref_red');
+    useGame.getState().wear('classic');
+    expect(useGame.getState().outfit).toBe('classic');
+  });
+
+  it('sells the gold kit only after the legend kit, like any other piece', () => {
+    expect(canBuy('ref_gold', [], 1000)).toBe('needs');
+    expect(canBuy('ref_gold', ['ref_white'], 1000)).toBe('ok');
+    expect(canBuy('ref_red', [], 10)).toBe('poor');
+  });
+
   it('shows the server copy when the phone opens a game, and starts clean for a different player', async () => {
     mocked.fetchWallet.mockResolvedValue(wallet({ balanceCents: 1234, earnedCents: 5000, owned: ['lines', 'ghost'] }));
     await useGame.getState().hydrate('u1');

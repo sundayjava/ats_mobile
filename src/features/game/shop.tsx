@@ -11,12 +11,21 @@ import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-import { type Piece, type PieceGroup, PIECES, THUMBS } from './art/layers.generated';
+import { PIECES, THUMBS } from './art/layers.generated';
+import { CATALOG, type ShopGroup as PieceGroup, type ShopPiece as Piece } from './outfits';
+import { RefereeFace } from './referee';
 import { formatDollars } from './litter';
 import { type BuyResult, canBuy, useGame } from './store';
 
-const GROUPS: PieceGroup[] = ['Pitch', 'Structure', 'Technology', 'Atmosphere', 'Outside'];
-const TAB_ICON: Record<PieceGroup, IconName> = { Pitch: 'football', Structure: 'table', Technology: 'tv', Atmosphere: 'users', Outside: 'globe' };
+const GROUPS: PieceGroup[] = ['Pitch', 'Structure', 'Technology', 'Atmosphere', 'Outside', 'Referee'];
+const TAB_ICON: Record<PieceGroup, IconName> = {
+  Pitch: 'football',
+  Structure: 'table',
+  Technology: 'tv',
+  Atmosphere: 'users',
+  Outside: 'globe',
+  Referee: 'user',
+};
 /** Each category has its own colour: the card's picture sits on a soft wash of it. */
 const TINT: Record<PieceGroup, [string, string]> = {
   Pitch: ['#dff3e2', '#a9dbb2'],
@@ -24,6 +33,7 @@ const TINT: Record<PieceGroup, [string, string]> = {
   Technology: ['#e8e4fb', '#c4bcf2'],
   Atmosphere: ['#fdebd3', '#f7c88f'],
   Outside: ['#d9f2ef', '#a6dcd6'],
+  Referee: ['#fde3ee', '#f3b3cf'],
 };
 
 /** A small gold coin with a dollar sign. */
@@ -66,12 +76,15 @@ interface CardProps {
   missing: string;
   short: number;
   onBuy: (piece: Piece) => void | Promise<void>;
+  worn: boolean;
+  onWear: (piece: Piece) => void;
 }
 
-const Card = memo(function Card({ piece, state, missing, short, onBuy }: CardProps) {
+const Card = memo(function Card({ piece, state, missing, short, onBuy, worn, onWear }: CardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const thumb = THUMBS[piece.id];
+  const kit = piece.group === 'Referee';
   const [pop] = useState(() => new Animated.Value(1));
   const wasOwned = useRef(state === 'owned');
 
@@ -92,6 +105,7 @@ const Card = memo(function Card({ piece, state, missing, short, onBuy }: CardPro
       <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: state === 'owned' ? '#16a34a' : theme.backgroundSelected }]}>
         <View style={styles.panel}>
           <Panel group={piece.group} />
+          {kit ? <RefereeFace outfit={piece.id} mood={state === 'owned' ? 'cheer' : 'idle'} size={96} /> : null}
           {thumb ? <Image source={thumb.source} contentFit="contain" style={[styles.thumb, locked && { opacity: 0.45 }]} /> : null}
           {state === 'owned' ? (
             <View style={[styles.badge, { backgroundColor: '#16a34a' }]}>
@@ -108,7 +122,16 @@ const Card = memo(function Card({ piece, state, missing, short, onBuy }: CardPro
           <ThemedText style={styles.name} numberOfLines={2}>
             {piece.name}
           </ThemedText>
-          {state === 'owned' ? (
+          {state === 'owned' && kit ? (
+            <Pressable
+              accessibilityRole="button"
+              disabled={worn}
+              onPress={() => onWear(piece)}
+              style={[styles.button, { backgroundColor: worn ? 'rgba(22,163,74,0.14)' : ACCENT }]}
+            >
+              <ThemedText style={{ color: worn ? '#16a34a' : '#fff', fontWeight: '700' }}>{t(worn ? 'game.wearing' : 'game.wear')}</ThemedText>
+            </Pressable>
+          ) : state === 'owned' ? (
             <View style={[styles.button, { backgroundColor: 'rgba(22,163,74,0.14)' }]}>
               <ThemedText style={{ color: '#16a34a', fontWeight: '700' }}>{t('game.inYourStadium')}</ThemedText>
             </View>
@@ -151,6 +174,8 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
   const balance = useGame((s) => s.balance);
   const owned = useGame((s) => s.owned);
   const buy = useGame((s) => s.buy);
+  const outfit = useGame((s) => s.outfit);
+  const wear = useGame((s) => s.wear);
   const [tab, setTab] = useState<PieceGroup>('Pitch');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -164,7 +189,7 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
     () =>
       Object.fromEntries(
         GROUPS.map((g) => {
-          const all = PIECES.filter((p) => p.group === g);
+          const all = CATALOG.filter((p) => p.group === g);
           return [g, { done: all.filter((p) => owned.includes(p.id)).length, total: all.length }];
         }),
       ) as Record<PieceGroup, { done: number; total: number }>,
@@ -174,7 +199,7 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
   // What you can buy now comes first, cheapest first; then what you are saving for; then what is locked; what you have is last.
   const cards = useMemo(() => {
     const rank: Record<BuyResult, number> = { fined: 0, ok: 0, poor: 1, needs: 2, owned: 3, unknown: 4, network: 4, error: 4 };
-    return PIECES.filter((p) => p.group === tab)
+    return CATALOG.filter((p) => p.group === tab)
       .map((piece) => ({ piece, state: canBuy(piece.id, owned, balance) }))
       .sort((a, b) => rank[a.state] - rank[b.state] || a.piece.cost - b.piece.cost);
   }, [tab, owned, balance]);
@@ -202,7 +227,7 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
     [t],
   );
 
-  const built = owned.length;
+  const built = PIECES.filter((p) => owned.includes(p.id)).length;
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[styles.root, { backgroundColor: theme.background }]}>
@@ -277,9 +302,11 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
                 <Card
                   piece={item.piece}
                   state={item.state}
-                  missing={PIECES.find((p) => p.id === missing)?.name ?? ''}
+                  missing={CATALOG.find((p) => p.id === missing)?.name ?? ''}
                   short={Math.max(0, item.piece.cost - balance)}
                   onBuy={press}
+                  worn={outfit === item.piece.id}
+                  onWear={(p) => wear(p.id)}
                 />
               );
             }}
