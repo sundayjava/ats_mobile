@@ -86,3 +86,19 @@ export const savePrediction = (fixtureId: number, home: number, away: number) =>
   authed<PredictMatch[]>('/game/predict', { method: 'POST', body: { fixtureId, home, away } });
 export const fetchMyPredictions = () => authed<MyPrediction[]>('/game/predict/mine');
 export const fetchBoard = (period: Period, scope: Scope) => authed<Board>(`/game/leaderboard?period=${period}&scope=${scope}`);
+
+export interface QuizState {
+  day: string;
+  total: number;
+  correctRewardCents: number;
+  perfectBonusCents: number;
+  /** Text and options only: the server never says which is right until it is answered. */
+  questions: { id: number; text: string; options: string[] }[];
+  answered: { choice: number; right: number }[];
+  done: boolean;
+  correct: number;
+  rewardCents: number;
+}
+
+export const fetchQuiz = () => authed<QuizState>('/game/quiz');
+export const answerQuiz = (question: number, choice: number) => authed<QuizState>('/game/quiz/answer', { method: 'POST', body: { question, choice } });
