@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { Icon } from '@/components/icon';
+import type { IconName } from '@/components/icons/data';
 import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,7 +16,7 @@ import { formatDollars } from './litter';
 import { type BuyResult, canBuy, useGame } from './store';
 
 const GROUPS: PieceGroup[] = ['Pitch', 'Structure', 'Technology', 'Atmosphere', 'Outside'];
-const EMOJI: Record<PieceGroup, string> = { Pitch: '⚽', Structure: '🏟️', Technology: '💡', Atmosphere: '🎉', Outside: '🏨' };
+const TAB_ICON: Record<PieceGroup, IconName> = { Pitch: 'football', Structure: 'table', Technology: 'tv', Atmosphere: 'users', Outside: 'globe' };
 /** Each category has its own colour: the card's picture sits on a soft wash of it. */
 const TINT: Record<PieceGroup, [string, string]> = {
   Pitch: ['#dff3e2', '#a9dbb2'],
@@ -99,7 +100,7 @@ const Card = memo(function Card({ piece, state, missing, short, onBuy }: CardPro
             </View>
           ) : locked ? (
             <View style={[styles.badge, { backgroundColor: 'rgba(20,23,27,0.78)' }]}>
-              <ThemedText style={styles.badgeText}>🔒 {t('game.locked')}</ThemedText>
+              <ThemedText style={styles.badgeText}>{t('game.locked')}</ThemedText>
             </View>
           ) : null}
         </View>
@@ -230,7 +231,7 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
                     onPress={() => setTab(g)}
                     style={[styles.tab, { backgroundColor: active ? ACCENT : theme.backgroundElement }]}
                   >
-                    <ThemedText style={{ fontSize: 16 }}>{EMOJI[g]}</ThemedText>
+                    <Icon name={TAB_ICON[g]} size={18} color={active ? '#fff' : theme.text} />
                     <ThemedText style={{ fontWeight: '700', color: active ? '#fff' : theme.text }}>{t(`game.tab_${g}`)}</ThemedText>
                     <ThemedText type="small" style={{ fontWeight: '700', color: active ? 'rgba(255,255,255,0.85)' : theme.textSecondary }}>
                       {counts[g].done}/{counts[g].total}
