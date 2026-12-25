@@ -15,7 +15,7 @@ import { IS_PRODUCTION } from '@/config/env';
  * Real IDs come from the build environment (EXPO_PUBLIC_ADMOB_*), set once the
  * AdMob account and ad units exist.
  */
-export type AdSlot = 'banner' | 'inline' | 'native' | 'interstitial';
+export type AdSlot = 'banner' | 'inline' | 'native' | 'interstitial' | 'rewarded';
 
 const real: Record<AdSlot, string | undefined> = {
   banner: Platform.select({
@@ -36,6 +36,11 @@ const real: Record<AdSlot, string | undefined> = {
     android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL,
     ios: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL,
   }),
+  // The video the player chooses to watch for dollars in the game.
+  rewarded: Platform.select({
+    android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED,
+    ios: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED,
+  }),
 };
 
 const test: Record<AdSlot, string> = {
@@ -43,6 +48,7 @@ const test: Record<AdSlot, string> = {
   inline: TestIds.ADAPTIVE_BANNER,
   native: TestIds.NATIVE,
   interstitial: TestIds.INTERSTITIAL,
+  rewarded: TestIds.REWARDED,
 };
 
 export function adUnitId(slot: AdSlot): string {

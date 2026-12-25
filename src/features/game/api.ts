@@ -102,3 +102,14 @@ export interface QuizState {
 
 export const fetchQuiz = () => authed<QuizState>('/game/quiz');
 export const answerQuiz = (question: number, choice: number) => authed<QuizState>('/game/quiz/answer', { method: 'POST', body: { question, choice } });
+
+export interface AdStatus {
+  watched: number;
+  max: number;
+  rewardCents: number;
+}
+
+export const fetchAdStatus = () => authed<AdStatus>('/game/ads');
+/** Before an ad: a ticket whose id travels with the ad, so Google can tell the server which watching it is confirming. */
+export const startAd = () => authed<AdStatus & { ticketId: string }>('/game/ads/start', { method: 'POST' });
+export const fetchAdTicket = (id: string) => authed<{ status: 'PENDING' | 'PAID' | 'REFUSED'; rewardCents: number }>(`/game/ads/ticket/${id}`);
