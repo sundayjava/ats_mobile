@@ -53,8 +53,9 @@ export function StadiumView({ owned, litter, onPickUp, resetKey = 0 }: Props) {
   const clamp = (s: number, tx: number, ty: number) => {
     const g = geo.current;
     const cs = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
-    const mx = Math.max(0, (g.cw * cs - g.w) / 2);
-    const my = Math.max(0, (g.ch * cs - g.h) / 2);
+    // Any point of the artwork may be brought to the middle of the screen, however small the stadium is on a tall phone.
+    const mx = (g.cw * cs) / 2;
+    const my = (g.ch * cs) / 2;
     return { s: cs, tx: Math.min(mx, Math.max(-mx, tx)), ty: Math.min(my, Math.max(-my, ty)) };
   };
   const apply = (s: number, tx: number, ty: number) => {
