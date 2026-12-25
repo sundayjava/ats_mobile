@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
 import { formatDollars, BATCH_SIZE, localDay } from '@/features/game/litter';
+import { GAME_KEYS } from '@/features/game/local-data';
 import { fetchMyPredictions } from '@/features/game/api';
 import { FineCard } from '@/features/game/fine-card';
 import { type Mood, RefereeStrip } from '@/features/game/referee';
@@ -21,8 +22,8 @@ import { useGame } from '@/features/game/store';
 import { selectPrimary, useClub } from '@/features/club/store';
 import { useTheme } from '@/hooks/use-theme';
 
-const GREETED = 'ats.game.greeted';
-const PREDICTIONS_SEEN = 'ats.game.predictionsSeen';
+const GREETED = GAME_KEYS.greeted;
+const PREDICTIONS_SEEN = GAME_KEYS.predictionsSeen;
 
 /** The game: clean the pitch of your own stadium, earn dollars, and spend them on building it up. */
 export default function GameScreen() {

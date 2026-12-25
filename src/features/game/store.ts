@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { create } from 'zustand';
 
 import { ApiError } from '@/lib/api';
+
+import { GAME_KEYS } from './local-data';
 
 import {
   buyPiece,
@@ -19,7 +22,7 @@ import {
 import { CATALOG, FREE_OUTFIT, outfitById } from './outfits';
 import { CLEANUP_REWARD, LITTER_KINDS, type LitterItem, localDay, spawnLitter, startOfNextDay } from './litter';
 
-const KEY = 'ats.game.v2';
+const KEY = GAME_KEYS.state;
 
 export type BuyResult = 'fined' | 'ok' | 'owned' | 'poor' | 'needs' | 'unknown' | 'network' | 'error';
 

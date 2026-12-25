@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { ApiError } from '@/lib/api';
 
+import { clearLocalGameData } from '@/features/game/local-data';
 import { createProfile, deleteAccountOnServer, fetchMe, loginWithGoogle, logoutOnServer, type Me, type Profile } from './api';
 import { signInWithGoogle, signOutOfGoogle } from './google';
 import { clearTokens, readTokens } from './tokens';
@@ -81,6 +82,7 @@ export const useAccount = create<AccountState>((set) => ({
 
   async deleteAccount() {
     await deleteAccountOnServer();
+    await clearLocalGameData();
     await clearTokens();
     await signOutOfGoogle();
     set({ status: 'signedOut', user: null, profile: null });
