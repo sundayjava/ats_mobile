@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Loading } from '@/components/loading';
 import { StackScreen } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
@@ -13,6 +14,7 @@ import { formatDollars, BATCH_SIZE, localDay } from '@/features/game/litter';
 import { fetchMyPredictions } from '@/features/game/api';
 import { FineCard } from '@/features/game/fine-card';
 import { type Mood, RefereeStrip } from '@/features/game/referee';
+import { useNight } from '@/features/game/night';
 import { Shop } from '@/features/game/shop';
 import { StadiumView, type TouchMode, type ViewCommand } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
@@ -113,6 +115,7 @@ function Referee({ mode, said }: { mode: TouchMode; said: Speech | null }) {
 function Play() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const [night, toggleNight] = useNight();
   const userId = useAccount((s) => s.user?.id ?? null);
   const hydrate = useGame((s) => s.hydrate);
   const fines = useGame((s) => s.fines);
@@ -256,10 +259,19 @@ function Play() {
             </ThemedText>
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(night ? 'game.switchToDay' : 'game.switchToNight')}
+          onPress={toggleNight}
+          hitSlop={6}
+          style={[styles.mode, { flex: 0, paddingHorizontal: Spacing.three, backgroundColor: theme.backgroundElement }]}
+        >
+          <Icon name={night ? 'sun' : 'moon'} size={20} color={theme.text} />
+        </Pressable>
       </View>
 
       <View style={{ flex: 1 }}>
-        <StadiumView owned={owned} litter={litter} onPickUp={pickUp} mode={mode} command={command} />
+        <StadiumView owned={owned} litter={litter} onPickUp={pickUp} mode={mode} command={command} night={night} />
         {fines.length > 0 ? <FineCard fine={fines[0]} more={fines.length - 1} /> : null}
         {fines.length === 0 && sentOff ? (
           <View style={styles.sentOff} pointerEvents="none">

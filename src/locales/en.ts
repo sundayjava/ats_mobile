@@ -518,6 +518,8 @@ export const en = {
     hintClean: 'Sweep up all ten pieces of rubbish to earn the reward. Pinch with two fingers to zoom.',
     hintMove: 'Drag with one finger to move the stadium. Pinch with two fingers to zoom.',
     modeClean: 'Clean',
+    switchToDay: 'Show the stadium by day',
+    switchToNight: 'Show the stadium by night',
     modeMove: 'Move',
     centrePitch: 'Pitch',
     collected: '{{done}} of {{total}} picked up',

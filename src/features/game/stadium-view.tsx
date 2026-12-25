@@ -1,13 +1,15 @@
 import { Image } from 'expo-image';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Animated, type GestureResponderEvent, type LayoutChangeEvent, PanResponder, StyleSheet, View } from 'react-native';
-import Svg from 'react-native-svg';
+import Svg, { Defs, Ellipse, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { CANVAS, LAYERS, PIECES, PITCH } from './art/layers.generated';
 import { type LitterItem, touched } from './litter';
 import { Litter } from './litter-art';
 
 /** The pieces that are painted onto the grass itself: rubbish lies over these, but under everything standing on the pitch. */
+/** At night these keep their own light: they are drawn over the darkness, so they still shine. */
+const GLOWS = new Set(['floodlights', 'fireworks', 'scoreboard', 'led']);
 const SURFACE = new Set(['stripes', 'diamond', 'lines', 'logo', 'sprinklers']);
 /** How far out the player can pinch: the stadium can shrink to half the width of the screen. */
 const MIN_ZOOM = 0.5;
@@ -37,12 +39,14 @@ interface Props {
   onPickUp: (ids: string[]) => void;
   mode: TouchMode;
   command: ViewCommand;
+  /** Show the stadium at night: darker, and lit up if the player has bought floodlights. */
+  night?: boolean;
 }
 
 type Touch = { pageX: number; pageY: number; locationX: number; locationY: number };
 
 /** The player's stadium: the layered artwork, the rubbish on the pitch, and the touch handling. */
-export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
+export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, mode, command, night = false }: Props) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
 
   /* where the stadium sits: scale s and offset (tx, ty) from centred; the base size fits the width */
@@ -237,7 +241,9 @@ export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, 
   const ownedSet = new Set(owned);
   const pieces = PIECES.filter((p) => ownedSet.has(p.id));
   const surface = pieces.filter((p) => SURFACE.has(p.id));
-  const standing = pieces.filter((p) => !SURFACE.has(p.id));
+  const standing = pieces.filter((p) => !SURFACE.has(p.id) && !(night && GLOWS.has(p.id)));
+  const glowing = night ? pieces.filter((p) => GLOWS.has(p.id)) : [];
+  const floodlit = ownedSet.has('floodlights');
 
   const layer = (id: string) => {
     const l = LAYERS[id];
@@ -264,7 +270,7 @@ export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, 
   };
 
   return (
-    <View style={styles.root} onLayout={onLayout} {...responder.panHandlers}>
+    <View style={[styles.root, night && styles.rootNight]} onLayout={onLayout} {...responder.panHandlers}>
       {box ? (
         <Animated.View
           pointerEvents="none"
@@ -290,6 +296,24 @@ export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, 
             ))}
           </Svg>
           {standing.map((p) => layer(p.id))}
+          {night ? (
+            <Svg
+              width={cw * RENDER}
+              height={ch * RENDER}
+              viewBox={`${CANVAS.originX} ${CANVAS.originY} ${CANVAS.width} ${CANVAS.height}`}
+              style={StyleSheet.absoluteFill}
+            >
+              <Defs>
+                <RadialGradient id="flood" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0" stopColor="#fff3b8" stopOpacity={0.4} />
+                  <Stop offset="1" stopColor="#fff3b8" stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Rect x={CANVAS.originX} y={CANVAS.originY} width={CANVAS.width} height={CANVAS.height} fill="#050d24" opacity={floodlit ? 0.42 : 0.62} />
+              {floodlit ? <Ellipse cx={400} cy={360} rx={380} ry={220} fill="url(#flood)" /> : null}
+            </Svg>
+          ) : null}
+          {glowing.map((p) => layer(p.id))}
         </Animated.View>
       ) : null}
     </View>
@@ -298,4 +322,5 @@ export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, 
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden', backgroundColor: '#8ccbf5' },
+  rootNight: { backgroundColor: '#0a1636' },
 });
