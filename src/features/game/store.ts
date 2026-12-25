@@ -199,6 +199,7 @@ export const useGame = create<GameState>((set, get) => ({
         retry = setTimeout(() => void get().claimReward(), 3000);
         return;
       }
+      if (__DEV__) console.warn('[game] reward not collected', error instanceof ApiError ? `${error.status} ${error.message}` : error);
       set({ claim: 'failed' });
     }
   },
