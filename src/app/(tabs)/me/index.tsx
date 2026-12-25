@@ -56,7 +56,9 @@ export default function MeScreen() {
       </Section>
 
       <Section title={t('me.game')}>
-        <Row icon="star" label={t('me.game')} value={t('me.gameBalance')} divider={false} onPress={() => router.push('/me/game' as never)} />
+        <Row icon="star" label={t('me.game')} value={t('me.gameBalance')} onPress={() => router.push('/me/game' as never)} />
+        <Row icon="football" label={t('me.predict')} value={t('me.predictNote')} onPress={() => router.push('/me/predict' as never)} />
+        <Row icon="table" label={t('me.leaderboard')} value={t('me.leaderboardNote')} divider={false} onPress={() => router.push('/me/leaderboard' as never)} />
       </Section>
 
       <Section title={t('account.title')}>

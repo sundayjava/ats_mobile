@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
 import { formatDollars, BATCH_SIZE, localDay } from '@/features/game/litter';
+import { fetchMyPredictions } from '@/features/game/api';
 import { FineCard } from '@/features/game/fine-card';
 import { type Mood, RefereeStrip } from '@/features/game/referee';
 import { Shop } from '@/features/game/shop';
@@ -19,6 +20,7 @@ import { selectPrimary, useClub } from '@/features/club/store';
 import { useTheme } from '@/hooks/use-theme';
 
 const GREETED = 'ats.game.greeted';
+const PREDICTIONS_SEEN = 'ats.game.predictionsSeen';
 
 /** The game: clean the pitch of your own stadium, earn dollars, and spend them on building it up. */
 export default function GameScreen() {
@@ -159,6 +161,25 @@ function Play() {
       }),
     [t, say],
   );
+  // Predictions that were paid since you were last here: he tells you.
+  useEffect(() => {
+    if (!hydrated) return;
+    void (async () => {
+      try {
+        const seen = Number((await AsyncStorage.getItem(PREDICTIONS_SEEN)) ?? 0);
+        const paid = (await fetchMyPredictions()).filter((p) => p.status === 'SETTLED' && p.settledAt && Date.parse(p.settledAt) > seen);
+        if (paid.length === 0) return;
+        await AsyncStorage.setItem(PREDICTIONS_SEEN, String(Math.max(...paid.map((p) => Date.parse(p.settledAt!)))));
+        const cents = paid.reduce((n, p) => n + p.rewardCents, 0);
+        if (cents > 0) {
+          say(t('game.ref_predicted', { amount: formatDollars(cents / 100) }), 'cheer');
+          void useGame.getState().refresh();
+        }
+      } catch {
+        // Offline: he will tell you next time.
+      }
+    })();
+  }, [hydrated, say, t]);
   // Once a day, the first time he sees you, he says hello.
   useEffect(() => {
     if (!hydrated) return;

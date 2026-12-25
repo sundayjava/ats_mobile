@@ -33,7 +33,8 @@ export default function ClubsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={club.name}
                 onPress={() => router.push({ pathname: '/team/[id]', params: { id: String(club.id), league: String(club.league.id) } })}
-                style={styles.main}>
+                style={styles.main}
+              >
                 <Crest id={club.id} size={32} />
                 <View style={{ flex: 1 }}>
                   <ThemedText numberOfLines={1}>{club.name}</ThemedText>
@@ -49,10 +50,17 @@ export default function ClubsScreen() {
                 disabled={i === 0}
                 onPress={() => makePrimary(club.id)}
                 hitSlop={4}
-                style={styles.action}>
+                style={styles.action}
+              >
                 <Icon name="star" size={22} color={i === 0 ? ACCENT : theme.textSecondary} solid={i === 0} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('me.unfollow', { name: club.name })} onPress={() => unfollow(club.id)} hitSlop={4} style={styles.action}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('me.unfollow', { name: club.name })}
+                onPress={() => unfollow(club.id)}
+                hitSlop={4}
+                style={styles.action}
+              >
                 <Icon name="close" size={22} color={theme.textSecondary} />
               </Pressable>
             </View>
@@ -61,7 +69,13 @@ export default function ClubsScreen() {
       )}
 
       <Section note={full ? t('team.limit') : undefined}>
-        <Row icon="plus" label={clubs.length === 0 ? t('matches.pickClubButton') : t('me.addClubs')} divider={false} disabled={full} onPress={() => router.push('/onboarding')} />
+        <Row
+          icon="plus"
+          label={clubs.length === 0 ? t('matches.pickClubButton') : t('me.addClubs')}
+          divider={false}
+          disabled={full}
+          onPress={() => router.push('/onboarding')}
+        />
       </Section>
 
       <ListAd />

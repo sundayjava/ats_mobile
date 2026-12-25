@@ -88,8 +88,7 @@ function ChooseNickname() {
   const shapeOk = looksLikeNickname(trimmed);
   const verdict: 'idle' | 'checking' | 'free' | 'refused' =
     trimmed.length === 0 ? 'idle' : !shapeOk ? 'refused' : answer?.name === trimmed ? (answer.free ? 'free' : 'refused') : 'checking';
-  const problem: NicknameReason | 'network' | null =
-    trimmed.length === 0 ? null : !shapeOk ? 'shape' : answer?.name === trimmed ? answer.reason : null;
+  const problem: NicknameReason | 'network' | null = trimmed.length === 0 ? null : !shapeOk ? 'shape' : answer?.name === trimmed ? answer.reason : null;
 
   // Ask the server whether the name is free, a moment after typing stops.
   useEffect(() => {
@@ -114,7 +113,11 @@ function ChooseNickname() {
     try {
       await chooseNickname(trimmed, getLocales()[0]?.regionCode?.toUpperCase() ?? undefined);
     } catch (error) {
-      setAnswer({ name: trimmed, free: false, reason: error instanceof ApiError && error.isNetwork ? 'network' : error instanceof ApiError && error.status === 409 ? 'taken' : 'abuse' });
+      setAnswer({
+        name: trimmed,
+        free: false,
+        reason: error instanceof ApiError && error.isNetwork ? 'network' : error instanceof ApiError && error.status === 409 ? 'taken' : 'abuse',
+      });
       setSaving(false);
     }
   }
@@ -203,7 +206,16 @@ const styles = StyleSheet.create({
   block: { gap: Spacing.three },
   head: { gap: Spacing.two },
   card: { borderRadius: 16, padding: Spacing.four, gap: Spacing.two },
-  primary: { minHeight: 52, borderRadius: 12, backgroundColor: ACCENT, flexDirection: 'row', gap: Spacing.two, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.three },
+  primary: {
+    minHeight: 52,
+    borderRadius: 12,
+    backgroundColor: ACCENT,
+    flexDirection: 'row',
+    gap: Spacing.two,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+  },
   primaryText: { color: '#fff', fontWeight: '700' },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 52, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },

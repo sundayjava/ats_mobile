@@ -46,3 +46,43 @@ export const resetTestWallet = () => authed<Wallet>('/game/test/reset', { method
 export const setFavouriteTeam = (teamId: number, teamName: string) => authed<Wallet>('/game/favourite', { method: 'PUT', body: { teamId, teamName } });
 export const payFineOnServer = (id: string, day: string) => authed<Wallet>(`/game/fines/${id}/pay`, { method: 'POST', body: { day } });
 export const testFine = (kind: Fine['card']) => authed<Wallet>('/game/test/fine', { method: 'POST', body: { kind } });
+
+export interface PredictMatch {
+  fixtureId: number;
+  leagueId: number;
+  leagueName: string | null;
+  kickoff: string;
+  home: { id: number; name: string };
+  away: { id: number; name: string };
+  prediction: { home: number; away: number } | null;
+}
+
+export interface MyPrediction {
+  fixtureId: number;
+  leagueName: string | null;
+  kickoff: string;
+  home: { id: number; name: string };
+  away: { id: number; name: string };
+  guess: { home: number; away: number };
+  status: 'PENDING' | 'SETTLED' | 'VOID';
+  outcome: 'EXACT' | 'RESULT' | 'MISS' | null;
+  rewardCents: number;
+  final: { home: number; away: number } | null;
+  settledAt: string | null;
+}
+
+export type Period = 'week' | 'all';
+export type Scope = 'everyone' | 'country' | 'club';
+
+export interface Board {
+  period: Period;
+  scope: Scope;
+  top: { rank: number; nickname: string; countryCode: string | null; earnedCents: number; you: boolean }[];
+  me: { rank: number; earnedCents: number } | null;
+}
+
+export const fetchPredictMatches = () => authed<PredictMatch[]>('/game/predict/matches');
+export const savePrediction = (fixtureId: number, home: number, away: number) =>
+  authed<PredictMatch[]>('/game/predict', { method: 'POST', body: { fixtureId, home, away } });
+export const fetchMyPredictions = () => authed<MyPrediction[]>('/game/predict/mine');
+export const fetchBoard = (period: Period, scope: Scope) => authed<Board>(`/game/leaderboard?period=${period}&scope=${scope}`);
