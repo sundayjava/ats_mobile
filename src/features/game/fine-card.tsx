@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import type { Fine } from './api';
 import { formatDollars } from './litter';
+import { RefereeFace } from './referee';
 import { useGame } from './store';
 
 const COLOUR = { YELLOW: '#facc15', RED: '#dc2626', PENALTY: '#2563eb' } as const;
@@ -23,7 +24,12 @@ export function FineCard({ fine, more }: { fine: Fine; more: number }) {
   return (
     <View style={styles.scrim}>
       <View style={[styles.card, { backgroundColor: theme.background }]}>
-        <View style={[styles.cardIcon, { backgroundColor: colour, transform: [{ rotate: '-8deg' }] }]} accessibilityElementsHidden />
+        <View style={styles.face}>
+          <RefereeFace mood={fine.card === 'PENALTY' ? 'whistle' : fine.card === 'RED' ? 'red' : 'yellow'} size={88} />
+          {fine.card !== 'PENALTY' ? (
+            <View style={[styles.cardIcon, { backgroundColor: colour, transform: [{ rotate: '10deg' }] }]} accessibilityElementsHidden />
+          ) : null}
+        </View>
         <ThemedText type="subtitle" style={{ fontSize: 24, lineHeight: 30, textAlign: 'center' }}>
           {t(`game.fineTitle_${fine.card}`)}
         </ThemedText>
@@ -61,6 +67,7 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   card: { width: '100%', maxWidth: 360, borderRadius: 20, padding: Spacing.four, alignItems: 'center', gap: Spacing.two },
+  face: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two, marginBottom: Spacing.two },
   cardIcon: { width: 44, height: 62, borderRadius: 6, marginBottom: Spacing.two },
   pay: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: Spacing.three, borderRadius: 999, marginTop: Spacing.two },
 });

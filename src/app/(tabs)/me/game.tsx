@@ -1,5 +1,6 @@
 import { Link, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -10,11 +11,14 @@ import { ACCENT, Spacing } from '@/constants/theme';
 import { useAccount } from '@/features/account/store';
 import { formatDollars, BATCH_SIZE, localDay } from '@/features/game/litter';
 import { FineCard } from '@/features/game/fine-card';
+import { type Mood, RefereeStrip } from '@/features/game/referee';
 import { Shop } from '@/features/game/shop';
 import { StadiumView, type TouchMode, type ViewCommand } from '@/features/game/stadium-view';
 import { useGame } from '@/features/game/store';
 import { selectPrimary, useClub } from '@/features/club/store';
 import { useTheme } from '@/hooks/use-theme';
+
+const GREETED = 'ats.game.greeted';
 
 /** The game: clean the pitch of your own stadium, earn dollars, and spend them on building it up. */
 export default function GameScreen() {
@@ -49,29 +53,58 @@ function SignInFirst() {
   );
 }
 
-/** The line under the pitch. It ticks by itself each second, and its height never changes, so nothing around it moves. */
-function Hint({ mode }: { mode: TouchMode }) {
+/** What the referee is saying: something just said (a greeting, a reward, a purchase), or what the game needs him to say now. */
+type Speech = { key: string; text: string; mood: Mood };
+
+/**
+ * The referee under the pitch. He ticks by himself each second (the countdown), and his bubble never changes height, so
+ * nothing around him moves.
+ */
+function Referee({ mode, said }: { mode: TouchMode; said: Speech | null }) {
   const { t } = useTranslation();
   const claim = useGame((s) => s.claim);
   const empty = useGame((s) => s.litter.length === 0);
+  const fined = useGame((s) => s.fines.length > 0);
+  const sentOff = useGame((s) => s.lockedDay === localDay(Date.now()));
   const nextBatchAt = useGame((s) => s.nextBatchAt);
   const [now, setNow] = useState(() => Date.now());
+  const claimReward = useGame((s) => s.claimReward);
   useEffect(() => {
     if (!empty) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [empty]);
   const wait = Math.max(0, nextBatchAt - now);
-  const text =
-    claim === 'failed'
-      ? t('game.claimFailed')
-      : empty && wait > 0
-        ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
-        : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove');
+
+  // What must be dealt with comes before anything he just said.
+  const line: Speech = fined
+    ? { key: 'fined', text: t('game.ref_fined'), mood: 'yellow' }
+    : sentOff
+      ? { key: 'sentOff', text: t('game.sentOff'), mood: 'red' }
+      : claim === 'failed'
+        ? { key: 'failed', text: t('game.claimFailed'), mood: 'point' }
+        : (said ??
+          (empty && wait > 0
+            ? {
+                key: 'next',
+                text: t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` }),
+                mood: 'idle',
+              }
+            : { key: mode, text: t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove'), mood: 'idle' }));
+
   return (
-    <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }} numberOfLines={2}>
-      {text}
-    </ThemedText>
+    <RefereeStrip
+      mood={line.mood}
+      text={line.text}
+      lineKey={line.key}
+      action={
+        claim === 'failed' ? (
+          <Pressable accessibilityRole="button" onPress={() => void claimReward()} style={[styles.chip, { backgroundColor: ACCENT }]}>
+            <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.retry')}</ThemedText>
+          </Pressable>
+        ) : null
+      }
+    />
   );
 }
 
@@ -80,14 +113,13 @@ function Play() {
   const theme = useTheme();
   const userId = useAccount((s) => s.user?.id ?? null);
   const hydrate = useGame((s) => s.hydrate);
-  const claim = useGame((s) => s.claim);
   const fines = useGame((s) => s.fines);
   const sentOff = useGame((s) => s.lockedDay === localDay(Date.now()));
   const favouriteId = useGame((s) => s.favourite?.teamId ?? null);
   const chooseTeam = useGame((s) => s.chooseTeam);
   const club = useClub(selectPrimary);
   const devFine = useGame((s) => s.devFine);
-  const claimReward = useGame((s) => s.claimReward);
+  const nickname = useAccount((s) => s.profile?.nickname ?? '');
   const hydrated = useGame((s) => s.hydrated);
   const balance = useGame((s) => s.balance);
   const owned = useGame((s) => s.owned);
@@ -101,6 +133,14 @@ function Play() {
   const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
   const [mode, setMode] = useState<TouchMode>('clean');
   const [note, setNote] = useState<string | null>(null);
+  const [said, setSaid] = useState<Speech | null>(null);
+  const say = useCallback((text: string, mood: Mood) => setSaid({ key: `${Date.now()}`, text, mood }), []);
+  // What he just said is only said for a few seconds; then he goes back to what the game needs.
+  useEffect(() => {
+    if (!said) return;
+    const id = setTimeout(() => setSaid(null), 6000);
+    return () => clearTimeout(id);
+  }, [said]);
 
   useEffect(() => {
     if (userId) void hydrate(userId);
@@ -115,10 +155,21 @@ function Play() {
   useEffect(
     () =>
       useGame.subscribe((state, prev) => {
-        if (state.lastReward && state.lastReward !== prev.lastReward) setNote(t('game.cleanedUp', { amount: formatDollars(state.lastReward.dollars) }));
+        if (state.lastReward && state.lastReward !== prev.lastReward) say(t('game.ref_cleaned', { amount: formatDollars(state.lastReward.dollars) }), 'cheer');
       }),
-    [t],
+    [t, say],
   );
+  // Once a day, the first time he sees you, he says hello.
+  useEffect(() => {
+    if (!hydrated) return;
+    const today = localDay(Date.now());
+    void AsyncStorage.getItem(GREETED).then((last) => {
+      if (last === today) return;
+      void AsyncStorage.setItem(GREETED, today).catch(() => undefined);
+      const clean = useGame.getState().litter.length === 0;
+      say(t(clean ? 'game.ref_greetClean' : 'game.ref_greet', { name: nickname }), 'whistle');
+    });
+  }, [hydrated, nickname, say, t]);
   // Once a second: the new batch, when it is due. (The countdown ticks inside its own small component, so this screen stays still.)
   useEffect(() => {
     const id = setInterval(() => ensureBatch(), 1000);
@@ -202,14 +253,7 @@ function Play() {
         </View>
       ) : null}
 
-      <View style={styles.footer}>
-        <Hint mode={mode} />
-        {claim === 'failed' ? (
-          <Pressable accessibilityRole="button" onPress={() => void claimReward()} style={[styles.chip, { backgroundColor: ACCENT }]}>
-            <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.retry')}</ThemedText>
-          </Pressable>
-        ) : null}
-      </View>
+      <Referee mode={mode} said={said} />
 
       {__DEV__ ? (
         <View style={styles.dev}>
@@ -260,7 +304,7 @@ function Play() {
         </Pressable>
       </View>
 
-      <Shop visible={shop} onClose={() => setShop(false)} onBought={(name) => setNote(t('game.bought', { name }))} />
+      <Shop visible={shop} onClose={() => setShop(false)} onBought={(name) => say(t('game.ref_bought', { name }), 'cheer')} />
     </View>
   );
 }
