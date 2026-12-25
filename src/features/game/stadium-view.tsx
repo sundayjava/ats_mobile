@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Animated, type GestureResponderEvent, type LayoutChangeEvent, PanResponder, StyleSheet, View } from 'react-native';
 import Svg from 'react-native-svg';
 
@@ -42,7 +42,7 @@ interface Props {
 type Touch = { pageX: number; pageY: number; locationX: number; locationY: number };
 
 /** The player's stadium: the layered artwork, the rubbish on the pitch, and the touch handling. */
-export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
+export const StadiumView = memo(function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
 
   /* where the stadium sits: scale s and offset (tx, ty) from centred; the base size fits the width */
@@ -188,7 +188,6 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
   };
 
   // The handlers only touch refs when a finger moves, never while drawing, so the rule about refs in render does not apply.
-  // eslint-disable-next-line react-hooks/refs
   const [responder] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -295,7 +294,7 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden', backgroundColor: '#8ccbf5' },

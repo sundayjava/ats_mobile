@@ -141,7 +141,7 @@ describe('the game on the phone', () => {
     jest.setSystemTime(day(2026, 12, 21));
     mocked.completeRound.mockRejectedValueOnce(new ApiError('That was too quick. Keep cleaning.', 400));
     await useGame.getState().claimReward();
-    expect(useGame.getState().claim).toBe('idle');
+    expect(useGame.getState().claim).toBe('claiming');
     mocked.completeRound.mockResolvedValue({ ...wallet({ balanceCents: 2500, earnedCents: 2500, cleanDay: localDay(Date.now()) }), rewardCents: 2500 });
     await jest.advanceTimersByTimeAsync(3100);
     expect(mocked.completeRound).toHaveBeenCalledTimes(2);
@@ -164,15 +164,28 @@ describe('the game on the phone', () => {
     expect(mocked.buyPiece).not.toHaveBeenCalled();
   });
 
-  it('explains why a purchase failed', async () => {
+  it('shows a purchase at once and takes it back, with the reason, when the server refuses', async () => {
     useGame.setState({ balance: 500 });
     mocked.buyPiece.mockRejectedValueOnce(new ApiError('offline', 0));
-    expect(await useGame.getState().buy('lines')).toBe('network');
-    mocked.buyPiece.mockRejectedValueOnce(new ApiError('Not enough dollars.', 400));
-    expect(await useGame.getState().buy('lines')).toBe('poor');
-    mocked.buyPiece.mockRejectedValueOnce(new ApiError('boom', 500));
-    expect(await useGame.getState().buy('lines')).toBe('error');
+    const cost = PIECES.find((p) => p.id === 'lines')?.cost ?? 0;
+    mocked.fetchWallet.mockResolvedValue(wallet({ balanceCents: 50000 }));
+    const bought = useGame.getState().buy('lines');
+    expect(useGame.getState().owned).toEqual(['lines']);
+    expect(useGame.getState().balance).toBe(500 - cost);
+    expect(await bought).toBe('ok');
+    await jest.advanceTimersByTimeAsync(0);
     expect(useGame.getState().owned).toEqual([]);
+    expect(useGame.getState().balance).toBe(500);
+    expect(useGame.getState().problem?.kind).toBe('network');
+  });
+
+  it('shows the cleanup reward the moment the pitch is clean, before the server answers', () => {
+    jest.setSystemTime(day(2026, 12, 21));
+    mocked.completeRound.mockReturnValue(new Promise(() => undefined));
+    useGame.getState().ensureBatch();
+    useGame.getState().pickUp(useGame.getState().litter.map((i) => i.id));
+    expect(useGame.getState().balance).toBe(25);
+    expect(useGame.getState().lastReward?.dollars).toBe(25);
   });
 
   it('shows the server copy when the phone opens a game, and starts clean for a different player', async () => {

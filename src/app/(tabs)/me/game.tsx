@@ -47,6 +47,32 @@ function SignInFirst() {
   );
 }
 
+/** The line under the pitch. It ticks by itself each second, and its height never changes, so nothing around it moves. */
+function Hint({ mode }: { mode: TouchMode }) {
+  const { t } = useTranslation();
+  const claim = useGame((s) => s.claim);
+  const empty = useGame((s) => s.litter.length === 0);
+  const nextBatchAt = useGame((s) => s.nextBatchAt);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!empty) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [empty]);
+  const wait = Math.max(0, nextBatchAt - now);
+  const text =
+    claim === 'failed'
+      ? t('game.claimFailed')
+      : empty && wait > 0
+        ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
+        : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove');
+  return (
+    <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }} numberOfLines={2}>
+      {text}
+    </ThemedText>
+  );
+}
+
 function Play() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -58,13 +84,11 @@ function Play() {
   const balance = useGame((s) => s.balance);
   const owned = useGame((s) => s.owned);
   const litter = useGame((s) => s.litter);
-  const nextBatchAt = useGame((s) => s.nextBatchAt);
   const pickUp = useGame((s) => s.pickUp);
   const ensureBatch = useGame((s) => s.ensureBatch);
   const devGrant = useGame((s) => s.devGrant);
   const devNewLitter = useGame((s) => s.devNewLitter);
   const devReset = useGame((s) => s.devReset);
-  const [now, setNow] = useState(() => Date.now());
   const [shop, setShop] = useState(false);
   const [command, setCommand] = useState<ViewCommand>({ kind: 'pitch', n: 0 });
   const [mode, setMode] = useState<TouchMode>('clean');
@@ -81,12 +105,9 @@ function Play() {
       }),
     [t],
   );
-  // Once a second: the countdown to the next batch, and the new batch itself when it is due.
+  // Once a second: the new batch, when it is due. (The countdown ticks inside its own small component, so this screen stays still.)
   useEffect(() => {
-    const id = setInterval(() => {
-      setNow(Date.now());
-      ensureBatch();
-    }, 1000);
+    const id = setInterval(() => ensureBatch(), 1000);
     return () => clearInterval(id);
   }, [ensureBatch]);
   useEffect(() => {
@@ -96,8 +117,6 @@ function Play() {
   }, [note]);
 
   if (!hydrated) return <Loading />;
-
-  const wait = Math.max(0, nextBatchAt - now);
 
   return (
     <View style={{ flex: 1 }}>
@@ -142,24 +161,14 @@ function Play() {
         </View>
       ) : null}
 
-      <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-        {claim === 'claiming'
-          ? t('game.claiming')
-          : claim === 'failed'
-            ? t('game.claimFailed')
-            : litter.length === 0 && wait > 0
-              ? t('game.nextLitter', { time: `${Math.floor(wait / 3600000)}h ${String(Math.floor((wait % 3600000) / 60000)).padStart(2, '0')}m` })
-              : t(mode === 'clean' ? 'game.hintClean' : 'game.hintMove')}
-      </ThemedText>
-      {claim === 'failed' ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void claimReward()}
-          style={[styles.chip, { backgroundColor: ACCENT, alignSelf: 'flex-start', marginLeft: Spacing.three, marginTop: Spacing.two }]}
-        >
-          <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.retry')}</ThemedText>
-        </Pressable>
-      ) : null}
+      <View style={styles.footer}>
+        <Hint mode={mode} />
+        {claim === 'failed' ? (
+          <Pressable accessibilityRole="button" onPress={() => void claimReward()} style={[styles.chip, { backgroundColor: ACCENT }]}>
+            <ThemedText style={{ color: '#fff', fontWeight: '700' }}>{t('game.retry')}</ThemedText>
+          </Pressable>
+        ) : null}
+      </View>
 
       {__DEV__ ? (
         <View style={styles.dev}>
@@ -242,7 +251,7 @@ const styles = StyleSheet.create({
   },
   modes: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   mode: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 999 },
-  hint: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, height: 52 },
   dev: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
   devChip: { paddingHorizontal: Spacing.two, paddingVertical: 6, borderRadius: 999 },
   bottom: {

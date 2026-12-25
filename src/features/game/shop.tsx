@@ -179,22 +179,25 @@ export function Shop({ visible, onClose, onBought }: { visible: boolean; onClose
       .sort((a, b) => rank[a.state] - rank[b.state] || a.piece.cost - b.piece.cost);
   }, [tab, owned, balance]);
 
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(false);
   const press = async (piece: Piece) => {
-    if (busy) return;
-    setBusy(true);
     const result = await buy(piece.id);
-    setBusy(false);
     if (result === 'ok') {
       setProblem(false);
       setToast(t('game.bought', { name: piece.name }));
       onBought?.(piece.name);
-    } else if (result !== 'owned') {
-      setProblem(true);
-      setToast(t(result === 'network' ? 'game.noConnection' : result === 'poor' ? 'game.notEnough' : 'game.buyFailed'));
     }
   };
+  // The server turned a purchase down after it was shown as bought: say why.
+  useEffect(
+    () =>
+      useGame.subscribe((state, prev) => {
+        if (!state.problem || state.problem === prev.problem) return;
+        setProblem(true);
+        setToast(t(state.problem.kind === 'network' ? 'game.noConnection' : state.problem.kind === 'poor' ? 'game.notEnough' : 'game.buyFailed'));
+      }),
+    [t],
+  );
 
   const built = owned.length;
   return (

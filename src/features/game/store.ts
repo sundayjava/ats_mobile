@@ -5,7 +5,7 @@ import { ApiError } from '@/lib/api';
 
 import { PIECES } from './art/layers.generated';
 import { buyPiece, completeRound, fetchWallet, grantTestCents, resetTestWallet, startRound, type Wallet } from './api';
-import { LITTER_KINDS, type LitterItem, localDay, spawnLitter, startOfNextDay } from './litter';
+import { CLEANUP_REWARD, LITTER_KINDS, type LitterItem, localDay, spawnLitter, startOfNextDay } from './litter';
 
 const KEY = 'ats.game.v2';
 
@@ -43,11 +43,13 @@ interface GameState {
   claim: ClaimState;
   /** Dollars the last cleanup paid, and a counter that goes up each time, so the screen can say so once. */
   lastReward: { dollars: number; n: number } | null;
+  /** The last purchase the server turned down (it was shown as bought at once, then taken back). */
+  problem: { kind: BuyResult; n: number } | null;
   hydrate: (userId: string) => Promise<void>;
   refresh: () => Promise<void>;
   ensureBatch: (now?: number) => void;
   pickUp: (ids: readonly string[]) => void;
-  claimReward: () => Promise<void>;
+  claimReward: (attempt?: number) => Promise<void>;
   buy: (id: string) => Promise<BuyResult>;
   /** Testing only (the screen shows these in development builds, never in a release). Return an error message, or null. */
   devGrant: (dollars: number) => Promise<string | null>;
@@ -98,6 +100,7 @@ export const useGame = create<GameState>((set, get) => ({
   nextBatchAt: 0,
   claim: 'idle',
   lastReward: null,
+  problem: null,
 
   async hydrate(userId) {
     // Someone else's game, or a first time: start from nothing, then show what this phone kept for this player.
@@ -143,7 +146,8 @@ export const useGame = create<GameState>((set, get) => ({
   async refresh() {
     try {
       const wallet = await fetchWallet();
-      set(fromWallet(wallet));
+      if (get().claim === 'idle') set(fromWallet(wallet));
+      else set({ owned: fromWallet(wallet).owned });
       void save(get());
       get().ensureBatch();
       const today = localDay(Date.now());
@@ -181,48 +185,70 @@ export const useGame = create<GameState>((set, get) => ({
     if (left.length === 0) void get().claimReward();
   },
 
-  /** The pitch is clean: the server pays the reward. A reward that comes too quickly is asked for again a moment later. */
-  async claimReward() {
-    if (get().claim === 'claiming') return;
+  /**
+   * The pitch is clean. The reward shows at once; the server is told in the background and its answer replaces the
+   * guess. If the server refuses for good, the reward is taken back; if it cannot be reached, "Try again" appears.
+   */
+  async claimReward(attempt = 0) {
+    if (attempt === 0 && get().claim === 'claiming') return;
     const today = localDay(Date.now());
+    if (attempt === 0 && get().cleanDay !== today) {
+      const dollars = CLEANUP_REWARD;
+      set((s) => ({
+        balance: s.balance + dollars,
+        earned: s.earned + dollars,
+        cleanDay: today,
+        nextBatchAt: startOfNextDay(Date.now()),
+        lastReward: { dollars, n: (s.lastReward?.n ?? 0) + 1 },
+      }));
+      void save(get());
+    }
     set({ claim: 'claiming' });
+    const again = (ms: number) => {
+      if (retry) clearTimeout(retry);
+      retry = setTimeout(() => void get().claimReward(attempt + 1), ms);
+    };
     try {
-      await startRound(today);
       const result = await completeRound(today);
       set({ ...fromWallet(result), claim: 'idle', nextBatchAt: startOfNextDay(Date.now()) });
-      if (result.rewardCents > 0) set((s) => ({ lastReward: { dollars: result.rewardCents / 100, n: (s.lastReward?.n ?? 0) + 1 } }));
       void save(get());
     } catch (error) {
-      if (error instanceof ApiError && error.status === 400 && /quick/i.test(error.message)) {
-        set({ claim: 'idle' });
-        if (retry) clearTimeout(retry);
-        retry = setTimeout(() => void get().claimReward(), 3000);
+      if (__DEV__) console.warn('[game] reward not collected', error instanceof ApiError ? `${error.status} ${error.message}` : error);
+      if (error instanceof ApiError && error.status === 400 && attempt < 4) {
+        // Too quick, or the server never heard the round began: tell it, wait a moment, ask again.
+        if (/start/i.test(error.message)) await startRound(today).catch(() => undefined);
+        again(/quick/i.test(error.message) ? 3000 : 8500);
         return;
       }
-      if (__DEV__) console.warn('[game] reward not collected', error instanceof ApiError ? `${error.status} ${error.message}` : error);
       set({ claim: 'failed' });
     }
   },
 
+  /** Shows the piece as built at once; the server confirms in the background and the purchase is taken back if it refuses. */
   async buy(id) {
     const before = canBuy(id, get().owned, get().balance);
     if (before !== 'ok') return before;
-    try {
-      const wallet = await buyPiece(id);
-      set(fromWallet(wallet));
+    const cost = PIECES.find((p) => p.id === id)?.cost ?? 0;
+    set((s) => ({ balance: Math.max(0, s.balance - cost), owned: [...s.owned, id] }));
+    void save(get());
+    const undo = (kind: BuyResult) => {
+      set((s) => ({ balance: s.balance + cost, owned: s.owned.filter((o) => o !== id), problem: { kind, n: (s.problem?.n ?? 0) + 1 } }));
       void save(get());
-      return 'ok';
-    } catch (error) {
-      if (!(error instanceof ApiError)) return 'error';
-      if (error.isNetwork) return 'network';
-      if (error.status === 409) {
-        void get().refresh();
-        return 'owned';
-      }
-      if (/enough/i.test(error.message)) return 'poor';
-      if (/needs/i.test(error.message)) return 'needs';
-      return 'error';
-    }
+      void get().refresh();
+    };
+    void buyPiece(id).then(
+      (wallet) => {
+        set(fromWallet(wallet));
+        void save(get());
+      },
+      (error: unknown) => {
+        if (error instanceof ApiError && error.status === 409) return void get().refresh();
+        if (!(error instanceof ApiError)) return undo('error');
+        if (error.isNetwork) return undo('network');
+        undo(/enough/i.test(error.message) ? 'poor' : /needs/i.test(error.message) ? 'needs' : 'error');
+      },
+    );
+    return 'ok';
   },
 
   async devGrant(dollars) {
