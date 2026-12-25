@@ -9,7 +9,10 @@ import { Litter } from './litter-art';
 
 /** The pieces that are painted onto the grass itself: rubbish lies over these, but under everything standing on the pitch. */
 const SURFACE = new Set(['stripes', 'diamond', 'lines', 'logo', 'sprinklers']);
-const MIN_ZOOM = 1;
+/** How far out the player can pinch: the stadium can shrink to half the width of the screen. */
+const MIN_ZOOM = 0.5;
+/** The "whole stadium" button: the artwork exactly as wide as the screen. */
+const WHOLE_ZOOM = 1;
 const MAX_ZOOM = 4;
 const START_ZOOM = 2;
 /** The brush, in dp on the screen, so it feels the same however far the stadium is zoomed. */
@@ -77,7 +80,7 @@ export function StadiumView({ owned, litter, onPickUp, mode, command }: Props) {
     geo.current = { k0, cw, ch, offY, w: box?.w ?? 0, h: box?.h ?? 0 };
     if (!box) return;
     if (command.kind === 'whole') {
-      apply(MIN_ZOOM, 0, 0);
+      apply(WHOLE_ZOOM, 0, 0);
     } else {
       // The pitch's middle is a little below the artwork's middle, so lift the picture by that much.
       const pitchMidX = (PITCH[0][0] + PITCH[1][0]) / 2;
